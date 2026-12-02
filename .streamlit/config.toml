@@ -10,24 +10,24 @@ gatherUsageStats = false
 
 [theme]
 base = "dark"
-primaryColor = "#8052FF"
-backgroundColor = "#000000"
-secondaryBackgroundColor = "#000000"
-textColor = "#F0F0F0"
+primaryColor = "#D39858"
+backgroundColor = "#150C0C"
+secondaryBackgroundColor = "#34150F"
+textColor = "#EACEAA"
 font = "sans serif"
 
 # The app is designed for one look only: night match. Pin the same palette
 # for both variants so system light mode cannot flip widgets to white.
 [theme.light]
-primaryColor = "#8052FF"
-backgroundColor = "#000000"
-secondaryBackgroundColor = "#000000"
-textColor = "#F0F0F0"
+primaryColor = "#D39858"
+backgroundColor = "#150C0C"
+secondaryBackgroundColor = "#34150F"
+textColor = "#EACEAA"
 font = "sans serif"
 
 [theme.dark]
-primaryColor = "#8052FF"
-backgroundColor = "#000000"
-secondaryBackgroundColor = "#000000"
-textColor = "#F0F0F0"
+primaryColor = "#D39858"
+backgroundColor = "#150C0C"
+secondaryBackgroundColor = "#34150F"
+textColor = "#EACEAA"
 font = "sans serif"

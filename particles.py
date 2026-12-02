@@ -36,20 +36,15 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- spectrum: violet dominant ---------- */
 const SPECTRUM = [
-  ["#8052ff", 0.46],
-  ["#9d7bff", 0.12],
-  ["#6a5cff", 0.08],
-  ["#c26bff", 0.06],
-  ["#5285ff", 0.06],
-  ["#e254d8", 0.05],
-  ["#ffb829", 0.07],
-  ["#15846e", 0.06],
-  ["#bdbdbd", 0.04],
+  ["#D39858", 0.46],
+  ["#EACEAA", 0.26],
+  ["#85431E", 0.18],
+  ["#b9773e", 0.10],
 ];
 function pickColor(){
   let r = Math.random(), acc = 0;
   for (const [c, w] of SPECTRUM){ acc += w; if (r <= acc) return c; }
-  return "#8052ff";
+  return "#D39858";
 }
 
 /* ---------- silhouettes ---------- */
