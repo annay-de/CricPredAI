@@ -3,7 +3,7 @@
 Palette: Champagne, Honey Garlic, Whiskey Sour, Burnt Coffee, Balsamico.
 Balsamico is the ground, Burnt Coffee the raised surface, Champagne the
 text, Whiskey Sour every interactive accent, Honey Garlic secondary marks.
-Serif uppercase headings, Inter text. Nothing bold anywhere.
+Serif headings, Inter text, sentence case only. Nothing bold anywhere.
 """
 
 PALETTE = {
@@ -76,7 +76,7 @@ h1, h2, h3, h4 {{ color: var(--cha); font-family: var(--serif); }}
 /* ---------- masthead: the name, nothing else ---------- */
 .masthead {{
     font: 400 22px/1 var(--serif);
-    letter-spacing: .14em; text-transform: uppercase;
+    letter-spacing: .01em;
     color: var(--cha);
     padding: 4px 0 22px;
 }}
@@ -122,7 +122,7 @@ div[data-testid="stRadio"] [role="radiogroup"] label div:not([data-testid="stMar
 }}
 div[data-testid="stRadio"] [role="radiogroup"] label p {{
     font: 400 12.5px/1 var(--sans) !important;
-    letter-spacing: .12em; text-transform: uppercase;
+    letter-spacing: .01em;
     color: var(--mut) !important; white-space: nowrap;
     transition: color var(--t);
 }}
@@ -139,7 +139,7 @@ div[data-testid="stTabs"] [role="tab"] {{
     padding: 9px 20px; border-radius: 999px; background: transparent;
     color: var(--mut);
     font: 400 12.5px/1 var(--sans);
-    letter-spacing: .12em; text-transform: uppercase;
+    letter-spacing: .01em;
     transition: color var(--t), background var(--slide);
 }}
 div[data-testid="stTabs"] [role="tab"] p {{ font: inherit !important; color: inherit !important; letter-spacing: inherit; }}
@@ -151,7 +151,7 @@ div[data-testid="stTabs"] [data-baseweb="tab-border"] {{ display: none; }}
 /* ---------- labels + inputs ---------- */
 label, div[data-testid="stWidgetLabel"] p {{
     font: 400 11.5px/1.5 var(--sans) !important;
-    letter-spacing: .12em !important; text-transform: uppercase;
+    letter-spacing: .01em !important;
     color: var(--mut) !important;
 }}
 div[data-testid="stTextInput"] input,
@@ -192,7 +192,7 @@ div[data-testid="stButton"] button, div[data-testid="stDownloadButton"] button {
     border-radius: 999px; min-height: 42px;
     color: var(--cha);
     font: 400 12.5px/1 var(--sans);
-    letter-spacing: .12em; text-transform: uppercase;
+    letter-spacing: .01em;
     transition: border-color var(--t), background var(--t), color var(--t);
     box-shadow: none;
 }}
@@ -215,7 +215,7 @@ div[data-testid="stButton"] button:disabled {{
 div[data-testid="stMetric"] {{ background: transparent; padding: 8px 0; }}
 div[data-testid="stMetric"] [data-testid="stMetricLabel"] p {{
     font: 400 11.5px/1.5 var(--sans) !important;
-    letter-spacing: .12em !important; text-transform: uppercase;
+    letter-spacing: .01em !important;
     color: var(--mut) !important;
 }}
 div[data-testid="stMetric"] [data-testid="stMetricValue"],
@@ -233,7 +233,7 @@ div[data-testid="stMetric"] [data-testid="stMetricValue"] div {{
 [data-testid="stExpander"] summary {{ padding: 12px 18px; }}
 [data-testid="stExpander"] summary p {{
     font: 400 11.5px/1.5 var(--sans) !important;
-    letter-spacing: .12em; text-transform: uppercase; color: var(--mut) !important;
+    letter-spacing: .01em; color: var(--mut) !important;
 }}
 [data-testid="stExpander"] summary:hover p {{ color: var(--cha) !important; }}
 [data-testid="stExpander"] summary span[data-testid="stIconMaterial"] {{
@@ -259,7 +259,7 @@ div[data-testid="stAlert"] p {{ color: var(--cha) !important; font-size: 14px; }
 div[data-testid="stCaptionContainer"] p {{ color: var(--mut) !important; font-size: 12.5px !important; }}
 [data-testid="stMarkdownContainer"] h4 {{
     font: 400 11.5px/1.5 var(--sans);
-    letter-spacing: .12em; text-transform: uppercase; color: var(--mut);
+    letter-spacing: .01em; color: var(--mut);
 }}
 [data-testid="stSpinner"] p {{ color: var(--whi) !important; }}
 
@@ -267,13 +267,13 @@ div[data-testid="stCaptionContainer"] p {{ color: var(--mut) !important; font-si
 .hero {{ padding: 72px 0 24px; }}
 .hero .h1 {{
     font: 400 clamp(52px, 7.4vw, 104px)/1.02 var(--serif);
-    letter-spacing: .02em; text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--cha);
 }}
 .empty {{
     padding: 80px 0;
     font: 400 clamp(36px, 5vw, 64px)/1.05 var(--serif);
-    letter-spacing: .02em; text-transform: uppercase; color: var(--mut);
+    letter-spacing: 0; color: var(--mut);
 }}
 
 /* ---------- sections ---------- */
@@ -281,7 +281,7 @@ div[data-testid="stCaptionContainer"] p {{ color: var(--mut) !important; font-si
 .sect h2 {{
     margin: 0;
     font: 400 clamp(30px, 3.6vw, 44px)/1.05 var(--serif) !important;
-    letter-spacing: .04em; text-transform: uppercase; color: var(--cha);
+    letter-spacing: 0; color: var(--cha);
 }}
 .lineup-meta {{ font: 400 12.5px/1.8 var(--sans); color: var(--mut); padding: 6px 0 14px; }}
 .lineup-meta b {{ color: var(--cha); }}
@@ -299,7 +299,7 @@ table.sheet th {{
     background: var(--cof);
     color: var(--mut);
     font: 400 11px/1.5 var(--sans);
-    letter-spacing: .12em; text-transform: uppercase;
+    letter-spacing: .01em;
     text-align: left; padding: 12px 16px;
     border-bottom: 1px solid var(--line); white-space: nowrap;
 }}
@@ -314,12 +314,11 @@ table.sheet tr:hover td {{ background: rgba(211,152,88,0.07); }}
 /* ---------- result ---------- */
 .verdict {{ display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; padding: 12px 0; }}
 .verdict .vk {{
-    font: 400 11.5px/2 var(--sans); letter-spacing: .12em;
-    text-transform: uppercase; color: var(--mut);
+    font: 400 11.5px/2 var(--sans); letter-spacing: .01em; color: var(--mut);
 }}
 .verdict .vh {{
     font: 400 clamp(28px, 3.4vw, 40px)/1.1 var(--serif);
-    letter-spacing: .02em; text-transform: uppercase; color: var(--cha);
+    letter-spacing: 0; color: var(--cha);
 }}
 .verdict .vh em {{ font-style: normal; color: var(--whi); }}
 .verdict .vp {{ font: 400 52px/1 var(--serif); color: var(--whi); font-variant-numeric: tabular-nums; }}
@@ -338,7 +337,7 @@ table.sheet tr:hover td {{ background: rgba(211,152,88,0.07); }}
 .inn-head {{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 28px 0 8px; }}
 .inn-head h3 {{
     margin: 0; font: 400 28px/1.1 var(--serif);
-    letter-spacing: .04em; text-transform: uppercase; color: var(--cha);
+    letter-spacing: 0; color: var(--cha);
 }}
 .inn-head .sc {{ font: 400 14px/1.6 var(--sans); color: var(--whi); white-space: nowrap; }}
 
@@ -346,11 +345,11 @@ table.sheet tr:hover td {{ background: rgba(211,152,88,0.07); }}
 .mcard {{ background: var(--cof); border-radius: 14px; padding: 26px 26px 22px; margin-top: 40px; }}
 .mcard h3 {{
     margin: 0 0 18px; font: 400 30px/1.1 var(--serif);
-    letter-spacing: .04em; text-transform: uppercase; color: var(--whi);
+    letter-spacing: 0; color: var(--whi);
 }}
 .factgrid {{ display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; }}
 .factgrid span:nth-child(odd) {{
-    font: 400 11px/1.6 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+    font: 400 11px/1.6 var(--sans); letter-spacing: .01em;
     color: var(--mut); align-self: center;
 }}
 .factgrid span:nth-child(even) {{

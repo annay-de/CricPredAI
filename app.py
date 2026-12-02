@@ -31,7 +31,7 @@ from scout import (
 from theme import APP_CSS, PALETTE
 
 st.set_page_config(
-    page_title="CricPred AI",
+    page_title="CricpredAI",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -498,7 +498,8 @@ def probability_figure(distribution: pd.DataFrame, result: dict) -> go.Figure:
 # ---------------------------------------------------------------------------
 
 def render_masthead() -> None:
-    st.markdown('<div class="masthead">CricPred AI</div>', unsafe_allow_html=True)
+    if st.session_state.get("primary_nav", "Lab") != "Lab":
+        st.markdown('<div class="masthead">CricpredAI</div>', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
@@ -509,7 +510,7 @@ def render_match_lab() -> None:
     hero_cols = st.columns([1.02, 0.98])
     with hero_cols[0]:
         st.markdown(
-            '<div class="hero"><div class="h1">Every ball,<br>priced.</div></div>',
+            '<div class="hero"><div class="h1">CricpredAI</div></div>',
             unsafe_allow_html=True,
         )
     with hero_cols[1]:

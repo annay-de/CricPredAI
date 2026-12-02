@@ -98,16 +98,16 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:16px 24px 6px;}
 .topbar .tag{font:400 12px/1 var(--mono);color:var(--ash)}
-.topbar .live{display:flex;align-items:center;gap:8px;font:400 12px/1 var(--sans);letter-spacing:.35px;color:var(--ash);text-transform:uppercase}
+.topbar .live{display:flex;align-items:center;gap:8px;font:400 12px/1 var(--sans);color:var(--ash);}
 .live .pip{width:6px;height:6px;background:var(--iris);border-radius:9999px;animation:pip 2.2s ease-in-out infinite}
 .live.done{color:var(--ash)} .live.done .pip{background:var(--dim);animation:none}
 @keyframes pip{0%,100%{opacity:1}50%{opacity:.25}}
-.phasechip{font:400 11px/1 var(--sans);letter-spacing:.35px;color:var(--saffron);text-transform:uppercase}
+.phasechip{font:400 11px/1 var(--sans);color:var(--saffron);}
 
 /* ---------- scoreboard: floats ---------- */
 .board{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(0,1fr);gap:0}
 .scorecell{padding:14px 24px 12px;position:relative;overflow:hidden}
-.batting-team{font:400 11px/1.4 var(--sans);letter-spacing:.35px;text-transform:uppercase;color:var(--ash);display:flex;gap:9px;align-items:center}
+.batting-team{font:400 11px/1.4 var(--sans);color:var(--ash);display:flex;gap:9px;align-items:center}
 .batting-team b{color:var(--silver);font-weight:400}
 .teamdot{width:7px;height:7px;border-radius:9999px;flex:none}
 .bigscore{display:flex;align-items:baseline;gap:16px;margin-top:10px}
@@ -122,13 +122,13 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .prow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:13px}
 .prow .who{display:flex;gap:9px;align-items:baseline;min-width:0}
 .prow .nm{font:400 14px/1.3 var(--sans);color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prow .role{font:400 9px/1 var(--sans);letter-spacing:.35px;color:var(--dim);text-transform:uppercase}
+.prow .role{font:400 9px/1 var(--sans);color:var(--dim);}
 .prow .fig{font:400 12.5px/1 var(--mono);font-feature-settings:"tnum" 1,"zero" 0;color:var(--silver);white-space:nowrap}
 .prow .fig span{color:var(--ash)}
 .prow.striker .nm::after{content:" *";color:var(--saffron)}
 /* over strip: floating glyphs, no boxes */
 .overstrip{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 24px 14px;min-height:44px;overflow:hidden}
-.overstrip .lbl{font:400 10px/1.4 var(--sans);letter-spacing:.35px;color:var(--dim);flex:none;width:56px;text-transform:uppercase}
+.overstrip .lbl{font:400 10px/1.4 var(--sans);color:var(--dim);flex:none;width:56px;}
 .dots{display:flex;gap:12px;align-items:baseline;flex-wrap:nowrap}
 .dot{display:inline-flex;align-items:baseline;justify-content:center;
   font:400 13px/1 var(--mono);font-feature-settings:"tnum" 1,"zero" 0;
@@ -147,7 +147,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .wormwrap{position:relative;min-height:180px}
 .wormwrap canvas{position:absolute;inset:0;width:100%;height:100%}
 .commwrap{display:flex;flex-direction:column;min-height:0;background:transparent}
-.commhead{font:400 10px/1 var(--sans);letter-spacing:.35px;color:var(--dim);text-transform:uppercase;
+.commhead{font:400 10px/1 var(--sans);color:var(--dim);
   padding:12px 12px 8px}
 .comm{flex:1;overflow-y:auto;padding:0 12px 14px;scrollbar-width:thin;scrollbar-color:#85431E transparent}
 .centry{padding:7px 0;animation:rise .3s ease-out}
@@ -164,7 +164,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .flash{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;
   pointer-events:none;z-index:5;background:rgba(21,12,12,0.72)}
 .flash.show{display:flex;animation:flashin .8s ease-out both}
-.flash .fw{font:400 clamp(44px,8vw,76px)/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--bone)}
+.flash .fw{font:400 clamp(44px,8vw,76px)/1.1 var(--disp);letter-spacing: 0;color:var(--bone)}
 .flash.wkt .fw{color:var(--bone)}
 .flash.four .fw{color:var(--verdant)}
 .flash.six .fw{color:var(--magenta)}
@@ -175,8 +175,8 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .card{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;flex-direction:column;
   background:rgba(21,12,12,0.95);text-align:center;padding:24px}
 .card.show{display:flex;animation:rise .3s ease-out}
-.card .k{font:400 12px/1 var(--sans);letter-spacing:.35px;color:var(--saffron);text-transform:uppercase}
-.card .h{font:400 clamp(30px,5vw,52px)/1.1 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--bone);margin:20px 0 14px}
+.card .k{font:400 12px/1 var(--sans);color:var(--saffron);}
+.card .h{font:400 clamp(30px,5vw,52px)/1.1 var(--disp);color:var(--bone);margin:20px 0 14px}
 .card .h .win{color:var(--iris)}
 .card .s{font:400 13px/2 var(--mono);font-feature-settings:"tnum" 1,"zero" 0;color:var(--ash);max-width:600px}
 .card .s b{color:var(--bone);font-weight:400}
@@ -184,7 +184,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 
 /* ---------- controls ---------- */
 .controls{display:flex;align-items:center;gap:14px;padding:12px 24px 18px;background:transparent}
-button{font:400 12px/1 var(--sans);letter-spacing:.35px;text-transform:uppercase;color:var(--ash);
+button{font:400 12px/1 var(--sans);color:var(--ash);
   background:transparent;border:none;border-radius:22.5px;padding:0 18px;height:44px;cursor:pointer;
   transition:color var(--t)}
 button:hover{color:var(--bone)}
@@ -199,7 +199,7 @@ button.primary:hover{background:var(--bone);color:var(--void)}
   transform:translateX(calc(var(--i)*100%));
   transition:transform var(--t-slide)}
 .seg button{position:relative;z-index:1;height:34px;padding:0 14px;border-radius:18px;
-  font:400 12px/1 var(--sans);letter-spacing:.35px;color:var(--ash)}
+  font:400 12px/1 var(--sans);color:var(--ash)}
 .seg button:hover{color:var(--bone)}
 .seg button.on{color:var(--void)}
 .scrub{flex:1;display:flex;align-items:center;gap:12px;min-width:120px}
@@ -219,9 +219,9 @@ button.primary:hover{background:var(--bone);color:var(--void)}
 <body>
 <div class="stage" id="stage">
   <div class="topbar">
-    <div class="live" id="liveTag"><span class="pip"></span><span id="liveTxt">1ST INNINGS</span></div>
+    <div class="live" id="liveTag"><span class="pip"></span><span id="liveTxt">1st innings</span></div>
     <div class="tag" id="venueTag"></div>
-    <div class="phasechip" id="phaseChip">POWERPLAY</div>
+    <div class="phasechip" id="phaseChip">Powerplay</div>
   </div>
   <div class="board">
     <div class="scorecell">
@@ -414,7 +414,7 @@ function drawWorm(cursor){
   /* grid */
   ctx.strokeStyle="rgba(234,206,170,0.08)";ctx.lineWidth=1;ctx.setLineDash([]);
   ctx.font="400 10px 'Inter',sans-serif";ctx.fillStyle=DIM;ctx.textAlign="center";
-  for(let ov=0;ov<=20;ov+=5){const x=X(ov*6);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,h-padB);ctx.stroke();ctx.fillText(ov+" OV",x,h-9);}
+  for(let ov=0;ov<=20;ov+=5){const x=X(ov*6);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,h-padB);ctx.stroke();ctx.fillText(ov+" ov",x,h-9);}
   ctx.textAlign="right";
   for(let r=50;r<maxRuns;r+=50){const y=Y(r);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(String(r),padL-6,y+3);}
   /* phase bands */
@@ -431,7 +431,7 @@ function drawWorm(cursor){
   if(mode===1){
     ctx.strokeStyle="rgba(211,152,88,0.5)";ctx.setLineDash([5,5]);ctx.beginPath();
     ctx.moveTo(padL,Y(target));ctx.lineTo(w-padR,Y(target));ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle=MUT;ctx.textAlign="left";ctx.fillText("TARGET "+target,padL+4,Y(target)-5);
+    ctx.fillStyle=MUT;ctx.textAlign="left";ctx.fillText("Target "+target,padL+4,Y(target)-5);
   }
   function line(pts,n,snaps,color,ghost){
     if(n<=0)return;
@@ -450,9 +450,9 @@ function drawWorm(cursor){
   if(mode===1) line(ptsB,nb,snapB,TEAMC[1],false);
   /* legend */
   ctx.textAlign="left";ctx.font="400 10px 'Inter',sans-serif";
-  ctx.fillStyle=TEAMC[0];ctx.fillRect(padL,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[0].team.toUpperCase(),padL+13,13);
-  const w1=ctx.measureText(M.innings[0].team.toUpperCase()).width;
-  ctx.fillStyle=TEAMC[1];ctx.fillRect(padL+24+w1,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[1].team.toUpperCase(),padL+36+w1,13);
+  ctx.fillStyle=TEAMC[0];ctx.fillRect(padL,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[0].team,padL+13,13);
+  const w1=ctx.measureText(M.innings[0].team).width;
+  ctx.fillStyle=TEAMC[1];ctx.fillRect(padL+24+w1,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[1].team,padL+36+w1,13);
 }
 
 /* ---------- render ---------- */
@@ -508,7 +508,7 @@ function render(cursor,animate){
     showCard("Innings break",
       esc(i1.team)+"  "+i1.runs+"/"+i1.wickets+"",
       "("+i1.overs+" overs — "+esc(i1.endReason)+")<br><b>"+esc(M.innings[1].team)+"</b> need <b>"+target+"</b> from 120 balls.",false);
-    el.live.textContent="INNINGS BREAK";el.clock.textContent="—";
+    el.live.textContent="Innings break";el.clock.textContent="—";
     return;
   }
   if(item.k==="result"){
@@ -520,7 +520,7 @@ function render(cursor,animate){
       : '<span class="win">'+esc(M.winner)+"</span> win "+esc(M.margin);
     showCard("Result — "+M.venue, headline,
       esc(i1.team)+" <b>"+i1.runs+"/"+i1.wickets+"</b> ("+i1.overs+")  ·  "+esc(i2.team)+" <b>"+i2.runs+"/"+i2.wickets+"</b> ("+i2.overs+")",true);
-    el.liveTag.className="live done";el.live.textContent="MATCH COMPLETE";
+    el.liveTag.className="live done";el.live.textContent="Match complete";
     el.clock.textContent="END";
     stop();
     return;
@@ -539,8 +539,8 @@ function render(cursor,animate){
 }
 function renderBoard(s,animate){
   el.liveTag.className="live";
-  el.live.textContent=(s.inn===0?"1ST":"2ND")+" INNINGS";
-  el.phase.textContent=s.ph.toUpperCase();
+  el.live.textContent=(s.inn===0?"1st":"2nd")+" innings";
+  el.phase.textContent=s.ph.charAt(0).toUpperCase()+s.ph.slice(1);
   el.phase.className="phasechip "+s.ph;
   el.dot.style.background=TEAMC[s.inn];
   el.team.textContent=s.team;
