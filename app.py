@@ -1290,7 +1290,7 @@ x_logo = logo_data_uri("assets/x_small.png")
 
 st.markdown(
     '<div class="footer"><span>Annay De</span>'
-    f'<a class="sitelink" href="{SITE_URL}" target="_blank" rel="noopener noreferrer">annay-de.github.io</a>'
+    f'<a class="applogo" href="{SITE_URL}" target="_blank" rel="noopener noreferrer" aria-label="Website"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EACEAA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>'
     f'<a class="applogo" href="https://www.linkedin.com/in/annayde/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><img src="{linkedin_logo}" alt="LinkedIn"></a>'
     f'<a class="applogo" href="https://x.com/AnnayDe_" target="_blank" rel="noopener noreferrer" aria-label="X"><img src="{x_logo}" alt="X"></a>'
     "</div>",
