@@ -75,11 +75,18 @@ h1, h2, h3, h4 {{ color: var(--cha); font-family: var(--serif); }}
 
 /* ---------- masthead: the name, nothing else ---------- */
 .masthead {{
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
     font: 400 22px/1 var(--serif);
     letter-spacing: .01em;
     color: var(--cha);
     padding: 4px 0 22px;
 }}
+a.sitelink {{
+    font: 400 13px/1 var(--sans); color: var(--mut);
+    text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px;
+    transition: color var(--t), border-color var(--t);
+}}
+a.sitelink:hover {{ color: var(--whi); border-color: var(--whi); }}
 
 /* ---------- segmented controls (nav + every radio) ---------- */
 div[data-testid="stRadio"] > div[role="radiogroup"] {{
@@ -365,6 +372,7 @@ table.sheet tr:hover td {{ background: rgba(211,152,88,0.07); }}
     font: 400 13px/1 var(--sans); color: var(--mut);
 }}
 .footer span {{ margin-right: auto; }}
+.footer a.sitelink {{ margin-right: 6px; }}
 .footer a.applogo {{
     display: inline-flex; align-items: center; justify-content: center;
     width: 34px; height: 34px; border-radius: 999px;

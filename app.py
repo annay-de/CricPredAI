@@ -497,9 +497,16 @@ def probability_figure(distribution: pd.DataFrame, result: dict) -> go.Figure:
 # page chrome
 # ---------------------------------------------------------------------------
 
+SITE_URL = "https://annay-de.github.io/"
+
+
 def render_masthead() -> None:
-    if st.session_state.get("primary_nav", "Lab") != "Lab":
-        st.markdown('<div class="masthead">CricpredAI</div>', unsafe_allow_html=True)
+    name = "" if st.session_state.get("primary_nav", "Lab") == "Lab" else "CricpredAI"
+    st.markdown(
+        f'<div class="masthead"><span>{name}</span>'
+        f'<a class="sitelink" href="{SITE_URL}" target="_blank" rel="noopener noreferrer">annay-de.github.io</a></div>',
+        unsafe_allow_html=True,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1283,6 +1290,7 @@ x_logo = logo_data_uri("assets/x_small.png")
 
 st.markdown(
     '<div class="footer"><span>Annay De</span>'
+    f'<a class="sitelink" href="{SITE_URL}" target="_blank" rel="noopener noreferrer">annay-de.github.io</a>'
     f'<a class="applogo" href="https://www.linkedin.com/in/annayde/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><img src="{linkedin_logo}" alt="LinkedIn"></a>'
     f'<a class="applogo" href="https://x.com/AnnayDe_" target="_blank" rel="noopener noreferrer" aria-label="X"><img src="{x_logo}" alt="X"></a>'
     "</div>",
