@@ -517,7 +517,14 @@ def render_match_lab() -> None:
     hero_cols = st.columns([1.02, 0.98])
     with hero_cols[0]:
         st.markdown(
-            '<div class="hero"><div class="h1">CricpredAI</div></div>',
+            '<div class="hero"><div class="h1">CricpredAI</div>'
+            '<div class="lines">'
+            '<div class="ln">Every ball, simulated.</div>'
+            '<div class="ln">288,051 deliveries of evidence.</div>'
+            '<div class="ln">Any eleven, any era.</div>'
+            '<div class="ln">Players who never met, meeting.</div>'
+            '<div class="ln">Fifty matches before the toss.</div>'
+            '</div></div>',
             unsafe_allow_html=True,
         )
     with hero_cols[1]:

@@ -382,9 +382,48 @@ table.sheet tr:hover td {{ background: rgba(211,152,88,0.07); }}
 .footer a.applogo:hover {{ border-color: var(--whi); opacity: 1; }}
 .footer a.applogo img {{ width: 15px; height: 15px; display: block; }}
 
+/* ---------- hero lines: fade in from below, fade out toward the top ---------- */
+.hero .lines {{ margin-top: 56px; }}
+.hero .lines .ln {{
+    font: 400 clamp(26px, 2.9vw, 38px)/1.2 var(--serif);
+    color: var(--cha);
+    margin: 0 0 30px;
+}}
+.hero .lines .ln:nth-child(even) {{ color: var(--whi); }}
+
+/* scroll-driven motion: progressive enhancement, static elsewhere */
+@supports (animation-timeline: view()) {{
+    .hero .lines .ln {{
+        animation: drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+    }}
+    .sect, .verdict, .inn-head, .mcard, div[data-testid="stMetric"] {{
+        animation: rise-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+    }}
+}}
+@keyframes drift {{
+    0%   {{ opacity: 0; transform: translateY(28px); }}
+    30%  {{ opacity: 1; transform: none; }}
+    62%  {{ opacity: 1; transform: none; }}
+    100% {{ opacity: 0; transform: translateY(-16px); }}
+}}
+@keyframes rise-in {{
+    from {{ opacity: 0; transform: translateY(16px); }}
+    to   {{ opacity: 1; transform: none; }}
+}}
+@media (prefers-reduced-motion: reduce) {{
+    .hero .lines .ln, .sect, .verdict, .inn-head, .mcard,
+    div[data-testid="stMetric"] {{ animation: none !important; }}
+}}
+
 @media (max-width: 760px) {{
     .hero {{ padding-top: 36px; }}
     .hero .h1 {{ font-size: 50px; }}
+    .hero .lines {{ margin-top: 32px; }}
+    .hero .lines .ln {{ font-size: 24px; margin-bottom: 20px; }}
     .sect {{ padding-top: 48px; }}
     div[data-testid="stRadio"] > div[role="radiogroup"] {{ width: 100%; }}
     div[data-testid="stRadio"] [role="radiogroup"] label {{ padding: 10px 4px; min-height: 44px; }}
