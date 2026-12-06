@@ -1,7 +1,7 @@
 {
   "metric_name": "primary_model_log_loss",
-  "value": 1.831647175474822,
-  "threshold": 1.8800336622387885,
+  "value": 1.6843499397054635,
+  "threshold": 1.7160011121949192,
   "passed": true,
   "unit": "multiclass log loss; lower is better",
   "model": "xgboost",

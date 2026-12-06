@@ -186775,12 +186775,13 @@
   },
   "layer_strengths": {
     "matchup": 0.0,
-    "position": 0.0,
-    "chase": 0.0,
+    "position": 0.5,
+    "chase": 0.75,
     "style": 0.25,
-    "head_to_head": 1.0,
-    "environment": 0.25
+    "head_to_head": 0.25,
+    "environment": 1.25
   },
+  "class_bias": {},
   "layer_tuning": {
     "season": 2025,
     "artifacts": "work/tune_noera",
@@ -186791,17 +186792,18 @@
     },
     "reference_rpo": 8.55416023303148,
     "deliveries": 17275,
-    "log_loss_layers_off": 1.8368412443382243,
-    "log_loss_layers_default": 1.8474605497652261,
-    "log_loss_tuned": 1.8364433760644672,
+    "log_loss_layers_off": 1.6756385661133253,
+    "log_loss_layers_default": 1.6798656728653263,
+    "log_loss_tuned": 1.6720886758998679,
     "log_loss_single_layer": {
-      "matchup": 1.842282646596633,
-      "position": 1.8391461820869954,
-      "chase": 1.8386701233066125,
-      "style": 1.8370510978920052,
-      "head_to_head": 1.836730460759019,
-      "environment": 1.8378771974929557
-    }
+      "matchup": 1.6777109382054034,
+      "position": 1.6764587420661994,
+      "chase": 1.6760100688775366,
+      "style": 1.6756634969914632,
+      "head_to_head": 1.6756528562959272,
+      "environment": 1.6724422500425287
+    },
+    "log_loss_tuned_with_bias": 1.6694825840321352
   },
   "profile": "lifetime",
   "profile_description": "Equal-weight lifetime IPL history for legends and cross-era simulations.",
@@ -186880,25 +186882,25 @@
   "model_calibration": {
     "sgd_logistic": {
       "model_weight": 0.35,
-      "temperature": 1.25,
-      "log_loss": 1.8045292377244215
+      "temperature": 1.05,
+      "log_loss": 1.671257010925946
     },
     "xgboost": {
-      "model_weight": 0.85,
-      "temperature": 1.2,
-      "log_loss": 1.781848126129502
+      "model_weight": 0.9500000000000001,
+      "temperature": 1.05,
+      "log_loss": 1.644568527545282
     },
     "calibrated_blend": {
-      "model_weight": 0.55,
-      "temperature": 1.2,
-      "log_loss": 1.7934737045011298,
+      "model_weight": 0.5,
+      "temperature": 1.05,
+      "log_loss": 1.658323930374722,
       "members": [
         "xgboost",
         "sgd_logistic"
       ],
       "member_weights": [
-        0.5031621200579053,
-        0.49683787994209483
+        0.5040244100708883,
+        0.4959755899291118
       ]
     }
   },

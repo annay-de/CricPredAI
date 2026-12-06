@@ -94,3 +94,16 @@ def calibrated_blend(
     logits = np.log(np.clip(blended, 1e-12, 1.0)) / max(float(temperature), 1e-3)
     logits -= logits.max(axis=1, keepdims=True)
     return normalize_array(np.exp(logits))
+
+
+def outcome_log_loss(truth, probabilities) -> float:
+    """Multiclass log loss with columns in OUTCOMES order.
+
+    sklearn's log_loss sorts labels alphabetically ("B" < "LB" < "NB" < "W" < "WD"),
+    which does not match OUTCOMES, so it must not be used on these matrices.
+    """
+    probabilities = normalize_array(np.asarray(probabilities, dtype=float))
+    index = {outcome: i for i, outcome in enumerate(OUTCOMES)}
+    columns = np.fromiter((index[str(value)] for value in truth), dtype=int, count=len(probabilities))
+    picked = probabilities[np.arange(len(probabilities)), columns]
+    return float(-np.mean(np.log(np.clip(picked, 1e-15, 1.0))))

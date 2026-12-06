@@ -15,7 +15,7 @@ This writes three output files:
 - `outputs/primary_metric.json` — primary model log-loss (XGBoost, beats baseline)
 - `outputs/milestone_manifest.json` — run summary
 
-Current result: XGBoost log-loss `1.8316` < baseline `1.8800` → `passed: true`
+Current result: XGBoost log-loss `1.6843` < baseline `1.7160` → `passed: true`
 
 To launch the interactive decision-support app:
 streamlit run app.py
@@ -64,15 +64,22 @@ Models trained only on data before 2026, judged on the 2026 season (73 matches, 
 
 | | First-innings mean (actual 195.3) | Bias | 80% band coverage | CRPS | Win Brier |
 | --- | --- | --- | --- | --- | --- |
-| Shipped: no era features, tuned environment layer | 193.5 | -1.8 | 85% | 20.7 | 0.245 |
-| Era features | 221.3 | +25.9 | 67% | 26.0 | 0.260 |
-| Era features set to 2022 | 140.5 | -54.8 | 33% | 42.6 | 0.262 |
+| Shipped: no era features, tuned environment layer | 197.1 | +1.8 | 86% | 20.7 | 0.238 |
+| Era features | 230.1 | +34.7 | 56% | 30.1 | 0.264 |
+| Era features set to 2022 | 149.3 | -46.0 | 38% | 37.6 | 0.275 |
 
-Per ball, the shipped ensemble scores 1.8504 log loss on 2026 (baseline prior 1.8958).
-Layer strengths were tuned on 2025 with models trained before 2025: head-to-head 1.0,
-style matchups 0.25, scoring environment 0.25; player matchup, batting position and
-chase calibration 0, because the outcome model already carries player identity.
-Players the model has never seen (Scout signings) always get their profile applied.
+Simulated 2026 first innings against the real ones: wickets 6.18 v 6.18, all out 11% v 10%,
+fours 16.7 v 16.2, sixes 8.8 v 10.3 (2026 hit more sixes than any trend predicted).
+
+Per ball on 2026, XGBoost with tuned layers scores 1.6804 log loss (baseline prior 1.7034;
+LightGBM tried and lost, 1.694). Layer strengths were tuned on 2025 with models trained
+before 2025: scoring environment 1.25, chase calibration 0.75, batting position 0.5,
+style matchups 0.25, head-to-head 0.25, player matchup 0 (the outcome model already carries
+player identity). Players the model has never seen always get their profile applied.
+
+Fixed in this version: sklearn's `log_loss` sorts labels alphabetically, which did not
+match the outcome column order, so earlier reported log losses and the calibration
+search were wrong; all metrics now use `probability.outcome_log_loss`.
 
 ## Deploying
 

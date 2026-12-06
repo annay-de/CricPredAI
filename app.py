@@ -1224,7 +1224,12 @@ def render_model_notes() -> None:
             st.caption(f"Coin flip Brier 0.250 · batting first won {pct(baselines['batting_first_rate'])} of settled matches")
         ball_rows = pd.DataFrame(evaluation["ball_level"])
         if not ball_rows.empty:
-            layer_labels = {"model": "Model only", "all_layers": "All layers", "tuned_layers": "Tuned layers"}
+            layer_labels = {
+                "model": "Model only",
+                "all_layers": "All layers",
+                "tuned_layers": "Tuned layers",
+                "tuned_calibrated": "Tuned + class bias",
+            }
             ball_rows["layers"] = ball_rows["layers"].map(layer_labels)
             pivot = ball_rows.pivot_table(index=["variant", "model"], columns="layers", values="log_loss").reset_index()
             order = {key: index for index, key in enumerate(variant_labels)}
@@ -1396,8 +1401,11 @@ def render_scout() -> None:
             known = load_player_styles().get(person["name"], {})
             position, hand, kind = style_controls("wd", known.get("hand", "right"), known.get("kind", "unknown"))
             name = str(person["label"])
-            in_pool = name in meta.get("players", [])
-            if st.button(f"Sign {name}" + (" (world record)" if in_pool else ""), key="wd_sign"):
+            if name in meta.get("players", []):
+                # Keep the IPL identity separate: the outcome model already knows
+                # the IPL name, so a world profile under it would count twice.
+                name = f"{name} (world)"
+            if st.button(f"Sign {name}", key="wd_sign"):
                 profile = profile_from_world(name=name, meta=meta, record=record, preferred_position=position,
                                              batting_hand=hand, bowling_kind=kind)
                 sign_scout_player(name, profile, None, "cricsheet")

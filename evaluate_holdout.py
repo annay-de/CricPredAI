@@ -88,8 +88,8 @@ def team_from_match(frame: pd.DataFrame, team: str, roster: list[str]) -> TeamPl
     return TeamPlan(team, order, pool)
 
 
-def ball_level(frame, artifacts: Path, full_frame, season, strengths: dict, label: str) -> tuple[list[dict], dict]:
-    from tune_layers import LAYERS, TUNABLE_LAYERS, defaults, layer_tensor, prepare, score
+def ball_level(frame, artifacts: Path, full_frame, season, strengths: dict, label: str, bias: dict | None = None) -> tuple[list[dict], dict]:
+    from tune_layers import LAYERS, TUNABLE_LAYERS, apply_bias_score, defaults, layer_tensor, prepare, score
 
     rows = []
     meta = None
@@ -105,12 +105,17 @@ def ball_level(frame, artifacts: Path, full_frame, season, strengths: dict, labe
         ):
             rows.append({"variant": label, "model": model, "layers": layers, "log_loss": score(base, tensor, values, truth)})
             print(rows[-1], flush=True)
+        if bias and model == "calibrated_blend":
+            rows.append({"variant": label, "model": model, "layers": "tuned_calibrated",
+                         "log_loss": apply_bias_score(base, tensor, {**default, **strengths}, bias, truth)})
+            print(rows[-1], flush=True)
     return rows, meta
 
 
-def apply_strengths(meta: dict, strengths: dict, reference: float) -> dict:
+def apply_strengths(meta: dict, strengths: dict, reference: float, bias: dict | None = None) -> dict:
     meta = dict(meta)
     meta["layer_strengths"] = dict(strengths)
+    meta["class_bias"] = dict(bias or {})
     meta.setdefault("reference_rpo", reference)
     if not meta.get("reference_rpo"):
         meta["reference_rpo"] = reference
@@ -215,18 +220,20 @@ def main() -> None:
     from tune_layers import reference_rpo
 
     reference = reference_rpo(frame, pd.Timestamp(f"{args.season}-01-01"))
-    full_strengths = json.loads(args.full_strengths.read_text())["strengths"] if args.full_strengths else {}
-    noera_strengths = json.loads(args.noera_strengths.read_text())["strengths"] if args.noera_strengths else {}
+    full_file = json.loads(args.full_strengths.read_text()) if args.full_strengths else {}
+    noera_file = json.loads(args.noera_strengths.read_text()) if args.noera_strengths else {}
+    full_strengths, full_bias = full_file.get("strengths", {}), full_file.get("class_bias", {})
+    noera_strengths, noera_bias = noera_file.get("strengths", {}), noera_file.get("class_bias", {})
 
     full_meta, _, full_models = load_artifacts("modern", root=args.full)
     noera_meta, _, noera_models = load_artifacts("modern", root=args.noera)
-    full_meta = apply_strengths(full_meta, full_strengths, reference)
-    noera_meta = apply_strengths(noera_meta, noera_strengths, reference)
+    full_meta = apply_strengths(full_meta, full_strengths, reference, full_bias)
+    noera_meta = apply_strengths(noera_meta, noera_strengths, reference, noera_bias)
     era_now = default_era(full_meta, args.season)
     era_old = default_era(full_meta, 2022)
 
-    balls, _ = ball_level(holdout, args.full, frame, args.season, full_strengths, "full")
-    noera_balls, _ = ball_level(holdout, args.noera, frame, args.season, noera_strengths, "no_era_model")
+    balls, _ = ball_level(holdout, args.full, frame, args.season, full_strengths, "full", full_bias)
+    noera_balls, _ = ball_level(holdout, args.noera, frame, args.season, noera_strengths, "no_era_model", noera_bias)
     balls += noera_balls
 
     tables = [

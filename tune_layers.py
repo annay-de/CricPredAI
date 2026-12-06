@@ -21,7 +21,7 @@ from sklearn.metrics import log_loss
 
 from data_pipeline import OUTCOMES, prepare_deliveries
 from engine import FIXED_LAYERS, TUNABLE_LAYERS, Conditions, Context
-from probability import empirical_matrix
+from probability import outcome_log_loss, empirical_matrix
 from simulator import default_era, load_artifacts
 
 ROOT = Path(__file__).resolve().parent
@@ -59,7 +59,7 @@ def score(base: np.ndarray, tensor: np.ndarray, strengths: dict, truth) -> float
     weights = np.array([strengths[layer] for layer in LAYERS])
     adjusted = base * np.exp(np.einsum("nlk,l->nk", tensor, weights))
     adjusted /= adjusted.sum(axis=1, keepdims=True)
-    return float(log_loss(truth, adjusted, labels=OUTCOMES))
+    return float(outcome_log_loss(truth, adjusted))
 
 
 def defaults() -> dict:
@@ -84,8 +84,30 @@ def tune(base, tensor, truth) -> tuple[dict, float]:
     return strengths, best
 
 
-def prepare(artifacts: Path, frame: pd.DataFrame, holdout: pd.DataFrame, season: int, model: str):
+def fit_class_bias(base, tensor, strengths: dict, truth, iterations: int = 30) -> dict:
+    """Per-outcome multipliers that make mean predicted frequencies match the
+    observed ones on the tuning season (vector bias calibration)."""
+    weights = np.array([strengths[layer] for layer in LAYERS])
+    adjusted = base * np.exp(np.einsum("nlk,l->nk", tensor, weights))
+    adjusted /= adjusted.sum(axis=1, keepdims=True)
+    observed = truth.value_counts(normalize=True).reindex(OUTCOMES).fillna(0).to_numpy() + 1e-6
+    bias = np.ones(len(OUTCOMES))
+    for _ in range(iterations):
+        q = adjusted * bias
+        q /= q.sum(axis=1, keepdims=True)
+        bias *= observed / q.mean(axis=0)
+        bias /= bias[OUTCOMES.index("0")]
+    return {o: round(float(b), 5) for o, b in zip(OUTCOMES, bias)}
+
+
+def apply_bias_score(base, tensor, strengths, bias: dict, truth) -> float:
+    vector = np.array([bias.get(o, 1.0) for o in OUTCOMES])
+    return score(base * vector, tensor, strengths, truth)
+
+
+def prepare(artifacts: Path, frame: pd.DataFrame, holdout: pd.DataFrame, season: int, model: str, overrides: dict | None = None):
     meta, _, models = load_artifacts("modern", root=artifacts)
+    meta.update(overrides or {})
     if not meta.get("reference_rpo"):
         meta["reference_rpo"] = reference_rpo(frame, pd.Timestamp(f"{season}-01-01"))
     era = default_era(meta, season)
@@ -112,6 +134,10 @@ def main() -> None:
     off = score(base, tensor, {layer: 0.0 if layer in TUNABLE_LAYERS else 1.0 for layer in LAYERS}, truth)
     on = score(base, tensor, defaults(), truth)
     strengths, tuned = tune(base, tensor, truth)
+    bias = fit_class_bias(base, tensor, strengths, truth)
+    with_bias = apply_bias_score(base, tensor, strengths, bias, truth)
+    if with_bias >= tuned:
+        bias = {}
     single = {}
     for layer in TUNABLE_LAYERS:
         alone = {name: 0.0 if name in TUNABLE_LAYERS else 1.0 for name in LAYERS}
@@ -129,6 +155,8 @@ def main() -> None:
         "log_loss_tuned": tuned,
         "log_loss_single_layer": single,
         "strengths": {k: v for k, v in strengths.items() if k in TUNABLE_LAYERS},
+        "class_bias": bias,
+        "log_loss_tuned_with_bias": with_bias,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, indent=1), encoding="utf-8")

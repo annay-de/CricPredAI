@@ -33,7 +33,7 @@ from data_pipeline import (
     season_environment,
 )
 from model_wrappers import EncodedOutcomeClassifier, FastPipelineOutcomeModel
-from probability import calibrated_blend, empirical_matrix, normalize_array
+from probability import outcome_log_loss, calibrated_blend, empirical_matrix, normalize_array
 
 warnings.filterwarnings("ignore")
 
@@ -913,7 +913,7 @@ def tune_calibration(
                 model_weight=float(model_weight),
                 temperature=float(temperature),
             )
-            score = log_loss(truth, probabilities, labels=OUTCOMES)
+            score = outcome_log_loss(truth, probabilities)
             if score < best["log_loss"]:
                 best = {
                     "model_weight": float(model_weight),
@@ -927,7 +927,7 @@ def metrics(name: str, truth: pd.Series, probabilities: np.ndarray) -> dict:
     predictions = np.asarray(OUTCOMES)[probabilities.argmax(axis=1)]
     return {
         "model": name,
-        "log_loss": float(log_loss(truth, probabilities, labels=OUTCOMES)),
+        "log_loss": float(outcome_log_loss(truth, probabilities)),
         "accuracy": float(accuracy_score(truth, predictions)),
         "balanced_accuracy": float(balanced_accuracy_score(truth, predictions)),
         "macro_f1": float(f1_score(truth, predictions, average="macro", zero_division=0)),
@@ -1149,8 +1149,9 @@ def train_profile(
             "dropped_features": list(dropped or []),
             "win_model_report": win_report or {},
             "layer_strengths": (strengths or {}).get("strengths", {}),
+            "class_bias": (strengths or {}).get("class_bias", {}),
             "layer_tuning": {
-                k: v for k, v in (strengths or {}).items() if k != "strengths"
+                k: v for k, v in (strengths or {}).items() if k not in {"strengths", "class_bias"}
             },
             "profile": profile,
             "profile_description": (

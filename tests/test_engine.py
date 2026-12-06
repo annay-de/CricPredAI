@@ -174,3 +174,15 @@ def test_league_effects_recover_a_known_strength_gap():
     effects = league_effects(pd.DataFrame(rows))
     assert effects["bat_run"]["ipl"]["effect"] == 0.0
     assert abs(effects["bat_run"]["weak"]["effect"] - 0.20) < 0.04
+
+
+def test_outcome_log_loss_uses_outcome_column_order():
+    from data_pipeline import OUTCOMES
+    from probability import outcome_log_loss
+
+    probabilities = np.full((2, len(OUTCOMES)), 0.01)
+    probabilities[0, OUTCOMES.index("W")] = 0.9
+    probabilities[1, OUTCOMES.index("B")] = 0.9
+    probabilities /= probabilities.sum(axis=1, keepdims=True)
+    expected = -np.mean(np.log([probabilities[0, OUTCOMES.index("W")], probabilities[1, OUTCOMES.index("B")]]))
+    assert abs(outcome_log_loss(["W", "B"], probabilities) - expected) < 1e-12

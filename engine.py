@@ -153,7 +153,7 @@ DEFAULT_STRENGTHS = {
     "environment": 0.0,
 }
 # Layers with fixed strength 1: not learnable from history.
-FIXED_LAYERS = ["unknown_player", "era_shift"]
+FIXED_LAYERS = ["unknown_player", "era_shift", "class_bias"]
 TUNABLE_LAYERS = list(DEFAULT_STRENGTHS)
 # Exponent on the run-shape multiplier that makes expected runs scale
 # roughly in proportion to the run-rate ratio (calibrated numerically).
@@ -292,6 +292,8 @@ class Context:
             logs["environment"] = np.log(_shape(forecast / reference, 1.0))
         else:
             logs["environment"] = np.zeros(N_OUT)
+        bias = self.meta.get("class_bias") or {}
+        logs["class_bias"] = np.log(np.array([float(bias.get(o, 1.0)) for o in OUTCOMES]))
         if forecast > 0:
             # User's era choice relative to the forecast, at full strength:
             # a run rate 10% higher yields about 10% more runs.

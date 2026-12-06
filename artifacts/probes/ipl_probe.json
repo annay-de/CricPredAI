@@ -12,6 +12,7 @@
     "bowling_phase_selection_strength",
     "calibration_rows",
     "categorical_features",
+    "class_bias",
     "data_end_date",
     "data_fingerprint",
     "data_source",
