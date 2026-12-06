@@ -1,0 +1,30 @@
+{
+ "season": 2025,
+ "artifacts": "work/tune_noera",
+ "model": "calibrated_blend",
+ "era": {
+  "impact_era": 1,
+  "env_rpo": 9.5605
+ },
+ "reference_rpo": 8.55416023303148,
+ "deliveries": 17275,
+ "log_loss_layers_off": 1.8368412443382243,
+ "log_loss_layers_default": 1.8474605497652261,
+ "log_loss_tuned": 1.8364433760644672,
+ "log_loss_single_layer": {
+  "matchup": 1.842282646596633,
+  "position": 1.8391461820869954,
+  "chase": 1.8386701233066125,
+  "style": 1.8370510978920052,
+  "head_to_head": 1.836730460759019,
+  "environment": 1.8378771974929557
+ },
+ "strengths": {
+  "matchup": 0.0,
+  "position": 0.0,
+  "chase": 0.0,
+  "style": 0.25,
+  "head_to_head": 1.0,
+  "environment": 0.25
+ }
+}

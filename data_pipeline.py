@@ -29,6 +29,9 @@ NUM_FEATURES = [
     "runs_required",
     "required_run_rate",
     "rate_pressure",
+    "bat_pos",
+    "impact_era",
+    "env_rpo",
 ]
 CAT_FEATURES = [
     "phase",
@@ -38,8 +41,62 @@ CAT_FEATURES = [
     "bowler",
     "venue",
     "toss_decision",
+    "batter_hand",
+    "bowler_kind",
 ]
 FEATURES = NUM_FEATURES + CAT_FEATURES
+ERA_FEATURES = ["impact_era", "env_rpo"]
+
+# The Impact Player substitution rule started with the 2023 IPL season.
+IMPACT_RULE_START = pd.Timestamp("2023-03-01")
+BOWLING_KINDS = ["right_pace", "left_pace", "off_spin", "wrist_spin", "left_spin"]
+PACE_KINDS = {"right_pace", "left_pace"}
+SPIN_KINDS = {"off_spin", "wrist_spin", "left_spin"}
+STYLES_PATH = Path(__file__).resolve().parent / "Data" / "player_styles.csv"
+_STYLES_CACHE: dict | None = None
+
+
+def load_player_styles() -> dict[str, dict[str, str]]:
+    """Batting hand and bowling kind per player, from Data/player_styles.csv."""
+    global _STYLES_CACHE
+    if _STYLES_CACHE is None:
+        styles: dict[str, dict[str, str]] = {}
+        if STYLES_PATH.exists():
+            frame = pd.read_csv(STYLES_PATH).fillna("")
+            for row in frame.itertuples(index=False):
+                styles[str(row.player)] = {
+                    "hand": str(row.batting_hand or "unknown"),
+                    "kind": str(row.bowling_kind or "unknown"),
+                }
+        _STYLES_CACHE = styles
+    return _STYLES_CACHE
+
+
+def season_environment(df: pd.DataFrame) -> dict[int, dict[str, float]]:
+    """Per-season scoring environment, using only earlier seasons for env_rpo.
+
+    env_rpo for a season is the previous season's run rate, so the feature is
+    known before a ball of that season is bowled. The first season uses its own.
+    """
+    frame = df.assign(_season=pd.to_datetime(df["date"]).dt.year)
+    grouped = frame.groupby("_season").agg(
+        runs=("runs_total", "sum"),
+        balls=("valid_ball", "sum"),
+    )
+    first = frame[frame["innings"].eq(1)].groupby(["_season", "match_id"])["runs_total"].sum()
+    first_avg = first.groupby(level=0).mean()
+    environment: dict[int, dict[str, float]] = {}
+    previous = None
+    for season, row in grouped.sort_index().iterrows():
+        rpo = 6.0 * float(row["runs"]) / max(1.0, float(row["balls"]))
+        environment[int(season)] = {
+            "rpo": round(rpo, 4),
+            "env_rpo": round(previous if previous is not None else rpo, 4),
+            "impact_era": int(pd.Timestamp(f"{int(season)}-12-31") >= IMPACT_RULE_START),
+            "first_innings_avg": round(float(first_avg.get(season, np.nan)), 2),
+        }
+        previous = rpo
+    return environment
 
 _CITY_SUFFIXES = {
     "ahmedabad",
@@ -542,6 +599,21 @@ def prepare_deliveries(raw: pd.DataFrame) -> pd.DataFrame:
         0.0,
     )
     df["phase"] = df["over"].map(phase_from_over)
+
+    styles = load_player_styles()
+    if "batter_hand" not in df:
+        df["batter_hand"] = df["batter"].map(lambda name: styles.get(name, {}).get("hand", "unknown"))
+    if "bowler_kind" not in df:
+        df["bowler_kind"] = df["bowler"].map(lambda name: styles.get(name, {}).get("kind", "unknown"))
+    df["batter_hand"] = df["batter_hand"].replace("", "unknown").fillna("unknown")
+    df["bowler_kind"] = df["bowler_kind"].replace("", "unknown").fillna("unknown")
+    df["impact_era"] = (df["date"] >= IMPACT_RULE_START).astype(int)
+    environment = season_environment(df)
+    df["env_rpo"] = df["date"].dt.year.map(
+        lambda season: environment.get(int(season), {}).get("env_rpo", 8.0)
+        if pd.notna(season)
+        else 8.0
+    )
 
     for col in NUM_FEATURES:
         df[col] = pd.to_numeric(df[col], errors="coerce").replace([np.inf, -np.inf], 0).fillna(0)

@@ -282,6 +282,10 @@ def profile_from_career(
     preferred_position: int = 5,
     bowler_type: str = "none",
     trust: float = 0.5,
+    batting_hand: str = "unknown",
+    bowling_kind: str = "unknown",
+    phase_shares: Optional[dict] = None,
+    source: str = "espncricinfo",
 ) -> dict:
     """Convert public career T20 aggregates into an engine role profile.
 
@@ -339,7 +343,9 @@ def profile_from_career(
     }
 
     phase_baselines = meta.get("bowling_phase_baselines", {}) or {}
-    template = _PHASE_TEMPLATES.get(bowler_type, None)
+    if bowler_type == "none" and bowling_kind != "unknown":
+        bowler_type = "spin" if bowling_kind in {"off_spin", "wrist_spin", "left_spin"} else "pace"
+    template = phase_shares or _PHASE_TEMPLATES.get(bowler_type, None)
     bowling_phases = {}
     for phase in ["powerplay", "middle", "death"]:
         baseline = phase_baselines.get(phase, {})
@@ -387,7 +393,9 @@ def profile_from_career(
         "batting_position": batting_position,
         "bowling_phases": bowling_phases,
         "scouted": True,
-        "scout_source": "espncricinfo",
+        "scout_source": source,
+        "batting_hand": batting_hand,
+        "bowling_kind": bowling_kind,
     }
 
 
@@ -399,6 +407,8 @@ def profile_from_statsguru(
     preferred_position: int,
     bowler_type: str,
     trust: float,
+    batting_hand: str = "unknown",
+    bowling_kind: str = "unknown",
 ) -> dict:
     """Build a profile from fetch_t20_career output, estimating gaps."""
     batting = career.get("batting") or {}
@@ -430,7 +440,42 @@ def profile_from_statsguru(
         preferred_position=preferred_position,
         bowler_type=bowler_type,
         trust=trust,
+        batting_hand=batting_hand,
+        bowling_kind=bowling_kind,
     )
+
+
+def profile_from_world(
+    *,
+    name: str,
+    meta: dict,
+    record: dict,
+    preferred_position: int,
+    batting_hand: str = "unknown",
+    bowling_kind: str = "unknown",
+    trust: float = 0.85,
+) -> dict:
+    """Profile from world_index.ipl_equivalent output: real deliveries from
+    every competition, already translated to IPL terms by league effects."""
+    totals = record["totals"]
+    profile = profile_from_career(
+        name=name,
+        meta=meta,
+        bat_innings=totals["innings"],
+        bat_runs=totals["bat_runs"],
+        bat_balls=totals["bat_balls"],
+        bat_outs=totals["bat_outs"],
+        bowl_balls=totals["bowl_balls"],
+        bowl_runs=totals["bowl_runs"],
+        bowl_wickets=totals["bowl_wkts"],
+        preferred_position=preferred_position,
+        trust=trust,
+        batting_hand=batting_hand,
+        bowling_kind=bowling_kind,
+        phase_shares=record.get("phase_shares"),
+        source="cricsheet",
+    )
+    return profile
 
 
 # ---------------------------------------------------------------------------

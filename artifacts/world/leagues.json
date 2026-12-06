@@ -1,0 +1,334 @@
+{
+ "names": {
+  "ipl": "IPL",
+  "psl": "PSL",
+  "bbl": "Big Bash",
+  "cpl": "CPL",
+  "bpl": "BPL",
+  "lpl": "LPL",
+  "sat": "SA20",
+  "ilt": "ILT20",
+  "mlc": "MLC",
+  "ntb": "T20 Blast",
+  "ssm": "Super Smash",
+  "sma": "Syed Mushtaq Ali",
+  "ctc": "CSA T20",
+  "t20i_full": "T20I",
+  "t20i_assoc": "T20I associates"
+ },
+ "effects": {
+  "bat_run": {
+   "bbl": {
+    "effect": 0.0066,
+    "shared_players": 280
+   },
+   "bpl": {
+    "effect": 0.0177,
+    "shared_players": 306
+   },
+   "cpl": {
+    "effect": -0.05,
+    "shared_players": 284
+   },
+   "ctc": {
+    "effect": 0.0223,
+    "shared_players": 160
+   },
+   "ilt": {
+    "effect": -0.0509,
+    "shared_players": 200
+   },
+   "ipl": {
+    "effect": 0.0,
+    "shared_players": 520
+   },
+   "lpl": {
+    "effect": 0.0359,
+    "shared_players": 158
+   },
+   "mlc": {
+    "effect": 0.027,
+    "shared_players": 124
+   },
+   "ntb": {
+    "effect": 0.098,
+    "shared_players": 406
+   },
+   "psl": {
+    "effect": 0.0473,
+    "shared_players": 260
+   },
+   "sat": {
+    "effect": -0.012,
+    "shared_players": 153
+   },
+   "sma": {
+    "effect": 0.0533,
+    "shared_players": 256
+   },
+   "ssm": {
+    "effect": 0.1159,
+    "shared_players": 95
+   },
+   "t20i_assoc": {
+    "effect": 0.0448,
+    "shared_players": 392
+   },
+   "t20i_full": {
+    "effect": -0.0011,
+    "shared_players": 750
+   }
+  },
+  "bat_out": {
+   "bbl": {
+    "effect": -0.0095,
+    "shared_players": 280
+   },
+   "bpl": {
+    "effect": -0.1602,
+    "shared_players": 306
+   },
+   "cpl": {
+    "effect": -0.0533,
+    "shared_players": 284
+   },
+   "ctc": {
+    "effect": -0.1465,
+    "shared_players": 160
+   },
+   "ilt": {
+    "effect": -0.0915,
+    "shared_players": 200
+   },
+   "ipl": {
+    "effect": 0.0,
+    "shared_players": 520
+   },
+   "lpl": {
+    "effect": -0.0773,
+    "shared_players": 158
+   },
+   "mlc": {
+    "effect": -0.0725,
+    "shared_players": 124
+   },
+   "ntb": {
+    "effect": -0.1069,
+    "shared_players": 406
+   },
+   "psl": {
+    "effect": -0.0468,
+    "shared_players": 260
+   },
+   "sat": {
+    "effect": 0.0137,
+    "shared_players": 153
+   },
+   "sma": {
+    "effect": -0.2341,
+    "shared_players": 256
+   },
+   "ssm": {
+    "effect": -0.1635,
+    "shared_players": 95
+   },
+   "t20i_assoc": {
+    "effect": -0.2552,
+    "shared_players": 392
+   },
+   "t20i_full": {
+    "effect": 0.0054,
+    "shared_players": 750
+   }
+  },
+  "bowl_run": {
+   "bbl": {
+    "effect": -0.0819,
+    "shared_players": 240
+   },
+   "bpl": {
+    "effect": -0.1376,
+    "shared_players": 275
+   },
+   "cpl": {
+    "effect": -0.0729,
+    "shared_players": 214
+   },
+   "ctc": {
+    "effect": -0.1705,
+    "shared_players": 131
+   },
+   "ilt": {
+    "effect": -0.072,
+    "shared_players": 165
+   },
+   "ipl": {
+    "effect": 0.0,
+    "shared_players": 481
+   },
+   "lpl": {
+    "effect": -0.0543,
+    "shared_players": 135
+   },
+   "mlc": {
+    "effect": -0.0278,
+    "shared_players": 116
+   },
+   "ntb": {
+    "effect": -0.0532,
+    "shared_players": 326
+   },
+   "psl": {
+    "effect": -0.0085,
+    "shared_players": 215
+   },
+   "sat": {
+    "effect": -0.0658,
+    "shared_players": 136
+   },
+   "sma": {
+    "effect": -0.1768,
+    "shared_players": 229
+   },
+   "ssm": {
+    "effect": -0.1128,
+    "shared_players": 83
+   },
+   "t20i_assoc": {
+    "effect": -0.2476,
+    "shared_players": 415
+   },
+   "t20i_full": {
+    "effect": -0.0604,
+    "shared_players": 673
+   }
+  },
+  "bowl_wkt": {
+   "bbl": {
+    "effect": 0.1167,
+    "shared_players": 240
+   },
+   "bpl": {
+    "effect": 0.0658,
+    "shared_players": 275
+   },
+   "cpl": {
+    "effect": 0.1042,
+    "shared_players": 214
+   },
+   "ctc": {
+    "effect": 0.1042,
+    "shared_players": 131
+   },
+   "ilt": {
+    "effect": 0.0525,
+    "shared_players": 165
+   },
+   "ipl": {
+    "effect": 0.0,
+    "shared_players": 481
+   },
+   "lpl": {
+    "effect": 0.2149,
+    "shared_players": 135
+   },
+   "mlc": {
+    "effect": 0.084,
+    "shared_players": 116
+   },
+   "ntb": {
+    "effect": 0.2158,
+    "shared_players": 326
+   },
+   "psl": {
+    "effect": 0.0347,
+    "shared_players": 215
+   },
+   "sat": {
+    "effect": 0.1204,
+    "shared_players": 136
+   },
+   "sma": {
+    "effect": 0.1906,
+    "shared_players": 229
+   },
+   "ssm": {
+    "effect": 0.2473,
+    "shared_players": 83
+   },
+   "t20i_assoc": {
+    "effect": 0.2336,
+    "shared_players": 415
+   },
+   "t20i_full": {
+    "effect": 0.1502,
+    "shared_players": 673
+   }
+  }
+ },
+ "leagues": {
+  "bbl": {
+   "players": 528,
+   "last": "2026-01-25"
+  },
+  "bpl": {
+   "players": 540,
+   "last": "2026-01-23"
+  },
+  "cpl": {
+   "players": 449,
+   "last": "2026-09-20"
+  },
+  "ctc": {
+   "players": 375,
+   "last": "2024-10-27"
+  },
+  "ilt": {
+   "players": 292,
+   "last": "2026-12-04"
+  },
+  "ipl": {
+   "players": 804,
+   "last": "2026-05-31"
+  },
+  "lpl": {
+   "players": 263,
+   "last": "2026-08-08"
+  },
+  "mlc": {
+   "players": 188,
+   "last": "2026-07-18"
+  },
+  "ntb": {
+   "players": 966,
+   "last": "2026-07-18"
+  },
+  "psl": {
+   "players": 458,
+   "last": "2026-05-03"
+  },
+  "sat": {
+   "players": 213,
+   "last": "2026-01-25"
+  },
+  "sma": {
+   "players": 1764,
+   "last": "2026-12-04"
+  },
+  "ssm": {
+   "players": 257,
+   "last": "2026-01-31"
+  },
+  "t20i_assoc": {
+   "players": 4116,
+   "last": "2026-12-04"
+  },
+  "t20i_full": {
+   "players": 1139,
+   "last": "2026-12-02"
+  }
+ },
+ "data_end": "2026-12-04",
+ "matches": 10352,
+ "deliveries": 2376442
+}

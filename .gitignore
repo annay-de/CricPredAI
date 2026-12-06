@@ -29,3 +29,5 @@ Data/ipl_dataset/
 Data/kaggle/
 work/
 scout_roster.json
+Data/ipl_cricsheet.csv
+Data/world_dataset.csv

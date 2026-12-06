@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
 from scipy.sparse import csr_matrix
 
@@ -88,40 +89,56 @@ class FastPipelineOutcomeModel:
         self.n_output_features = offset
 
     def _transform(self, X):
+        """Vectorised one-hot + standardisation, identical to the fitted pipeline."""
         if not hasattr(X, "iloc"):
             return X
         row_count = len(X)
-        row_indices = []
-        column_indices = []
-        values = []
-        for row_index, (_, row) in enumerate(X.iterrows()):
-            numeric = np.asarray(
-                [row.get(feature, np.nan) for feature in self.numeric_features],
-                dtype=float,
-            )
-            numeric = np.where(np.isnan(numeric), self.impute_values, numeric)
-            numeric = (numeric - self.numeric_means) / self.numeric_scales
-            for column_index, value in enumerate(numeric):
-                if value != 0:
-                    row_indices.append(row_index)
-                    column_indices.append(column_index)
-                    values.append(float(value))
+        numeric = np.empty((row_count, len(self.numeric_features)), dtype=float)
+        for column_index, feature in enumerate(self.numeric_features):
+            if feature in X:
+                numeric[:, column_index] = pd.to_numeric(X[feature], errors="coerce").to_numpy(dtype=float)
+            else:
+                numeric[:, column_index] = np.nan
+        missing = np.isnan(numeric)
+        if missing.any():
+            numeric = np.where(missing, self.impute_values[None, :], numeric)
+        numeric = (numeric - self.numeric_means) / self.numeric_scales
 
-            for feature, (mapping, infrequent, infrequent_index) in zip(
-                self.categorical_features,
-                self.category_maps,
-                strict=True,
-            ):
-                category = str(row.get(feature, "Unknown"))
-                output_index = mapping.get(category)
-                if output_index is None and category in infrequent:
-                    output_index = infrequent_index
-                if output_index is not None:
-                    row_indices.append(row_index)
-                    column_indices.append(output_index)
-                    values.append(1.0)
+        blocks_rows = [np.repeat(np.arange(row_count), len(self.numeric_features))]
+        blocks_cols = [np.tile(np.arange(len(self.numeric_features)), row_count)]
+        blocks_vals = [numeric.ravel()]
+        for feature, (mapping, infrequent, infrequent_index) in zip(
+            self.categorical_features,
+            self.category_maps,
+            strict=True,
+        ):
+            if feature in X:
+                values = X[feature].astype(str).to_numpy()
+            else:
+                values = np.full(row_count, "Unknown", dtype=object)
+            indices = np.fromiter(
+                (
+                    mapping.get(
+                        value,
+                        infrequent_index
+                        if (infrequent_index is not None and value in infrequent)
+                        else -1,
+                    )
+                    for value in values
+                ),
+                dtype=np.int64,
+                count=row_count,
+            )
+            keep = indices >= 0
+            blocks_rows.append(np.flatnonzero(keep))
+            blocks_cols.append(indices[keep])
+            blocks_vals.append(np.ones(int(keep.sum())))
+        rows = np.concatenate(blocks_rows)
+        cols = np.concatenate(blocks_cols)
+        vals = np.concatenate(blocks_vals)
+        nonzero = vals != 0
         return csr_matrix(
-            (values, (row_indices, column_indices)),
+            (vals[nonzero], (rows[nonzero], cols[nonzero])),
             shape=(row_count, self.n_output_features),
             dtype=float,
         )

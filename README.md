@@ -15,7 +15,7 @@ This writes three output files:
 - `outputs/primary_metric.json` — primary model log-loss (XGBoost, beats baseline)
 - `outputs/milestone_manifest.json` — run summary
 
-Current result: XGBoost log-loss `1.7136` < baseline `1.8670` → `passed: true`
+Current result: XGBoost log-loss `1.8316` < baseline `1.8800` → `passed: true`
 
 To launch the interactive decision-support app:
 streamlit run app.py
@@ -39,35 +39,40 @@ The resource-allocation problem: a franchise has a squad of ~20 players and must
 
 ---
 
-## Improvements in this version
+## What changed in version 8
 
-- Leakage-safe pre-delivery features; the outcome delivery is never included in its own predictors
-- Target, runs-required, balls-remaining, required-rate, and pressure features for second innings
-- Chronological match-level train/calibration/test split and validation-selected probability calibration
-- Five-year recency half-life so current IPL scoring patterns matter more than early-era matches
-- Canonical venue and franchise names shared by training and simulation
-- Data-derived batter-versus-bowler calibration so lineup quality remains decisive in either innings
-- Ordered batting XIs are followed exactly instead of being rearranged after wickets
-- Bayesian-smoothed batting-position records reward players used near their historical roles
-- Users nominate at least five bowling options; no unselected player can bowl
-- Bayesian-smoothed powerplay, middle-over, and death-over records drive over allocation
-- Look-ahead workload planning preserves overs for proven death specialists
-- Mirrored release checks against the historical IPL chase rate and strong-versus-weak XIs
-- Dataset-derived dismissal types and fielder attribution instead of assigning every catch to the bowler
-- Full-data XGBoost and logistic models instead of tiny random row samples
-- Versioned, compact runtime artifacts; the raw dataset is not needed for simulations
-- Removed unreliable preset team-pool dependency from main workflow
-- User types team names manually; player selection uses dataset-derived autocomplete
-- Adds data-backed venue, toss winner, toss decision, model, and temporal profile controls
-- Includes XGBoost, calibrated ensemble, logistic, and empirical baseline simulation paths
-- Empirical calibration/blending prevents ML probability collapse in simulation
-- Correct wide/no-ball handling: bowler locked until six legal balls bowled
-- No-ball, free-hit, wide, bye and leg-bye logic using dataset-derived extra distributions
-- Combined both innings scorecards on one page
-- Superimposed score progression curves for both innings with wicket markers
-- Ball-by-ball verification table and downloadable delivery log
+### Data
+- IPL deliveries now come from Cricsheet: 2008 to the 2026 final (1,243 matches, 295,557 deliveries)
+- Batting hand and bowling style for 800 IPL players from the Kaggle dataset (`Data/player_styles.csv`)
+- A world index of 8,074 players across 14 competitions (2.38 million deliveries), translated to IPL terms by league factors estimated from players who appear in more than one league (`world_index.py`)
 
----
+### Model
+- New features: batting position, batting hand, bowling kind (right-arm pace, left-arm pace, off-spin, wrist spin, left-arm spin)
+- Hierarchically shrunk style matchups (each batter against each bowling kind, each bowler against each hand) and shrunk head-to-head records
+- A win-probability model for the batting side from match state
+- Every post-hoc layer has a strength tuned on an unseen season (`tune_layers.py`)
+- Fixed a long-standing bug: the bowler economy effect was inverted, so economical bowlers raised scoring
+
+### Engine (`engine.py`)
+- All simulations advance ball by ball together with one batched model call per ball: about 30x faster
+- Each simulation has its own random stream, so any of them can be replayed exactly
+- Impact Player substitution at the innings break, shortened matches with scaled over quotas and phases, super overs
+- Era (scoring environment), pitch, dew and boundary size; batting intent by phase; form per player; manual bowling plans; start from any chase situation
+
+### Evaluation (`evaluate_holdout.py`)
+Models trained only on data before 2026, judged on the 2026 season (73 matches, 17,523 deliveries):
+
+| | First-innings mean (actual 195.3) | Bias | 80% band coverage | CRPS | Win Brier |
+| --- | --- | --- | --- | --- | --- |
+| Shipped: no era features, tuned environment layer | 193.5 | -1.8 | 85% | 20.7 | 0.245 |
+| Era features | 221.3 | +25.9 | 67% | 26.0 | 0.260 |
+| Era features set to 2022 | 140.5 | -54.8 | 33% | 42.6 | 0.262 |
+
+Per ball, the shipped ensemble scores 1.8504 log loss on 2026 (baseline prior 1.8958).
+Layer strengths were tuned on 2025 with models trained before 2025: head-to-head 1.0,
+style matchups 0.25, scoring environment 0.25; player matchup, batting position and
+chase calibration 0, because the outcome model already carries player identity.
+Players the model has never seen (Scout signings) always get their profile applied.
 
 ## Deploying
 
@@ -98,51 +103,40 @@ web: streamlit run app.py --server.port=$PORT --server.address=0.0.0.0
 
 ## Retraining
 
-The normal workflow downloads and preprocesses the dataset once:
+See `Data/README.md` to rebuild the data. Then:
 
 ```bash
-python -m pip install -r requirements-training.txt
-python Data/download_dataset.py
-python train_models.py --data Data/ipl_dataset --profiles modern lifetime
-python validate_simulator.py --data Data/ipl_dataset --profile modern
-python validate_simulator.py --data Data/ipl_dataset --profile lifetime
+# 1. tune layer strengths on 2025 with models that never saw it
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_noera --profiles modern \
+    --cutoff 2025-01-01 --drop-features impact_era env_rpo --skip-win-model
+python tune_layers.py --artifacts work/tune_noera --season 2025 --out work/strengths_noera.json
+
+# 2. judge on 2026 (era-feature variant for comparison)
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_full --profiles modern \
+    --cutoff 2025-01-01 --skip-win-model
+python tune_layers.py --artifacts work/tune_full --season 2025 --out work/strengths_full.json
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/holdout_full --profiles modern --cutoff 2026-01-01
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/holdout_noera --profiles modern \
+    --cutoff 2026-01-01 --drop-features impact_era env_rpo --skip-win-model
+python evaluate_holdout.py --zip <cricsheet ipl_json.zip> \
+    --full-strengths work/strengths_full.json --noera-strengths work/strengths_noera.json
+
+# 3. production models on everything
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles modern lifetime \
+    --drop-features impact_era env_rpo --strengths work/strengths_noera.json
+python validate_simulator.py --data Data/ipl_dataset --profile modern --simulations 800
 ```
 
-Prepared features are cached under `artifacts/cache/`. Simulations never load
-the raw dataset; they use the compact files under `artifacts/`.
+Simulations never load raw data; they use the compact files under `artifacts/`.
+`modern` applies a five-year recency half-life; `lifetime` weights every IPL
+delivery equally and suits legends and cross-era matches.
 
-Runtime profile selection:
+## World players
 
-```python
-from simulator import load_artifacts
-
-modern_meta, modern_report, modern_models = load_artifacts("modern")
-legends_meta, legends_report, legends_models = load_artifacts("lifetime")
-```
-
-`modern` applies a five-year recency half-life. `lifetime` gives every IPL
-delivery equal weight and is intended for legends and cross-era matches.
-Both profiles have their own XGBoost/logistic models, empirical priors,
-calibration settings, and player metadata under `artifacts/profiles/`.
-
-## World profile — every league, delivery by delivery
-
-The Scout section signs any player from career aggregates. To give those
-players (and every other non-IPL cricketer) real delivery-level history in
-the trained models, build the multi-league corpus from Cricsheet's open
-ball-by-ball archives and train the `world` profile:
-
-```bash
-python cricsheet_ingest.py --leagues ipl psl bbl cpl t20s --output Data/world_dataset.csv
-python train_models.py --data Data/world_dataset.csv --profiles world
-python validate_simulator.py --data Data/world_dataset.csv --profile world
-```
-
-Any Cricsheet competition slug works (`bpl`, `lpl`, `sat`, `ssm`, `mlc`,
-`ilt`, `ntb`, ...). The app discovers `artifacts/profiles/world/`
-automatically: it appears in the Evidence selector, and The Scout switches
-to it as its base evidence. Run this where cricsheet.org is reachable and
-commit the produced `artifacts/profiles/world/` directory to deploy it.
+`artifacts/world/` holds every player Cricsheet covers in 14 T20 competitions,
+with league factors that translate their records into IPL terms. The Scout
+searches it offline and signs players with a delivery-based profile; signed
+players appear in the Lab player list.
 
 ## Data
 

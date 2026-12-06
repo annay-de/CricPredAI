@@ -1,0 +1,801 @@
+player,batting_hand,bowling_kind,bowling_style
+A Ashish Reddy,right,right_pace,Right arm Medium
+A Badoni,right,off_spin,Right arm Offbreak
+A Chandila,right,off_spin,Right arm Offbreak
+A Chopra,right,right_pace,"Right arm Medium, Right arm Offbreak"
+A Choudhary,right,left_pace,Left arm Medium
+A Dananjaya,left,off_spin,"Right arm Offbreak, Legbreak"
+A Flintoff,right,right_pace,Right arm Fast medium
+A Kamboj,right,right_pace,Right arm Medium
+A Kumble,right,wrist_spin,Legbreak Googly
+A Manohar,right,wrist_spin,Legbreak Googly
+A Mhatre,right,off_spin,Right arm Offbreak
+A Mishra,right,wrist_spin,Legbreak
+A Mithun,right,right_pace,Right arm Medium
+A Mukund,left,wrist_spin,Legbreak Googly
+A Nehra,right,left_pace,Left arm Medium fast
+A Nel,right,right_pace,Right arm Fast medium
+A Nortje,right,right_pace,Right arm Fast
+A Raghuvanshi,right,left_spin,Slow Left arm Orthodox
+A Singh,right,right_pace,Right arm Medium fast
+A Symonds,right,right_pace,"Right arm Medium, Right arm Offbreak"
+A Tomar,right,off_spin,Right arm Offbreak
+A Uniyal,left,left_pace,Left arm Medium
+A Zampa,right,wrist_spin,Legbreak Googly
+AA Bilakhia,right,right_pace,Right arm Medium
+AA Chavan,left,left_spin,Slow Left arm Orthodox
+AA Jhunjhunwala,right,off_spin,Right arm Offbreak
+AA Kazi,left,left_spin,Slow Left arm Orthodox
+AA Kulkarni,right,right_pace,Right arm Medium
+AA Noffke,right,right_pace,Right arm Fast medium
+AB Agarkar,right,right_pace,Right arm Fast
+AB Barath,right,off_spin,Right arm Offbreak
+AB Dinda,right,right_pace,Right arm Medium fast
+AB McDonald,right,right_pace,Right arm Fast medium
+AB de Villiers,right,right_pace,Right arm Medium
+AC Blizzard,left,left_pace,Left arm Medium
+AC Gilchrist,left,off_spin,Right arm Offbreak
+AC Thomas,right,right_pace,Right arm Fast medium
+AC Voges,right,left_spin,Slow Left arm Orthodox
+AD Hales,right,right_pace,Right arm Medium
+AD Mascarenhas,right,right_pace,Right arm Fast medium
+AD Mathews,right,right_pace,Right arm Medium
+AD Nath,right,right_pace,Right arm Medium fast
+AD Russell,right,right_pace,Right arm Fast
+AF Milne,right,right_pace,Right arm Fast
+AG Murtaza,left,left_spin,Slow Left arm Orthodox
+AG Paunikar,right,unknown,
+AJ Finch,right,left_spin,Slow Left arm Orthodox
+AJ Hosein,left,left_spin,Slow Left arm Orthodox
+AJ Turner,right,off_spin,Right arm Offbreak
+AJ Tye,right,right_pace,Right arm Medium fast
+AK Markram,right,off_spin,Right arm Offbreak
+AL Menaria,left,left_spin,Slow Left arm Orthodox
+AM Ghazanfar,right,off_spin,"Right arm Offbreak, Legbreak"
+AM Nayar,left,right_pace,Right arm Medium
+AM Rahane,right,right_pace,Right arm Medium
+AM Salvi,right,right_pace,Right arm Medium
+AN Ahmed,right,right_pace,Right arm Medium fast
+AN Ghosh,right,right_pace,Right arm Medium
+AP Dole,right,right_pace,Right arm Medium fast
+AP Majumdar,right,wrist_spin,Legbreak Googly
+AP Tare,right,unknown,
+AR Bawne,right,off_spin,Right arm Offbreak
+AR Patel,left,left_spin,Slow Left arm Orthodox
+AS Joseph,right,right_pace,Right arm Fast
+AS Rajpoot,right,right_pace,Right arm Medium
+AS Raut,right,wrist_spin,Legbreak Googly
+AS Roy,left,left_spin,Slow Left arm Orthodox
+AS Yadav,right,off_spin,Right arm Offbreak
+AT Carey,left,unknown,
+AT Rayudu,right,off_spin,Right arm Offbreak
+AU Rashid,right,wrist_spin,Legbreak
+AUK Pathan,right,right_pace,Right arm Medium
+Abdul Basith,right,off_spin,Right arm Offbreak
+Abdul Samad,right,wrist_spin,Legbreak
+Abdur Razzak,left,left_spin,Slow Left arm Orthodox
+Abhinandan Singh,right,right_pace,Right arm Medium fast
+Abhishek Sharma,left,left_spin,Slow Left arm Orthodox
+Abishek Porel,left,unknown,
+Akash Deep,right,right_pace,Right arm Fast medium
+Akash Madhwal,right,right_pace,Right arm Medium fast
+Akash Singh,right,left_pace,Left arm Medium fast
+Aman Hakim Khan,right,right_pace,Right arm Medium
+Anand Rajan,right,right_pace,Right arm Medium
+Aniket Verma,right,right_pace,Right arm Medium fast
+Anirudh Singh,left,right_pace,Right arm Medium
+Ankit Sharma,left,left_spin,Slow Left arm Orthodox
+Ankit Soni,right,wrist_spin,Legbreak
+Anmolpreet Singh,right,off_spin,Right arm Offbreak
+Anuj Rawat,left,unknown,
+Anureet Singh,right,right_pace,Right arm Medium
+Arjun Tendulkar,left,left_pace,Left arm Medium fast
+Arshad Khan,left,left_pace,Left arm Medium
+Arshad Khan (2),left,left_pace,Left arm Medium
+Arshdeep Singh,left,left_pace,Left arm Medium fast
+Ashok Sharma,right,right_pace,Right arm Fast
+Ashutosh Sharma,right,unknown,
+Ashwani Kumar,left,left_pace,Left arm Medium
+Atharva Taide,left,left_spin,Slow Left arm Orthodox
+Auqib Nabi,right,right_pace,Right arm Medium
+Avesh Khan,right,right_pace,Right arm Fast medium
+Azhar Mahmood,right,right_pace,Right arm Fast medium
+Azmatullah Omarzai,right,right_pace,Right arm Medium fast
+B Akhil,right,right_pace,Right arm Medium fast
+B Chipli,right,right_pace,Right arm Medium
+B Geeves,right,right_pace,Right arm Fast medium
+B Indrajith,right,wrist_spin,Legbreak Googly
+B Kumar,right,right_pace,Right arm Medium
+B Laughlin,right,right_pace,Right arm Fast medium
+B Lee,right,right_pace,Right arm Fast
+B Muzarabani,right,right_pace,Right arm Fast medium
+B Sai Sudharsan,left,wrist_spin,Legbreak
+B Stanlake,left,right_pace,Right arm Fast
+B Sumanth,right,right_pace,Right arm Medium fast
+BA Bhatt,left,left_spin,Slow Left arm Orthodox
+BA Stokes,left,right_pace,Right arm Fast medium
+BAW Mendis,right,off_spin,Right arm Offbreak
+BB McCullum,right,right_pace,"Right arm Medium, Right arm Offbreak"
+BB Samantray,right,right_pace,Right arm Medium
+BB Sran,left,left_pace,Left arm Medium
+BCJ Cutting,right,right_pace,Right arm Fast medium
+BE Hendricks,left,left_pace,Left arm Fast medium
+BJ Dwarshuis,left,left_pace,Left arm Fast medium
+BJ Haddin,right,unknown,
+BJ Hodge,right,off_spin,Right arm Offbreak
+BJ Rohrer,left,unknown,
+BKG Mendis,right,wrist_spin,Legbreak
+BMAJ Mendis,left,wrist_spin,Legbreak
+BR Dunk,left,off_spin,Right arm Offbreak
+BR Sharath,right,unknown,
+BW Hilfenhaus,right,right_pace,Right arm Fast medium
+Basil Thampi,right,right_pace,Right arm Fast medium
+Bipul Sharma,left,left_spin,Slow Left arm Orthodox
+Brijesh Sharma,right,right_pace,Right arm Medium
+C Bosch,right,right_pace,Right arm Fast medium
+C Connolly,left,left_spin,Slow Left arm Orthodox
+C Ganapathy,right,right_pace,Right arm Medium
+C Green,right,right_pace,Right arm Fast medium
+C Madan,right,unknown,
+C Munro,left,right_pace,Right arm Medium fast
+C Nanda,right,wrist_spin,Legbreak
+C Sakariya,left,left_pace,Left arm Medium fast
+C de Grandhomme,right,right_pace,Right arm Medium fast
+CA Ingram,left,wrist_spin,Legbreak
+CA Lynn,right,left_spin,Slow Left arm Orthodox
+CA Pujara,right,wrist_spin,Legbreak
+CH Gayle,left,off_spin,Right arm Offbreak
+CH Morris,right,right_pace,Right arm Fast medium
+CJ Anderson,left,left_pace,Left arm Medium fast
+CJ Dala,right,right_pace,Right arm Medium
+CJ Ferguson,right,right_pace,Right arm Medium
+CJ Green,right,off_spin,Right arm Offbreak
+CJ Jordan,right,right_pace,Right arm Fast medium
+CJ McKay,right,right_pace,Right arm Fast medium
+CK Kapugedera,right,right_pace,Right arm Medium
+CK Langeveldt,right,right_pace,Right arm Fast medium
+CL White,right,wrist_spin,Legbreak Googly
+CM Gautam,right,unknown,
+CR Brathwaite,right,right_pace,Right arm Fast medium
+CR Woakes,right,right_pace,Right arm Fast medium
+CRD Fernando,right,right_pace,Right arm Fast medium
+CV Varun,right,wrist_spin,Legbreak Googly
+D Brevis,right,wrist_spin,Legbreak
+D Ferreira,right,off_spin,Right arm Offbreak
+D Jansen,right,left_pace,Left arm Fast
+D Kalyankrishna,right,right_pace,Right arm Medium fast
+D Madushanka,right,right_pace,Right arm Medium fast
+D Padikkal,left,off_spin,Right arm Offbreak
+D Pretorius,right,right_pace,Right arm Medium fast
+D Salunkhe,right,wrist_spin,Legbreak
+D Wiese,right,right_pace,Right arm Medium fast
+D du Preez,right,right_pace,Right arm Fast medium
+DA Miller,left,off_spin,Right arm Offbreak
+DA Payne,right,left_pace,Left arm Fast medium
+DA Warner,left,wrist_spin,Legbreak
+DAJ Bracewell,right,right_pace,Right arm Fast medium
+DB Das,right,wrist_spin,Legbreak Googly
+DB Ravi Teja,right,wrist_spin,Legbreak Googly
+DE Bollinger,left,left_pace,Left arm Fast medium
+DG Nalkande,right,right_pace,Right arm Fast medium
+DH Yagnik,left,unknown,
+DJ Bravo,right,right_pace,Right arm Medium
+DJ Harris,right,right_pace,Right arm Medium
+DJ Hooda,right,off_spin,Right arm Offbreak
+DJ Hussey,right,off_spin,Right arm Offbreak
+DJ Jacobs,right,right_pace,Right arm Medium
+DJ Malan,left,wrist_spin,Legbreak
+DJ Mitchell,right,right_pace,Right arm Medium
+DJ Muthuswami,right,right_pace,Right arm Medium
+DJ Thornely,right,right_pace,"Right arm Medium, Right arm Offbreak"
+DJ Willey,left,left_pace,Left arm Fast medium
+DJG Sammy,right,right_pace,Right arm Medium
+DJM Short,left,wrist_spin,Left arm Wrist spin
+DL Chahar,right,right_pace,Right arm Medium
+DL Vettori,left,left_spin,Slow Left arm Orthodox
+DM Bravo,left,right_pace,Right arm Medium
+DNT Zoysa,left,left_pace,Left arm Fast medium
+DP Conway,left,right_pace,Right arm Medium
+DP Nannes,right,left_pace,Left arm Fast
+DP Vijaykumar,right,right_pace,Right arm Medium
+DPMD Jayawardene,right,right_pace,Right arm Medium
+DR Martyn,right,right_pace,Right arm Medium
+DR Sams,right,left_pace,Left arm Fast medium
+DR Shorey,right,off_spin,Right arm Offbreak
+DR Smith,right,right_pace,Right arm Medium
+DS Kulkarni,right,right_pace,Right arm Medium
+DS Lehmann,left,left_spin,Slow Left arm Orthodox
+DS Rathi,right,wrist_spin,Legbreak
+DT Christian,right,right_pace,Right arm Fast medium
+DT Patil,right,unknown,
+DV Malewar,right,wrist_spin,Legbreak
+DW Steyn,right,right_pace,Right arm Fast
+Dhruv Jurel,right,unknown,
+E Lewis,left,unknown,
+E Malinga,left,right_pace,Right arm Fast medium
+EJG Morgan,left,right_pace,Right arm Medium
+ER Dwivedi,right,unknown,
+F Behardien,right,right_pace,Right arm Fast medium
+F du Plessis,right,wrist_spin,Legbreak
+FA Allen,right,left_spin,Slow Left arm Orthodox
+FH Allen,right,unknown,
+FH Edwards,right,right_pace,Right arm Fast
+FY Fazal,left,right_pace,Right arm Medium
+Fazalhaq Farooqi,right,left_pace,Left arm Fast medium
+G Coetzee,right,right_pace,Right arm Fast
+G Gambhir,left,wrist_spin,Legbreak
+GB Hogg,left,wrist_spin,Left arm Wrist spin
+GC Smith,left,off_spin,Right arm Offbreak
+GC Viljoen,right,right_pace,Right arm Fast
+GD McGrath,right,right_pace,Right arm Fast medium
+GD Phillips,right,off_spin,Right arm Offbreak
+GF Linde,left,left_spin,Slow Left arm Orthodox
+GH Vihari,right,off_spin,Right arm Offbreak
+GHS Garton,left,left_pace,Left arm Fast
+GJ Bailey,right,right_pace,Right arm Medium
+GJ Maxwell,right,off_spin,Right arm Offbreak
+GR Napier,right,right_pace,Right arm Medium
+GS Sandhu,left,right_pace,Right arm Fast medium
+Gagandeep Singh,right,right_pace,Right arm Medium fast
+Gulbadin Naib,right,right_pace,Right arm Medium fast
+Gurjapneet Singh,right,left_pace,Left arm Medium fast
+Gurkeerat Singh,right,off_spin,Right arm Offbreak
+Gurnoor Brar,left,right_pace,Right arm Fast
+H Das,right,unknown,
+H Klaasen,right,off_spin,Right arm Offbreak
+H Sharma,right,wrist_spin,Legbreak
+HC Brook,right,right_pace,Right arm Medium
+HE van der Dussen,right,wrist_spin,Legbreak
+HF Gurney,right,left_pace,Left arm Fast medium
+HH Gibbs,right,unknown,Right arm Bowler
+HH Pandya,right,right_pace,Right arm Medium fast
+HM Amla,right,right_pace,"Right arm Medium, Right arm Offbreak"
+HR Shokeen,right,off_spin,Right arm Offbreak
+HV Patel,right,right_pace,Right arm Medium
+Harbhajan Singh,right,off_spin,Right arm Offbreak
+Harmeet Singh,right,right_pace,Right arm Medium
+Harpreet Brar,left,left_spin,Slow Left arm Orthodox
+Harpreet Singh,left,right_pace,Right arm Medium
+Harsh Dubey,left,left_spin,Slow Left arm Orthodox
+Harshit Rana,right,right_pace,Right arm Fast
+Himmat Singh,right,off_spin,Right arm Offbreak
+I Malhotra,right,right_pace,Right arm Medium fast
+I Sharma,right,right_pace,Right arm Fast medium
+I Udana,right,left_pace,Left arm Medium fast
+IC Pandey,right,right_pace,Right arm Medium
+IC Porel,right,right_pace,Right arm Medium
+IK Pathan,left,left_pace,Left arm Medium fast
+IR Jaggi,right,wrist_spin,Legbreak Googly
+IS Sodhi,right,wrist_spin,Legbreak
+Imran Tahir,right,wrist_spin,Legbreak Googly
+Iqbal Abdulla,left,left_spin,Slow Left arm Orthodox
+Ishan Kishan,left,unknown,
+J Arunkumar,right,off_spin,Right arm Offbreak
+J Botha,right,off_spin,Right arm Offbreak
+J Fraser-McGurk,right,wrist_spin,Legbreak Googly
+J Little,right,left_pace,Left arm Fast medium
+J Overton,right,right_pace,Right arm Fast
+J Suchith,left,left_spin,Slow Left arm Orthodox
+J Syed Mohammad,left,left_spin,Slow Left arm Orthodox
+J Theron,right,right_pace,Right arm Medium fast
+J Yadav,right,off_spin,Right arm Offbreak
+JA Duffy,right,right_pace,Right arm Fast medium
+JA Morkel,left,right_pace,Right arm Medium fast
+JA Richardson,right,right_pace,Right arm Fast
+JC Archer,right,right_pace,Right arm Fast
+JC Buttler,right,unknown,
+JD Ryder,left,right_pace,Right arm Medium
+JD Unadkat,right,left_pace,Left arm Medium
+JDP Oram,left,right_pace,Right arm Fast medium
+JDS Neesham,left,right_pace,Right arm Medium fast
+JE Root,right,off_spin,"Right arm Offbreak, Legbreak"
+JE Taylor,right,right_pace,Right arm Fast
+JEC Franklin,left,left_pace,Left arm Medium
+JG Bethell,left,left_spin,Slow Left arm Orthodox
+JH Kallis,right,right_pace,Right arm Fast medium
+JJ Bumrah,right,right_pace,Right arm Fast
+JJ Roy,right,unknown,
+JJ van der Wath,right,right_pace,Right arm Medium fast
+JL Denly,right,wrist_spin,Legbreak
+JL Pattinson,left,right_pace,Right arm Fast medium
+JM Bairstow,right,right_pace,Right arm Medium
+JM Kemp,right,right_pace,Right arm Fast medium
+JM Sharma,right,unknown,
+JO Holder,right,right_pace,Right arm Medium fast
+JP Behrendorff,right,left_pace,Left arm Fast medium
+JP Duminy,left,off_spin,Right arm Offbreak
+JP Faulkner,right,left_pace,Left arm Fast medium
+JP Inglis,right,unknown,
+JPR Scantlebury-Searles,right,right_pace,Right arm Fast medium
+JR Hazlewood,left,right_pace,Right arm Fast medium
+JR Hopes,right,right_pace,Right arm Medium
+JR Philippe,right,unknown,
+JW Hastings,right,right_pace,Right arm Fast medium
+Jalaj S Saxena,right,off_spin,"Right arm Offbreak, Legbreak Googly"
+Jaskaran Singh,right,right_pace,Right arm Medium
+Joginder Sharma,right,right_pace,Right arm Fast medium
+K Goel,left,off_spin,Right arm Offbreak
+K Gowtham,right,off_spin,Right arm Offbreak
+K Kartikeya,right,left_spin,"Slow Left arm Orthodox, Left arm Wrist spin"
+K Khejroliya,left,left_pace,Left arm Medium fast
+K Rabada,left,right_pace,Right arm Fast
+K Santokie,left,left_pace,Left arm Medium
+K Upadhyay,right,right_pace,Right arm Medium
+K Yadav,left,left_pace,Left arm Fast medium
+KA Jamieson,right,right_pace,Right arm Fast medium
+KA Maharaj,right,left_spin,Slow Left arm Orthodox
+KA Pollard,right,right_pace,Right arm Medium
+KAJ Roach,right,right_pace,Right arm Fast medium
+KB Arun Karthik,right,wrist_spin,Legbreak Googly
+KC Cariappa,right,wrist_spin,Legbreak
+KC Sangakkara,left,off_spin,Right arm Offbreak
+KD Karthik,right,off_spin,Right arm Offbreak
+KH Devdhar,right,unknown,
+KH Pandya,left,left_spin,Slow Left arm Orthodox
+KJ Abbott,right,right_pace,Right arm Fast medium
+KK Ahmed,right,left_pace,Left arm Medium
+KK Cooper,right,right_pace,Right arm Medium
+KK Nair,right,off_spin,Right arm Offbreak
+KL Nagarkoti,right,right_pace,Right arm Fast
+KL Rahul,right,unknown,
+KM Asif,right,right_pace,Right arm Medium
+KM Jadhav,right,off_spin,Right arm Offbreak
+KMA Paul,right,right_pace,Right arm Fast medium
+KMDN Kulasekara,right,right_pace,Right arm Fast medium
+KP Appanna,right,left_spin,Slow Left arm Orthodox
+KP Pietersen,right,off_spin,Right arm Offbreak
+KR Mayers,left,right_pace,Right arm Medium
+KR Sen,right,right_pace,Right arm Fast
+KS Bharat,right,unknown,
+KS Rathore,left,unknown,
+KS Sharma,right,off_spin,Right arm Offbreak
+KS Williamson,right,off_spin,Right arm Offbreak
+KT Maphaka,left,left_pace,Left arm Fast
+KV Sharma,left,wrist_spin,Legbreak Googly
+KW Richardson,right,right_pace,Right arm Fast medium
+Kamran Akmal,right,unknown,
+Kamran Khan,left,left_pace,Left arm Medium fast
+Karanveer Singh,right,wrist_spin,Legbreak Googly
+Karim Janat,right,right_pace,Right arm Medium
+Kartik Sharma,right,unknown,
+Kartik Tyagi,right,right_pace,Right arm Fast
+Krish Bhagat,right,right_pace,Right arm Medium
+Kuldeep Yadav,left,wrist_spin,Left arm Wrist spin
+Kumar Kushagra,right,unknown,
+L Ablish,right,right_pace,Right arm Medium fast
+L Balaji,right,right_pace,Right arm Medium fast
+L Ngidi,right,right_pace,Right arm Fast medium
+L Ronchi,right,unknown,
+L Wood,left,left_pace,Left arm Fast medium
+LA Carseldine,left,left_pace,Left arm Medium
+LA Pomersbach,left,off_spin,Right arm Offbreak
+LB Williams,left,right_pace,Right arm Medium fast
+LE Plunkett,right,right_pace,Right arm Fast
+LG Pretorius,left,unknown,
+LH Ferguson,right,right_pace,Right arm Fast
+LI Meriwala,left,left_pace,Left arm Fast medium
+LJ Wright,right,right_pace,Right arm Medium
+LMP Simmons,right,right_pace,Right arm Medium fast
+LPC Silva,right,wrist_spin,Legbreak
+LR Shukla,right,right_pace,Right arm Medium
+LRPL Taylor,right,off_spin,Right arm Offbreak
+LS Livingstone,right,off_spin,"Right arm Offbreak, Legbreak"
+Lalit Yadav,right,off_spin,Right arm Offbreak
+Liton Das,right,off_spin,Right arm Offbreak
+M Ashwin,right,wrist_spin,Legbreak Googly
+M Jansen,right,left_pace,Left arm Medium fast
+M Kaif,right,off_spin,Right arm Offbreak
+M Kartik,left,left_spin,Slow Left arm Orthodox
+M Klinger,right,unknown,
+M Manhas,right,off_spin,Right arm Offbreak
+M Markande,right,wrist_spin,Legbreak
+M Morkel,left,right_pace,Right arm Fast
+M Muralitharan,right,off_spin,Right arm Offbreak
+M Ntini,right,right_pace,Right arm Fast
+M Pathirana,right,right_pace,Right arm Fast
+M Prasidh Krishna,right,right_pace,Right arm Fast medium
+M Rawat,right,unknown,
+M Shahrukh Khan,right,off_spin,Right arm Offbreak
+M Siddharth,right,left_spin,Slow Left arm Orthodox
+M Theekshana,right,off_spin,Right arm Offbreak
+M Tiwari,right,right_pace,Right arm Medium fast
+M Vijay,right,off_spin,Right arm Offbreak
+M Vohra,right,right_pace,Right arm Medium
+M de Lange,right,right_pace,Right arm Fast
+MA Agarwal,right,off_spin,Right arm Offbreak
+MA Khote,right,right_pace,Right arm Medium
+MA Starc,left,left_pace,Left arm Fast
+MA Wood,right,right_pace,Right arm Fast
+MB Parmar,right,off_spin,Right arm Offbreak
+MC Henriques,right,right_pace,Right arm Fast medium
+MC Juneja,right,off_spin,Right arm Offbreak
+MD Choudhary,right,unknown,
+MD Mishra,right,off_spin,Right arm Offbreak
+MD Shanaka,right,right_pace,Right arm Medium
+MDKJ Perera,left,unknown,
+MEK Hussey,left,right_pace,Right arm Medium
+MF Maharoof,right,right_pace,Right arm Fast medium
+MG Bracewell,left,off_spin,Right arm Offbreak
+MG Johnson,left,left_pace,Left arm Fast
+MG Neser,right,right_pace,Right arm Medium fast
+MJ Clarke,right,left_spin,Slow Left arm Orthodox
+MJ Guptill,right,off_spin,Right arm Offbreak
+MJ Henry,right,right_pace,Right arm Fast medium
+MJ Lumb,left,right_pace,Right arm Medium
+MJ McClenaghan,left,left_pace,Left arm Fast medium
+MJ Owen,right,unknown,
+MJ Santner,left,left_spin,Slow Left arm Orthodox
+MJ Suthar,left,left_spin,Slow Left arm Orthodox
+MK Lomror,left,left_spin,Slow Left arm Orthodox
+MK Pandey,right,right_pace,Right arm Medium
+MK Tiwary,right,wrist_spin,Legbreak Googly
+ML Hayden,left,right_pace,Right arm Medium
+MM Ali,left,off_spin,Right arm Offbreak
+MM Patel,right,right_pace,Right arm Medium fast
+MM Sharma,right,right_pace,Right arm Medium
+MN Samuels,right,off_spin,Right arm Offbreak
+MN van Wyk,right,left_spin,Slow Left arm Orthodox
+MP Breetzke,right,unknown,
+MP Stoinis,right,right_pace,Right arm Medium
+MP Yadav,right,right_pace,Right arm Fast
+MR Marsh,right,right_pace,Right arm Medium
+MS Bhandage,left,right_pace,Right arm Medium fast
+MS Bisla,right,unknown,
+MS Dhoni,right,right_pace,Right arm Medium
+MS Gony,right,right_pace,Right arm Medium
+MS Wade,left,right_pace,Right arm Medium
+MV Boucher,right,right_pace,Right arm Medium
+MW Short,right,off_spin,Right arm Offbreak
+Mandeep Singh,right,right_pace,Right arm Medium
+Mashrafe Mortaza,right,right_pace,Right arm Fast medium
+Mayank Dagar,right,left_spin,Slow Left arm Orthodox
+Mayank Rawat,right,off_spin,Right arm Offbreak
+Misbah-ul-Haq,right,wrist_spin,Legbreak
+Mohammad Ashraful,right,off_spin,"Right arm Offbreak, Legbreak"
+Mohammad Asif,left,right_pace,Right arm Fast medium
+Mohammad Hafeez,right,off_spin,Right arm Offbreak
+Mohammad Nabi,right,off_spin,Right arm Offbreak
+Mohammed Shami,right,right_pace,Right arm Fast
+Mohammed Siraj,right,right_pace,Right arm Fast
+Mohit Rathee,right,wrist_spin,Legbreak
+Mohsin Khan,left,left_pace,Left arm Medium fast
+Monu Kumar,right,right_pace,Right arm Medium
+Mujeeb Ur Rahman,right,off_spin,Right arm Offbreak
+Mukesh Choudhary,left,left_pace,Left arm Medium
+Mukesh Kumar,right,right_pace,Right arm Medium
+Musheer Khan,right,left_spin,Slow Left arm Orthodox
+Mustafizur Rahman,left,left_pace,Left arm Fast medium
+N Burger,left,left_pace,Left arm Fast medium
+N Jagadeesan,right,unknown,
+N Pooran,left,off_spin,Right arm Offbreak
+N Rana,left,right_pace,"Right arm Medium, Right arm Offbreak, Legbreak"
+N Saini,right,unknown,
+N Thushara,right,right_pace,Right arm Medium fast
+N Wadhera,left,wrist_spin,Legbreak
+NA Saini,right,right_pace,Right arm Fast
+NB Singh,right,right_pace,Right arm Medium
+ND Doshi,right,left_spin,Slow Left arm Orthodox
+NJ Maddinson,left,left_spin,Slow Left arm Orthodox
+NJ Rimmington,right,right_pace,Right arm Fast medium
+NK Patel,left,unknown,
+NL McCullum,right,off_spin,Right arm Offbreak
+NLTC Perera,left,right_pace,Right arm Medium fast
+NM Coulter-Nile,right,right_pace,Right arm Fast
+NS Naik,right,unknown,
+NT Ellis,right,right_pace,Right arm Fast medium
+NV Ojha,right,unknown,
+Naman Dhir,right,off_spin,Right arm Offbreak
+Navdeep Saini,right,right_pace,Right arm Fast
+Naveen-ul-Haq,right,right_pace,Right arm Medium fast
+Nithish Kumar Reddy,right,right_pace,Right arm Medium fast
+Noor Ahmad,right,wrist_spin,Left arm Wrist spin
+O Thomas,left,right_pace,Right arm Fast
+OA Shah,right,off_spin,Right arm Offbreak
+OC McCoy,left,left_pace,Left arm Fast medium
+OF Smith,right,right_pace,Right arm Fast medium
+P Amarnath,right,right_pace,Right arm Medium
+P Awana,right,right_pace,Right arm Medium
+P Chopra,right,wrist_spin,Legbreak Googly
+P Dharmani,right,unknown,
+P Dogra,right,wrist_spin,Legbreak
+P Dubey,right,wrist_spin,Legbreak Googly
+P Kumar,right,right_pace,Right arm Medium
+P Negi,left,left_spin,Slow Left arm Orthodox
+P Nissanka,right,unknown,
+P Parameswaran,right,left_pace,Left arm Medium
+P Prasanth,left,left_spin,Slow Left arm Orthodox
+P Ray Barman,right,wrist_spin,Legbreak Googly
+P Sahu,right,wrist_spin,Legbreak Googly
+P Simran Singh,right,unknown,
+P Suyal,right,left_pace,Left arm Medium
+PA Patel,left,off_spin,Right arm Offbreak
+PA Reddy,right,wrist_spin,Legbreak
+PBB Rajapaksa,left,right_pace,Right arm Medium
+PC Valthaty,right,right_pace,Right arm Medium
+PD Collingwood,right,right_pace,Right arm Medium
+PD Salt,right,off_spin,Right arm Offbreak
+PH Solanki,right,wrist_spin,Legbreak
+PHKD Mendis,left,off_spin,"Right arm Offbreak, Slow Left arm Orthodox"
+PJ Cummins,right,right_pace,Right arm Fast
+PJ Sangwan,right,left_pace,Left arm Medium
+PK Garg,right,right_pace,Right arm Medium
+PM Sarvesh Kumar,right,right_pace,Right arm Medium
+PN Mankad,right,right_pace,Right arm Medium
+PP Chawla,left,wrist_spin,Legbreak
+PP Hinge,right,right_pace,Right arm Medium fast
+PP Ojha,left,left_spin,Slow Left arm Orthodox
+PP Shaw,right,off_spin,Right arm Offbreak
+PR Shah,right,unknown,
+PR Veer,left,left_spin,Slow Left arm Orthodox
+PSP Handscomb,right,unknown,
+PV Tambe,right,wrist_spin,Legbreak
+PVD Chameera,right,right_pace,Right arm Fast
+PVSN Raju,left,right_pace,Right arm Medium fast
+PWA Mulder,right,right_pace,Right arm Medium
+PWH de Silva,right,wrist_spin,Legbreak
+Pankaj Singh,right,right_pace,Right arm Medium fast
+Parvez Rasool,right,off_spin,Right arm Offbreak
+Prince Yadav,right,right_pace,Right arm Fast
+Priyansh Arya,left,off_spin,Right arm Offbreak
+Q de Kock,left,unknown,
+R Ashwin,right,off_spin,Right arm Offbreak
+R Bhatia,right,right_pace,Right arm Medium fast
+R Bishnoi,right,right_pace,Right arm Medium fast
+R Dhawan,right,right_pace,Right arm Medium fast
+R Dravid,right,off_spin,Right arm Offbreak
+R Goyal,left,wrist_spin,Left arm Wrist spin
+R McLaren,left,right_pace,Right arm Medium fast
+R Minz,left,unknown,
+R Ninan,right,off_spin,Right arm Offbreak
+R Parag,right,wrist_spin,Legbreak
+R Powell,right,right_pace,Right arm Medium fast
+R Rampaul,left,right_pace,Right arm Fast medium
+R Ravindra,left,left_spin,Slow Left arm Orthodox
+R Sai Kishore,left,left_spin,Slow Left arm Orthodox
+R Sanjay Yadav,left,left_spin,Slow Left arm Orthodox
+R Sathish,right,right_pace,Right arm Medium
+R Sharma,right,wrist_spin,Legbreak Googly
+R Shepherd,right,right_pace,Right arm Fast medium
+R Shukla,right,right_pace,Right arm Medium
+R Tewatia,left,wrist_spin,Legbreak
+R Vinay Kumar,right,right_pace,Right arm Medium
+RA Bawa,left,right_pace,Right arm Medium fast
+RA Jadeja,left,left_spin,Slow Left arm Orthodox
+RA Shaikh,left,left_pace,Left arm Medium
+RA Tripathi,right,right_pace,Right arm Medium
+RD Chahar,right,wrist_spin,Legbreak Googly
+RD Gaikwad,right,off_spin,Right arm Offbreak
+RD Rickelton,left,unknown,
+RE Levi,right,right_pace,Right arm Medium
+RE van der Merwe,right,left_spin,Slow Left arm Orthodox
+RG More,right,right_pace,Right arm Medium
+RG Sharma,right,off_spin,Right arm Offbreak
+RJ Gleeson,right,right_pace,Right arm Fast Medium
+RJ Harris,right,right_pace,Right arm Fast
+RJ Peterson,left,left_spin,Slow Left arm Orthodox
+RJ Quiney,left,right_pace,Right arm Medium
+RJW Topley,right,left_pace,Left arm Fast medium
+RK Bhui,right,wrist_spin,Legbreak Googly
+RK Singh,left,off_spin,Right arm Offbreak
+RM Patidar,right,off_spin,Right arm Offbreak
+RN ten Doeschate,right,right_pace,Right arm Medium fast
+RP Meredith,right,right_pace,Right arm Fast
+RP Singh,right,left_pace,Left arm Fast medium
+RR Bhatkal,right,right_pace,Right arm Medium
+RR Bose,right,right_pace,Right arm Fast medium
+RR Pant,left,unknown,
+RR Powar,right,off_spin,Right arm Offbreak
+RR Raje,right,right_pace,Right arm Fast medium
+RR Rossouw,left,off_spin,Right arm Offbreak
+RR Sarwan,right,wrist_spin,Legbreak
+RS Bopara,right,right_pace,Right arm Medium
+RS Gavaskar,left,left_spin,Slow Left arm Orthodox
+RS Hangargekar,right,right_pace,Right arm Fast medium
+RS Sodhi,right,right_pace,Right arm Medium
+RT Ponting,right,right_pace,Right arm Medium
+RV Gomez,right,right_pace,Right arm Medium
+RV Patel,right,right_pace,Right arm Medium fast
+RV Pawar,left,left_spin,Slow Left arm Orthodox
+RV Uthappa,right,right_pace,Right arm Medium
+RW Price,right,left_spin,Slow Left arm Orthodox
+Rahmanullah Gurbaz,right,unknown,
+Ramandeep Singh,right,right_pace,Right arm Medium
+Rashid Khan,right,wrist_spin,Legbreak Googly
+Rasikh Salam,right,right_pace,Right arm Medium
+Ravi Bishnoi,right,wrist_spin,Legbreak Googly
+S Anirudha,right,unknown,
+S Aravind,left,left_pace,Left arm Medium fast
+S Arora,right,unknown,
+S Badree,right,wrist_spin,Legbreak
+S Badrinath,right,off_spin,Right arm Offbreak
+S Chanderpaul,left,wrist_spin,Legbreak
+S Dhawan,left,off_spin,Right arm Offbreak
+S Dube,left,right_pace,Right arm Medium
+S Gopal,right,wrist_spin,Legbreak
+S Joseph,left,right_pace,Right arm Fast
+S Kaul,right,right_pace,Right arm Medium
+S Kaushik,right,wrist_spin,Left arm Wrist spin
+S Ladda,right,wrist_spin,Legbreak
+S Lamichhane,right,wrist_spin,Legbreak Googly
+S Midhun,right,wrist_spin,Legbreak Googly
+S Nadeem,right,left_spin,Slow Left arm Orthodox
+S Narwal,left,right_pace,Right arm Medium
+S Rana,right,right_pace,Right arm Medium fast
+S Randiv,right,off_spin,Right arm Offbreak
+S Sandeep Warrier,right,right_pace,Right arm Medium
+S Sohal,right,wrist_spin,Legbreak
+S Sreesanth,right,right_pace,Right arm Fast medium
+S Sriram,left,left_spin,Slow Left arm Orthodox
+S Tyagi,right,right_pace,Right arm Medium
+S Vidyut,left,left_spin,Slow Left arm Orthodox
+SA Abbott,right,right_pace,Right arm Fast medium
+SA Asnodkar,right,off_spin,Right arm Offbreak
+SA Yadav,right,right_pace,"Right arm Medium, Right arm Offbreak"
+SB Bangar,right,right_pace,Right arm Medium fast
+SB Dubey,left,off_spin,Right arm Offbreak
+SB Jakati,left,left_spin,Slow Left arm Orthodox
+SB Joshi,left,left_spin,Slow Left arm Orthodox
+SB Styris,right,right_pace,Right arm Medium
+SB Wagh,left,left_pace,Left arm Medium fast
+SC Ganguly,left,right_pace,Right arm Medium
+SC Kuggeleijn,right,right_pace,Right arm Fast medium
+SD Chitnis,right,off_spin,Right arm Offbreak
+SD Hope,right,unknown,
+SD Lad,right,off_spin,Right arm Offbreak
+SE Bond,right,right_pace,Right arm Fast
+SE Marsh,left,left_spin,Slow Left arm Orthodox
+SE Rutherford,left,right_pace,Right arm Fast medium
+SH Johnson,left,left_pace,Left arm Fast
+SJ Srivastava,right,left_pace,Left arm Fast medium
+SK Raina,left,off_spin,Right arm Offbreak
+SK Rasheed,right,wrist_spin,Legbreak
+SK Trivedi,right,right_pace,Right arm Medium
+SK Warne,right,wrist_spin,Legbreak Googly
+SL Malinga,right,right_pace,Right arm Fast
+SM Boland,right,right_pace,Right arm Fast medium
+SM Curran,left,left_pace,Left arm Medium fast
+SM Harwood,right,right_pace,Right arm Fast medium
+SM Katich,left,wrist_spin,Left arm Wrist spin
+SM Pollock,right,right_pace,Right arm Fast medium
+SMSM Senanayake,right,off_spin,Right arm Offbreak
+SN Khan,right,wrist_spin,Legbreak
+SN Thakur,right,right_pace,Right arm Medium
+SO Hetmyer,left,unknown,
+SP Fleming,left,unknown,
+SP Goswami,left,unknown,
+SP Jackson,right,unknown,
+SP Narine,left,off_spin,Right arm Offbreak
+SPD Smith,right,wrist_spin,Legbreak Googly
+SR Tendulkar,right,off_spin,"Right arm Offbreak, Legbreak Googly"
+SR Watson,right,right_pace,Right arm Fast medium
+SS Agarwal,right,wrist_spin,Legbreak Googly
+SS Cottrell,right,left_pace,Left arm Fast medium
+SS Iyer,right,off_spin,"Right arm Offbreak, Legbreak Googly"
+SS Mundhe,right,right_pace,Right arm Medium
+SS Prabhudessai,right,right_pace,Right arm Medium
+SS Sarkar,right,right_pace,Right arm Medium
+SS Shaikh,right,right_pace,Right arm Medium
+SS Tiwary,left,unknown,
+SSB Magala,right,right_pace,Right arm Fast medium
+ST Jayasuriya,left,left_spin,Slow Left arm Orthodox
+STR Binny,right,right_pace,Right arm Medium
+SU Parakh,left,wrist_spin,Legbreak
+SV Samson,right,unknown,
+SW Billings,right,unknown,
+SW Tait,right,right_pace,Right arm Fast
+SZ Mulani,left,left_spin,Slow Left arm Orthodox
+Sachin Baby,left,off_spin,Right arm Offbreak
+Sakib Hussain,right,right_pace,Right arm Medium
+Salman Butt,left,off_spin,Right arm Offbreak
+Sameer Rizvi,right,off_spin,Right arm Offbreak
+Sandeep Sharma,right,right_pace,Right arm Medium
+Sanvir Singh,right,right_pace,Right arm Medium
+Saurav Chauhan,left,off_spin,Right arm Offbreak
+Sediqullah Atal,left,unknown,
+Shahbaz Ahmed,left,left_spin,Slow Left arm Orthodox
+Shahid Afridi,right,wrist_spin,Legbreak Googly
+Shakib Al Hasan,left,left_spin,Slow Left arm Orthodox
+Shashank Singh,right,right_pace,"Right arm Medium, Right arm Offbreak"
+Shivam Mavi,right,right_pace,Right arm Fast medium
+Shivam Sharma,right,off_spin,Right arm Offbreak
+Shivam Singh,right,off_spin,Right arm Offbreak
+Shivang Kumar,right,wrist_spin,Left arm Wrist spin
+Shoaib Ahmed,right,right_pace,Right arm Fast medium
+Shoaib Akhtar,right,right_pace,Right arm Fast
+Shoaib Malik,right,off_spin,Right arm Offbreak
+Shubman Gill,right,off_spin,Right arm Offbreak
+Sikandar Raza,right,off_spin,Right arm Offbreak
+Simarjeet Singh,right,right_pace,Right arm Medium fast
+Sohail Tanvir,left,left_pace,Left arm Medium fast
+Sumit Kumar,right,right_pace,Right arm Medium fast
+Sunny Gupta,right,off_spin,Right arm Offbreak
+Sunny Singh,right,right_pace,Right arm Medium fast
+Suryansh Shedge,right,right_pace,Right arm Medium fast
+Suyash Sharma,right,wrist_spin,Legbreak Googly
+Swapnil Singh,right,left_spin,Slow Left arm Orthodox
+T Banton,right,unknown,
+T Henderson,right,right_pace,Right arm Fast medium
+T Kohler-Cadmore,right,off_spin,Right arm Offbreak
+T Kohli,right,right_pace,Right arm Medium
+T Mishra,right,right_pace,Right arm Fast medium
+T Natarajan,left,left_pace,Left arm Medium
+T Shamsi,right,wrist_spin,Left arm Wrist spin
+T Stubbs,right,off_spin,Right arm Offbreak
+T Taibu,right,right_pace,Right arm Medium
+T Thushara,left,left_pace,Left arm Fast medium
+TA Boult,right,left_pace,Left arm Fast medium
+TD Paine,right,right_pace,Right arm Medium
+TG Southee,right,right_pace,Right arm Medium fast
+TH David,right,off_spin,Right arm Offbreak
+TK Curran,right,right_pace,Right arm Fast medium
+TL Seifert,right,unknown,
+TL Suman,right,off_spin,Right arm Offbreak
+TM Dilshan,right,off_spin,Right arm Offbreak
+TM Head,left,off_spin,Right arm Offbreak
+TM Srivastava,left,right_pace,Right arm Medium
+TP Sudhindra,left,right_pace,Right arm Fast
+TR Birt,left,right_pace,Right arm Medium
+TS Mills,right,left_pace,Left arm Fast
+TU Deshpande,left,right_pace,Right arm Medium
+Tanush Kotian,right,off_spin,Right arm Offbreak
+Tejas Baroka,right,wrist_spin,Legbreak Googly
+Tilak Varma,left,off_spin,Right arm Offbreak
+U Kaul,left,unknown,
+UA Birla,right,right_pace,Right arm Medium
+UBT Chand,right,off_spin,Right arm Offbreak
+UT Khawaja,left,right_pace,Right arm Medium
+UT Yadav,right,right_pace,Right arm Fast
+Umar Gul,right,right_pace,Right arm Fast medium
+Umran Malik,right,right_pace,Right arm Fast
+Urvil Patel,right,unknown,
+V Kaverappa,right,right_pace,Right arm Fast medium
+V Kohli,right,right_pace,Right arm Medium
+V Nigam,right,wrist_spin,Legbreak
+V Pratap Singh,right,right_pace,Right arm Medium
+V Puthur,right,wrist_spin,Left arm Wrist spin
+V Sehwag,right,off_spin,Right arm Offbreak
+V Shankar,right,right_pace,Right arm Medium
+V Suryavanshi,left,left_spin,Slow Left arm Orthodox
+V Viyaskanth,right,wrist_spin,Legbreak
+VG Arora,right,right_pace,Right arm Fast medium
+VH Zol,left,off_spin,Right arm Offbreak
+VR Aaron,right,right_pace,Right arm Fast
+VR Iyer,left,right_pace,Right arm Medium
+VRV Singh,right,right_pace,Right arm Medium fast
+VS Malik,right,right_pace,Right arm Medium
+VS Yeligati,right,off_spin,Right arm Offbreak
+VVS Laxman,right,off_spin,Right arm Offbreak
+VY Mahesh,right,right_pace,Right arm Medium fast
+Vijaykumar Vyshak,right,right_pace,Right arm Medium
+Virat Singh,left,wrist_spin,Legbreak Googly
+Vishnu Vinod,right,unknown,
+Vivrant Sharma,left,wrist_spin,Legbreak Googly
+W Jaffer,right,off_spin,Right arm Offbreak
+W O'Rourke,right,right_pace,Right arm Fast
+WA Mota,right,right_pace,Right arm Medium
+WD Parnell,left,left_pace,Left arm Medium fast
+WG Jacks,right,off_spin,Right arm Offbreak
+WP Saha,right,unknown,
+WPUJC Vaas,left,left_pace,Left arm Fast medium
+Washington Sundar,left,off_spin,Right arm Offbreak
+X Thalaivan Sargunam,right,off_spin,Right arm Offbreak
+XC Bartlett,right,right_pace,Right arm Fast medium
+Y Gnaneswara Rao,right,right_pace,Right arm Medium
+Y Nagar,right,off_spin,Right arm Offbreak
+Y Prithvi Raj,left,left_pace,Left arm Medium
+Y Venugopal Rao,right,off_spin,Right arm Offbreak
+YA Abdulla,left,left_pace,Left arm Fast medium
+YBK Jaiswal,left,wrist_spin,Legbreak
+YK Pathan,right,off_spin,Right arm Offbreak
+YS Chahal,right,wrist_spin,Legbreak Googly
+YV Dhull,right,off_spin,Right arm Offbreak
+YV Takawale,right,unknown,
+Yash Dayal,right,left_pace,Left arm Medium fast
+Yash Raj Punja,right,wrist_spin,Legbreak Googly
+Yash Thakur,right,right_pace,Right arm Fast medium
+Yashpal Singh,right,right_pace,Right arm Medium
+Younis Khan,right,right_pace,"Right arm Medium, Legbreak"
+Yudhvir Singh,right,right_pace,Right arm Medium fast
+Yuvraj Singh,left,left_spin,Slow Left arm Orthodox
+Z Khan,right,left_pace,Left arm Fast medium
+Zeeshan Ansari,right,wrist_spin,Legbreak Googly

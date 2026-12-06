@@ -22,15 +22,15 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, l
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+import data_pipeline
 from data_pipeline import (
-    CAT_FEATURES,
-    FEATURES,
-    NUM_FEATURES,
     OUTCOMES,
     data_fingerprint,
     load_dataset_source,
+    load_player_styles,
     parse_fielders,
     prepare_deliveries,
+    season_environment,
 )
 from model_wrappers import EncodedOutcomeClassifier, FastPipelineOutcomeModel
 from probability import calibrated_blend, empirical_matrix, normalize_array
@@ -45,7 +45,7 @@ except Exception:
     HAS_XGB = False
 
 ROOT = Path(__file__).resolve().parent
-PREPARED_CACHE_SCHEMA = 2
+PREPARED_CACHE_SCHEMA = 3
 DEFAULT_DATA_CANDIDATES = [
     ROOT / "Data" / "ipl_dataset",
     ROOT / "Data" / "IPL.csv",
@@ -68,7 +68,31 @@ def parse_args() -> argparse.Namespace:
         help="Optional development cap. Omit for the production full-data run.",
     )
     parser.add_argument("--no-cache", action="store_true", help="Rebuild prepared data.")
+    parser.add_argument("--cache-dir", type=Path, default=ROOT / "artifacts" / "cache")
     parser.add_argument("--seed", type=int, default=17)
+    parser.add_argument(
+        "--cutoff",
+        type=str,
+        default=None,
+        help="Use only deliveries before this date (YYYY-MM-DD). For holdout evaluation.",
+    )
+    parser.add_argument(
+        "--drop-features",
+        nargs="*",
+        default=[],
+        help="Features to leave out, for ablations (e.g. impact_era env_rpo).",
+    )
+    parser.add_argument(
+        "--strengths",
+        type=Path,
+        default=None,
+        help="JSON from tune_layers.py; its tuned layer strengths are stored in the metadata.",
+    )
+    parser.add_argument(
+        "--skip-win-model",
+        action="store_true",
+        help="Do not train the win-probability model.",
+    )
     parser.add_argument(
         "--profiles",
         nargs="+",
@@ -106,6 +130,18 @@ def load_prepared(path: Path, cache_dir: Path, use_cache: bool) -> tuple[pd.Data
         cache_dir.mkdir(parents=True, exist_ok=True)
         prepared.to_pickle(cache_path)
     return prepared, fingerprint
+
+
+NUM_FEATURES = list(data_pipeline.NUM_FEATURES)
+CAT_FEATURES = list(data_pipeline.CAT_FEATURES)
+FEATURES = NUM_FEATURES + CAT_FEATURES
+
+
+def set_features(drop: list[str]) -> None:
+    global NUM_FEATURES, CAT_FEATURES, FEATURES
+    NUM_FEATURES = [f for f in data_pipeline.NUM_FEATURES if f not in drop]
+    CAT_FEATURES = [f for f in data_pipeline.CAT_FEATURES if f not in drop]
+    FEATURES = NUM_FEATURES + CAT_FEATURES
 
 
 def make_preprocessor() -> ColumnTransformer:
@@ -597,6 +633,236 @@ def player_metadata(df: pd.DataFrame, weights: np.ndarray | None = None) -> dict
     }
 
 
+def _weighted(frame: pd.DataFrame, weights: np.ndarray | None) -> pd.DataFrame:
+    weighted = frame.copy()
+    weighted["_w"] = 1.0 if weights is None else np.asarray(weights, dtype=float)
+    weighted["_faced"] = weighted["_ball_faced"] * weighted["_w"]
+    weighted["_bat_runs"] = weighted["runs_batter"] * weighted["_w"]
+    weighted["_out"] = (
+        weighted["_wicket"].eq(1)
+        & weighted["player_out"].fillna("").astype(str).eq(weighted["batter"].astype(str))
+    ).astype(float) * weighted["_w"]
+    weighted["_legal"] = weighted["valid_ball"] * weighted["_w"]
+    weighted["_conceded"] = weighted["runs_bowler"] * weighted["_w"]
+    weighted["_bwkt"] = weighted["_bowler_wicket"] * weighted["_w"]
+    return weighted
+
+
+def style_matchups(
+    df: pd.DataFrame,
+    roles: dict,
+    weights: np.ndarray | None = None,
+    run_strength: float = 200.0,
+    wicket_strength: float = 500.0,
+) -> dict:
+    """Hierarchically shrunk batter-vs-bowling-kind and bowler-vs-hand multipliers.
+
+    The outcome model already sees batting hand and bowling kind, so it learns
+    the population effect (left-handers against left-arm spin, say). These
+    multipliers carry only a player's own deviation from that population
+    effect, shrunk toward 1.0 with prior strengths measured in balls.
+    """
+    w = _weighted(df, weights)
+    known = w[w["bowler_kind"].ne("unknown") & w["batter_hand"].ne("unknown")]
+
+    def ratio_table(group_cols, value, exposure):
+        table = known.groupby(group_cols)[[value, exposure]].sum()
+        return table[value] / table[exposure].clip(lower=1e-9)
+
+    # Population: batter-hand x bowler-kind effect relative to that hand overall.
+    hand_kind_run = ratio_table(["batter_hand", "bowler_kind"], "_bat_runs", "_faced")
+    hand_run = ratio_table(["batter_hand"], "_bat_runs", "_faced")
+    hand_kind_out = ratio_table(["batter_hand", "bowler_kind"], "_out", "_faced")
+    hand_out = ratio_table(["batter_hand"], "_out", "_faced")
+    kind_hand_run = ratio_table(["bowler_kind", "batter_hand"], "_conceded", "_legal")
+    kind_run = ratio_table(["bowler_kind"], "_conceded", "_legal")
+    kind_hand_wkt = ratio_table(["bowler_kind", "batter_hand"], "_bwkt", "_legal")
+    kind_wkt = ratio_table(["bowler_kind"], "_bwkt", "_legal")
+
+    batters: dict = {}
+    grouped = known.groupby(["batter", "batter_hand", "bowler_kind"])[["_faced", "_bat_runs", "_out"]].sum()
+    for (batter, hand, kind), row in grouped.iterrows():
+        role = roles.get(batter)
+        if not role or row["_faced"] < 30:
+            continue
+        expected_run = role["bat_runs_per_ball"] * hand_kind_run[(hand, kind)] / hand_run[hand]
+        expected_out = role["dismissal_rate"] * hand_kind_out[(hand, kind)] / max(1e-6, hand_out[hand])
+        run_m = (row["_bat_runs"] + run_strength * expected_run) / (
+            (row["_faced"] + run_strength) * expected_run
+        )
+        out_m = (row["_out"] + wicket_strength * expected_out) / (
+            (row["_faced"] + wicket_strength) * max(1e-6, expected_out)
+        )
+        run_m = float(np.clip(run_m, 0.80, 1.25))
+        out_m = float(np.clip(out_m, 0.70, 1.40))
+        if abs(np.log(run_m)) > 0.01 or abs(np.log(out_m)) > 0.01:
+            batters.setdefault(batter, {})[kind] = [round(run_m, 4), round(out_m, 4)]
+
+    bowlers: dict = {}
+    grouped = known.groupby(["bowler", "bowler_kind", "batter_hand"])[["_legal", "_conceded", "_bwkt"]].sum()
+    for (bowler, kind, hand), row in grouped.iterrows():
+        role = roles.get(bowler)
+        if not role or row["_legal"] < 30:
+            continue
+        expected_run = role["bowl_runs_per_ball"] * kind_hand_run[(kind, hand)] / kind_run[kind]
+        expected_wkt = role["wicket_rate"] * kind_hand_wkt[(kind, hand)] / max(1e-6, kind_wkt[kind])
+        conceded_m = (row["_conceded"] + run_strength * expected_run) / (
+            (row["_legal"] + run_strength) * expected_run
+        )
+        wicket_m = (row["_bwkt"] + wicket_strength * expected_wkt) / (
+            (row["_legal"] + wicket_strength) * max(1e-6, expected_wkt)
+        )
+        conceded_m = float(np.clip(conceded_m, 0.80, 1.25))
+        wicket_m = float(np.clip(wicket_m, 0.70, 1.40))
+        if abs(np.log(conceded_m)) > 0.01 or abs(np.log(wicket_m)) > 0.01:
+            # Stored from the batter's point of view: run multiplier for the batter.
+            bowlers.setdefault(bowler, {})[hand] = [round(conceded_m, 4), round(wicket_m, 4)]
+
+    population = {
+        f"{hand}||{kind}": [
+            round(float(hand_kind_run[(hand, kind)] / hand_run[hand]), 4),
+            round(float(hand_kind_out[(hand, kind)] / max(1e-6, hand_out[hand])), 4),
+        ]
+        for hand, kind in hand_kind_run.index
+    }
+    return {
+        "batters": batters,
+        "bowlers": bowlers,
+        "population": population,
+        "run_strength": run_strength,
+        "wicket_strength": wicket_strength,
+    }
+
+
+def head_to_head(
+    df: pd.DataFrame,
+    roles: dict,
+    baselines: dict,
+    weights: np.ndarray | None = None,
+    run_strength: float = 120.0,
+    wicket_strength: float = 300.0,
+    minimum_balls: int = 12,
+) -> dict:
+    """Shrunk batter-vs-bowler deviations beyond both players' overall rates."""
+    w = _weighted(df, weights)
+    grouped = w.groupby(["batter", "bowler"])[["_faced", "_bat_runs", "_out"]].sum()
+    counts = w.groupby(["batter", "bowler"])["_ball_faced"].sum()
+    global_bowl = max(0.1, float(baselines["bowl_runs_per_ball"]))
+    global_wkt = max(0.005, float(baselines["wicket_rate"]))
+    pairs = {}
+    for (batter, bowler), row in grouped.iterrows():
+        if counts[(batter, bowler)] < minimum_balls:
+            continue
+        bat = roles.get(batter)
+        bowl = roles.get(bowler)
+        if not bat or not bowl:
+            continue
+        expected_run = bat["bat_runs_per_ball"] * bowl["bowl_runs_per_ball"] / global_bowl
+        expected_out = bat["dismissal_rate"] * bowl["wicket_rate"] / global_wkt
+        run_m = (row["_bat_runs"] + run_strength * expected_run) / (
+            (row["_faced"] + run_strength) * expected_run
+        )
+        out_m = (row["_out"] + wicket_strength * expected_out) / (
+            (row["_faced"] + wicket_strength) * max(1e-6, expected_out)
+        )
+        run_m = float(np.clip(run_m, 0.85, 1.18))
+        out_m = float(np.clip(out_m, 0.75, 1.35))
+        if abs(np.log(run_m)) > 0.015 or abs(np.log(out_m)) > 0.015:
+            pairs[f"{batter}||{bowler}"] = [round(run_m, 4), round(out_m, 4)]
+    return pairs
+
+
+def head_to_head_records(df: pd.DataFrame, minimum_balls: int = 6) -> dict:
+    """Raw batter-vs-bowler records for display (balls, runs, dismissals)."""
+    frame = df.assign(
+        _out=(
+            df["_wicket"].eq(1)
+            & df["player_out"].fillna("").astype(str).eq(df["batter"].astype(str))
+            & df["_bowler_wicket"].eq(1)
+        ).astype(int)
+    )
+    grouped = frame.groupby(["batter", "bowler"]).agg(
+        b=("_ball_faced", "sum"), r=("runs_batter", "sum"), o=("_out", "sum")
+    )
+    grouped = grouped[grouped["b"] >= minimum_balls]
+    return {
+        f"{batter}||{bowler}": [int(row.b), int(row.r), int(row.o)]
+        for (batter, bowler), row in grouped.iterrows()
+    }
+
+
+WIN_FEATURES = [
+    "innings",
+    "balls_bowled",
+    "balls_remaining",
+    "team_runs",
+    "team_wicket",
+    "target",
+    "runs_required",
+    "required_run_rate",
+    "current_run_rate",
+    "impact_era",
+    "env_rpo",
+]
+
+
+def match_outcomes(df: pd.DataFrame) -> pd.Series:
+    """1 if the chasing side won, 0 if the side batting first won; ties and
+    no-results are dropped. Derived from the deliveries alone."""
+    innings = df.groupby(["match_id", "innings"]).agg(
+        runs=("runs_total", "sum"),
+        balls=("valid_ball", "sum"),
+        wickets=("_wicket", "sum"),
+        target=("target", "max"),
+    )
+    first = innings.xs(1, level="innings")
+    second = innings.xs(2, level="innings")
+    joined = first.join(second, lsuffix="_1", rsuffix="_2", how="inner")
+    target = joined["target_2"].where(joined["target_2"] > 0, joined["runs_1"] + 1)
+    chased = joined["runs_2"] >= target
+    complete = (joined["balls_2"] >= 120) | (joined["wickets_2"] >= 10)
+    defended = complete & (joined["runs_2"] < target - 1)
+    outcome = pd.Series(np.nan, index=joined.index)
+    outcome[chased] = 1.0
+    outcome[defended] = 0.0
+    return outcome.dropna()
+
+
+def train_win_model(df: pd.DataFrame, seed: int):
+    """WASP-style win probability for the batting side from match state."""
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    outcomes = match_outcomes(df)
+    frame = df[df["match_id"].isin(outcomes.index)].copy()
+    chase_won = frame["match_id"].map(outcomes)
+    frame["_label"] = np.where(frame["innings"].eq(2), chase_won, 1.0 - chase_won)
+    matches = (
+        frame[["match_id", "date"]].drop_duplicates("match_id").sort_values("date")["match_id"].tolist()
+    )
+    split = int(len(matches) * 0.85)
+    train_ids, test_ids = set(matches[:split]), set(matches[split:])
+    train = frame[frame["match_id"].isin(train_ids)]
+    test = frame[frame["match_id"].isin(test_ids)]
+    model = HistGradientBoostingClassifier(
+        max_iter=250,
+        learning_rate=0.06,
+        max_leaf_nodes=31,
+        min_samples_leaf=200,
+        l2_regularization=1.0,
+        random_state=seed,
+    )
+    model.fit(train[WIN_FEATURES], train["_label"].astype(int))
+    probabilities = model.predict_proba(test[WIN_FEATURES])[:, 1]
+    report = {
+        "brier": float(np.mean((probabilities - test["_label"]) ** 2)),
+        "log_loss": float(log_loss(test["_label"].astype(int), probabilities, labels=[0, 1])),
+        "test_matches": len(test_ids),
+    }
+    model.fit(frame[WIN_FEATURES], frame["_label"].astype(int))
+    model.feature_names_win_ = list(WIN_FEATURES)
+    return model, report
+
+
 def chronological_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     matches = (
         df[["match_id", "date"]]
@@ -740,6 +1006,11 @@ def train_profile(
     fingerprint: str,
     seed: int,
     max_training_rows: int | None,
+    win_model=None,
+    win_report: dict | None = None,
+    cutoff: str | None = None,
+    dropped: list[str] | None = None,
+    strengths: dict | None = None,
 ) -> None:
     print(f"\n=== Training {profile} profile ===", flush=True)
     profile_root = artifact_dir / "profiles"
@@ -758,6 +1029,23 @@ def train_profile(
 
     priors = empirical_distributions(train, train_weights)
     metadata = player_metadata(df, full_weights)
+    print("Building style matchups and head-to-head records...", flush=True)
+    metadata["style_matchups"] = style_matchups(df, metadata["roles"], full_weights)
+    metadata["head_to_head"] = head_to_head(
+        df, metadata["roles"], metadata["player_rate_baselines"], full_weights
+    )
+    metadata["head_to_head_records"] = head_to_head_records(df)
+    styles = load_player_styles()
+    metadata["styles"] = {
+        player: styles[player] for player in metadata["players"] if player in styles
+    }
+    metadata["reference_rpo"] = float(
+        6.0 * (full_weights * df["runs_total"].to_numpy()).sum()
+        / max(1.0, (full_weights * df["valid_ball"].to_numpy()).sum())
+    )
+    metadata["season_environment"] = {
+        str(season): values for season, values in season_environment(df).items()
+    }
     empirical_calibration = empirical_matrix(priors, calibration[FEATURES])
     empirical_test = empirical_matrix(priors, test[FEATURES])
     report = [metrics("baseline_prior", test["outcome"], empirical_test)]
@@ -846,6 +1134,8 @@ def train_profile(
             compress=3,
         )
 
+    if win_model is not None:
+        joblib.dump(win_model, staging_models_dir / "win_probability.joblib", compress=3)
     production_priors = empirical_distributions(df, full_weights)
     joblib.dump(production_priors, staging_models_dir / "baseline_prior.joblib", compress=3)
     report_frame = pd.DataFrame(report).sort_values("log_loss")
@@ -853,8 +1143,15 @@ def train_profile(
 
     metadata.update(
         {
-            "version": "7.0",
-            "artifact_schema": 7,
+            "version": "8.0",
+            "artifact_schema": 8,
+            "training_cutoff": cutoff,
+            "dropped_features": list(dropped or []),
+            "win_model_report": win_report or {},
+            "layer_strengths": (strengths or {}).get("strengths", {}),
+            "layer_tuning": {
+                k: v for k, v in (strengths or {}).items() if k != "strengths"
+            },
             "profile": profile,
             "profile_description": (
                 "Recency-weighted modern IPL form with a five-year half-life."
@@ -873,7 +1170,7 @@ def train_profile(
             "data_source": (
                 "maratheabhishek/ipl-dataset-2008-to-2025"
                 if data_path.is_dir()
-                else data_path.name
+                else "cricsheet.org (IPL) + Kaggle player styles"
             ),
             "data_start_date": str(df["date"].min().date()),
             "data_end_date": str(df["date"].max().date()),
@@ -933,10 +1230,14 @@ def main() -> None:
     args = parse_args()
     data_path = resolve_data_path(args.data)
     artifact_dir = args.artifacts.resolve()
-    cache_dir = artifact_dir / "cache"
+    cache_dir = args.cache_dir.resolve()
     artifact_dir.mkdir(parents=True, exist_ok=True)
 
+    set_features(args.drop_features)
     df, fingerprint = load_prepared(data_path, cache_dir, not args.no_cache)
+    if args.cutoff:
+        df = df[df["date"] < pd.Timestamp(args.cutoff)].copy()
+        print(f"Cutoff {args.cutoff}: keeping {len(df):,} deliveries.", flush=True)
     df = df.sort_values(["date", "match_id", "innings", "over", "ball", "_row_order"])
     train, calibration, test = chronological_split(df)
     if args.max_training_rows and len(train) > args.max_training_rows:
@@ -952,6 +1253,12 @@ def main() -> None:
         flush=True,
     )
 
+    win_model, win_report = (None, None)
+    if not args.skip_win_model:
+        print("Training win-probability model...", flush=True)
+        win_model, win_report = train_win_model(df, args.seed)
+        print(win_report, flush=True)
+
     for profile in args.profiles:
         train_profile(
             profile,
@@ -964,6 +1271,11 @@ def main() -> None:
             fingerprint=fingerprint,
             seed=args.seed,
             max_training_rows=args.max_training_rows,
+            win_model=win_model,
+            win_report=win_report,
+            cutoff=args.cutoff,
+            dropped=args.drop_features,
+            strengths=json.loads(args.strengths.read_text()) if args.strengths else None,
         )
 
 

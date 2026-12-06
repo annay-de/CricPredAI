@@ -100,10 +100,14 @@ div[data-testid="stRadio"] > div[role="radiogroup"] {{
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(2):last-child) {{ --segs: 2; }}
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(3):last-child) {{ --segs: 3; }}
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(4):last-child) {{ --segs: 4; }}
+div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(5):last-child) {{ --segs: 5; }}
+div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(6):last-child) {{ --segs: 6; }}
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(1) input:checked) {{ --seg-i: 0; }}
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(2) input:checked) {{ --seg-i: 1; }}
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(3) input:checked) {{ --seg-i: 2; }}
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(4) input:checked) {{ --seg-i: 3; }}
+div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(5) input:checked) {{ --seg-i: 4; }}
+div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(6) input:checked) {{ --seg-i: 5; }}
 div[data-testid="stRadio"] [role="radiogroup"]::before {{
     content: ""; position: absolute;
     top: 4px; bottom: 4px; left: 4px;

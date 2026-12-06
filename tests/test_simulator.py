@@ -353,3 +353,19 @@ def test_explicit_bowling_options_are_honored_and_require_five():
         assert "At least five" in str(exc)
     else:
         raise AssertionError("Four explicit bowling options should be rejected.")
+
+
+def test_economical_bowler_suppresses_scoring():
+    base = {"0": 0.30, "1": 0.36, "2": 0.06, "3": 0.01, "4": 0.12, "6": 0.06,
+            "W": 0.05, "WD": 0.02, "NB": 0.005, "LB": 0.01, "B": 0.005}
+    meta = {
+        "matchup_adjustment_strength": 1.0,
+        "player_rate_baselines": {"bat_runs_per_ball": 1.35, "dismissal_rate": 0.05,
+                                  "bowl_runs_per_ball": 1.40, "wicket_rate": 0.05},
+        "roles": {"Tight": {"bowl_runs_per_ball": 1.10, "wicket_rate": 0.05},
+                  "Loose": {"bowl_runs_per_ball": 1.70, "wicket_rate": 0.05}},
+    }
+    runs = lambda p: sum(p[str(r)] * r for r in [1, 2, 3, 4, 6])
+    baseline = runs(base)
+    assert runs(apply_player_matchup(base, "Avg", "Tight", meta)) < baseline
+    assert runs(apply_player_matchup(base, "Avg", "Loose", meta)) > baseline

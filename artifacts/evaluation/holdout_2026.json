@@ -1,0 +1,231 @@
+{
+ "season": 2026,
+ "trained_through": "2025-06-03",
+ "deliveries": 17523,
+ "sims_per_match": 200,
+ "model": "calibrated_blend",
+ "era": {
+  "full": {
+   "impact_era": 1,
+   "env_rpo": 9.6334
+  },
+  "era_blind": {
+   "impact_era": 0,
+   "env_rpo": 8.0522
+  }
+ },
+ "ball_level": [
+  {
+   "variant": "full",
+   "model": "calibrated_blend",
+   "layers": "model",
+   "log_loss": 1.8614976170528283
+  },
+  {
+   "variant": "full",
+   "model": "calibrated_blend",
+   "layers": "all_layers",
+   "log_loss": 1.8735049547690739
+  },
+  {
+   "variant": "full",
+   "model": "calibrated_blend",
+   "layers": "tuned_layers",
+   "log_loss": 1.8634849465450989
+  },
+  {
+   "variant": "full",
+   "model": "xgboost",
+   "layers": "model",
+   "log_loss": 1.8643532294921066
+  },
+  {
+   "variant": "full",
+   "model": "xgboost",
+   "layers": "all_layers",
+   "log_loss": 1.8735464222383578
+  },
+  {
+   "variant": "full",
+   "model": "xgboost",
+   "layers": "tuned_layers",
+   "log_loss": 1.8647975490877096
+  },
+  {
+   "variant": "full",
+   "model": "sgd_logistic",
+   "layers": "model",
+   "log_loss": 1.8610808896475037
+  },
+  {
+   "variant": "full",
+   "model": "sgd_logistic",
+   "layers": "all_layers",
+   "log_loss": 1.8718487208553174
+  },
+  {
+   "variant": "full",
+   "model": "sgd_logistic",
+   "layers": "tuned_layers",
+   "log_loss": 1.863018467754555
+  },
+  {
+   "variant": "full",
+   "model": "baseline_prior",
+   "layers": "model",
+   "log_loss": 1.8957884765668127
+  },
+  {
+   "variant": "full",
+   "model": "baseline_prior",
+   "layers": "all_layers",
+   "log_loss": 1.897916887093436
+  },
+  {
+   "variant": "full",
+   "model": "baseline_prior",
+   "layers": "tuned_layers",
+   "log_loss": 1.8944057821845872
+  },
+  {
+   "variant": "no_era_model",
+   "model": "calibrated_blend",
+   "layers": "model",
+   "log_loss": 1.8503510608033462
+  },
+  {
+   "variant": "no_era_model",
+   "model": "calibrated_blend",
+   "layers": "all_layers",
+   "log_loss": 1.861450513427527
+  },
+  {
+   "variant": "no_era_model",
+   "model": "calibrated_blend",
+   "layers": "tuned_layers",
+   "log_loss": 1.850917315399651
+  },
+  {
+   "variant": "no_era_model",
+   "model": "xgboost",
+   "layers": "model",
+   "log_loss": 1.8525986098945866
+  },
+  {
+   "variant": "no_era_model",
+   "model": "xgboost",
+   "layers": "all_layers",
+   "log_loss": 1.8610177922757398
+  },
+  {
+   "variant": "no_era_model",
+   "model": "xgboost",
+   "layers": "tuned_layers",
+   "log_loss": 1.8526820313172503
+  },
+  {
+   "variant": "no_era_model",
+   "model": "sgd_logistic",
+   "layers": "model",
+   "log_loss": 1.8573365441011223
+  },
+  {
+   "variant": "no_era_model",
+   "model": "sgd_logistic",
+   "layers": "all_layers",
+   "log_loss": 1.867987420628199
+  },
+  {
+   "variant": "no_era_model",
+   "model": "sgd_logistic",
+   "layers": "tuned_layers",
+   "log_loss": 1.8578535292848173
+  },
+  {
+   "variant": "no_era_model",
+   "model": "baseline_prior",
+   "layers": "model",
+   "log_loss": 1.8957884765668127
+  },
+  {
+   "variant": "no_era_model",
+   "model": "baseline_prior",
+   "layers": "all_layers",
+   "log_loss": 1.897916887093436
+  },
+  {
+   "variant": "no_era_model",
+   "model": "baseline_prior",
+   "layers": "tuned_layers",
+   "log_loss": 1.8944057821845872
+  }
+ ],
+ "match_level": {
+  "era_blind": {
+   "matches": 73,
+   "mean_actual_first": 195.32876712328766,
+   "mean_predicted_first": 140.48109589041098,
+   "bias_first": -54.84767123287671,
+   "mae_first": 57.25917808219178,
+   "coverage_80": 0.3287671232876712,
+   "crps_first": 42.611127397260276,
+   "win_brier": 0.2617753424657534,
+   "win_log_loss": 0.716988255794612,
+   "win_accuracy": 0.4657534246575342,
+   "settled_matches": 73
+  },
+  "full": {
+   "matches": 73,
+   "mean_actual_first": 195.32876712328766,
+   "mean_predicted_first": 221.27705479452058,
+   "bias_first": 25.948287671232876,
+   "mae_first": 35.12993150684932,
+   "coverage_80": 0.6712328767123288,
+   "crps_first": 25.987320205479453,
+   "win_brier": 0.2595479452054794,
+   "win_log_loss": 0.7262480505922456,
+   "win_accuracy": 0.6164383561643836,
+   "settled_matches": 73
+  },
+  "no_era_model": {
+   "matches": 73,
+   "mean_actual_first": 195.32876712328766,
+   "mean_predicted_first": 193.49863013698632,
+   "bias_first": -1.8301369863013686,
+   "mae_first": 29.892602739726026,
+   "coverage_80": 0.8493150684931506,
+   "crps_first": 20.66745273972603,
+   "win_brier": 0.24506369863013702,
+   "win_log_loss": 0.6838446205071615,
+   "win_accuracy": 0.589041095890411,
+   "settled_matches": 73
+  },
+  "baselines": {
+   "coin_flip_brier": 0.25,
+   "batting_first_rate": 0.3835616438356164
+  }
+ },
+ "win_model": {
+  "brier": 0.20414808686395505,
+  "log_loss": 0.6397641206781018,
+  "test_matches": 170
+ },
+ "strengths": {
+  "full": {
+   "matchup": 0.0,
+   "position": 0.0,
+   "chase": 0.0,
+   "style": 0.25,
+   "head_to_head": 1.0,
+   "environment": 0.25
+  },
+  "no_era_model": {
+   "matchup": 0.0,
+   "position": 0.0,
+   "chase": 0.0,
+   "style": 0.25,
+   "head_to_head": 1.0,
+   "environment": 0.25
+  }
+ }
+}

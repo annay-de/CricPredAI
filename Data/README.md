@@ -1,44 +1,35 @@
 # Data
 
-The full dataset is not committed. The trained runtime artifacts are committed,
-so simulations do not read the 100+ MB source data.
+Raw data is not committed. The trained runtime artifacts are, so the app never
+reads raw data.
 
-## Authoritative source
+## Sources
 
-- Kaggle: `maratheabhishek/ipl-dataset-2008-to-2025`
-- URL: https://www.kaggle.com/datasets/maratheabhishek/ipl-dataset-2008-to-2025
-- Current downloaded coverage: April 18, 2008 through May 1, 2026
-- Current size: 1,212 matches and 288,051 non-super-over deliveries
+| What | Source | Coverage |
+| --- | --- | --- |
+| IPL deliveries | [Cricsheet](https://cricsheet.org) `ipl_male_json.zip` | 2008-04-18 to 2026-05-31: 1,243 matches, 295,557 deliveries |
+| Other T20 deliveries | Cricsheet: PSL, Big Bash, CPL, BPL, LPL, SA20, ILT20, MLC, T20 Blast, Super Smash, Syed Mushtaq Ali, CSA T20, T20Is | 10,352 matches, 2.38 million deliveries, 8,074 players |
+| Batting hand, bowling style | Kaggle `maratheabhishek/ipl-dataset-2008-to-2025` (`players-data-updated.csv`, per-delivery style columns) | 800 IPL players; committed as `Data/player_styles.csv` |
 
-The Kaggle slug still says 2025, but the current files include 43 matches from
-the 2026 season.
+Kaggle downloads work without an account for this public dataset
+(`kagglehub`). Cricsheet needs no account.
 
-## One-time setup
+## Rebuild everything
 
 ```bash
 python -m pip install -r requirements-training.txt
-python Data/download_dataset.py
-python Data/data_probe.py
+
+# player styles (Kaggle)
+python Data/download_dataset.py                   # -> Data/ipl_dataset/
+python Data/build_player_styles.py               # -> Data/player_styles.csv
+
+# deliveries (Cricsheet)
+python cricsheet_ingest.py --leagues ipl --output Data/ipl_cricsheet.csv
+python cricsheet_ingest.py --leagues ipl psl bbl cpl bpl lpl sat ilt mlc ntb ssm sma ctc t20s \
+    --output Data/world_dataset.csv
+
+# world player index and league factors -> artifacts/world/
+python world_index.py --data Data/world_dataset.csv
 ```
 
-The downloader stores the normalized source files in `Data/ipl_dataset/`, which
-is ignored by Git.
-
-## Retraining
-
-```bash
-python train_models.py --data Data/ipl_dataset --profiles modern lifetime
-python validate_simulator.py --data Data/ipl_dataset --profile modern
-python validate_simulator.py --data Data/ipl_dataset --profile lifetime
-```
-
-Preprocessed deliveries are cached under `artifacts/cache/`. Repeating a
-training run against unchanged files skips the expensive feature-preparation
-step. The app and simulator load only `artifacts/metadata.json`,
-`artifacts/model_report.csv`, and `artifacts/models/*.joblib`.
-
-The loader accepts future updates of the same normalized dataset layout. New
-seasons, players, teams, and venue spellings are handled without changing the
-model code. Retraining derives batting positions from first appearance in each
-innings and rebuilds phase-specific bowling records, so future seasons do not
-require hand-maintained player-role files.
+Then follow "Retraining" in the top-level README.

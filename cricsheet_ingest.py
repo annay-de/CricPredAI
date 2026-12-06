@@ -52,6 +52,8 @@ LEAGUES = {
     "mlc": "Major League Cricket",
     "ilt": "International League T20",
     "ntb": "T20 Blast",
+    "sma": "Syed Mushtaq Ali Trophy",
+    "ctc": "CSA T20 Challenge",
     "t20s": "T20 Internationals",
 }
 
@@ -72,6 +74,8 @@ CSV_COLUMNS = [
     "batter",
     "non_striker",
     "bowler",
+    "batter_id",
+    "bowler_id",
     "batting_team",
     "bowling_team",
     "valid_ball",
@@ -121,6 +125,7 @@ def parse_match(
     toss_decision = str(toss.get("decision") or "Unknown")
     competition = str((info.get("event") or {}).get("name") or "")
     overs_limit = int(info.get("overs", 20) or 20)
+    registry = (info.get("registry") or {}).get("people") or {}
 
     rows: list[dict] = []
     innings_number = 0
@@ -189,6 +194,8 @@ def parse_match(
                         "batter": str(delivery.get("batter", "")),
                         "non_striker": str(delivery.get("non_striker", "")),
                         "bowler": str(delivery.get("bowler", "")),
+                        "batter_id": str(registry.get(delivery.get("batter", ""), "")),
+                        "bowler_id": str(registry.get(delivery.get("bowler", ""), "")),
                         "batting_team": batting_team,
                         "bowling_team": bowling_team,
                         "valid_ball": 0 if ("wides" in extras or "noballs" in extras) else 1,

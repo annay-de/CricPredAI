@@ -46,6 +46,7 @@ def build_payload(result: dict, xi_by_team: dict[str, list[str]], venue: str) ->
         "winner": str(result["winner"]),
         "margin": str(result["margin"]),
         "target": int(first["runs"]) + 1,
+        "totalBalls": int(second.get("total_balls", 120)),
         "innings": [
             {
                 "team": str(inn["team"]),
@@ -53,7 +54,7 @@ def build_payload(result: dict, xi_by_team: dict[str, list[str]], venue: str) ->
                 "wickets": int(inn["wickets"]),
                 "overs": str(inn["overs"]),
                 "endReason": str(inn["end_reason"]),
-                "order": [str(p) for p in xi_by_team.get(inn["team"], [])],
+                "order": [str(p) for p in (inn.get("batting_order") or xi_by_team.get(inn["team"], []))],
                 "balls": _ball_records(inn["ball_by_ball"]),
             }
             for inn in (first, second)
@@ -270,6 +271,7 @@ button.primary:hover{background:var(--bone);color:var(--void)}
 </div>
 <script>
 const M = __PAYLOAD__;
+const TB = M.totalBalls || 120;
 const IRIS="#D39858", SILVER="#EACEAA", WKT="#85431E", SIX="#EACEAA", FOUR="#D39858",
       INK="#EACEAA", MUT="rgba(234,206,170,0.62)", DIM="rgba(234,206,170,0.4)";
 const TEAMC=[IRIS, SILVER];
@@ -338,7 +340,7 @@ function buildInnings(inn, innIdx, target, offset){
     const ballsBowled = snaps.length? snaps[snaps.length-1].bb + (legal?1:0) : (legal?1:0);
     /* chase pressure note */
     if(innIdx===1&&legal&&ballsBowled%12===0&&b.s<target){
-      extras.push({cls:"",txt:pick(PRESS,seed).replace("{need}",target-b.s).replace("{bleft}",120-ballsBowled)});
+      extras.push({cls:"",txt:pick(PRESS,seed).replace("{need}",target-b.s).replace("{bleft}",TB-ballsBowled)});
     }
     /* wicket handling for pair */
     if(b.w){
@@ -409,7 +411,7 @@ function drawWorm(cursor){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   const padL=40,padR=14,padT=18,padB=26;
-  const X=b=>padL+(b/120)*(w-padL-padR);
+  const X=b=>padL+(b/TB)*(w-padL-padR);
   const Y=r=>h-padB-(r/maxRuns)*(h-padT-padB);
   /* grid */
   ctx.strokeStyle="rgba(234,206,170,0.08)";ctx.lineWidth=1;ctx.setLineDash([]);
@@ -420,7 +422,7 @@ function drawWorm(cursor){
   /* phase bands */
   ctx.fillStyle="rgba(234,206,170,0.025)";
   ctx.fillRect(X(0),padT,X(36)-X(0),h-padT-padB);
-  ctx.fillRect(X(90),padT,X(120)-X(90),h-padT-padB);
+  ctx.fillRect(X(TB*0.75),padT,X(TB)-X(TB*0.75),h-padT-padB);
   /* how far has the cursor advanced in each innings */
   let na=0,nb=0,mode=0;
   const item=timeline[cursor];
@@ -507,7 +509,7 @@ function render(cursor,animate){
     drawWorm(cursor);
     showCard("Innings break",
       esc(i1.team)+"  "+i1.runs+"/"+i1.wickets+"",
-      "("+i1.overs+" overs — "+esc(i1.endReason)+")<br><b>"+esc(M.innings[1].team)+"</b> need <b>"+target+"</b> from 120 balls.",false);
+      "("+i1.overs+" overs — "+esc(i1.endReason)+")<br><b>"+esc(M.innings[1].team)+"</b> need <b>"+target+"</b> from "+TB+" balls.",false);
     el.live.textContent="Innings break";el.clock.textContent="—";
     return;
   }
@@ -548,7 +550,7 @@ function renderBoard(s,animate){
   el.overs.textContent=fmtOv(s.bb);
   el.crr.textContent=s.bb?(s.s/(s.bb/6)).toFixed(2):"0.00";
   if(s.inn===1){
-    const need=target-s.s,bleft=120-s.bb;
+    const need=target-s.s,bleft=TB-s.bb;
     if(need<=0) el.chase.innerHTML='<span class="ok">Target chased down.</span>';
     else if(bleft<=0||s.wk>=10) el.chase.innerHTML="<b>Fell "+need+" short.</b>";
     else el.chase.innerHTML="Need <b>"+need+"</b> off <b>"+bleft+"</b> · RRR <b>"+(need/(bleft/6)).toFixed(2)+"</b>";

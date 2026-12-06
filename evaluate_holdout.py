@@ -1,0 +1,263 @@
+"""Out-of-sample evaluation on an unseen IPL season.
+
+Models are trained with train_models.py --cutoff (here: everything before
+2026), then judged on the 2026 season they never saw, at two levels:
+
+1. Per ball: log loss of the outcome distribution on every 2026 delivery,
+   for each model, with and without the simulator's post-hoc layers
+   (player matchups, batting position, style matchups, head-to-head).
+2. Per match: every 2026 match is simulated with the XIs, batting orders,
+   bowlers and venue that actually played. We score the first-innings total
+   distribution (bias, interval coverage, CRPS) and the pre-match win
+   probability (Brier, log loss) against what happened.
+
+Variants separate the contribution of era handling:
+- full: the model with era features, told it is the 2026 environment
+- era_blind: the same model, told it is a pre-Impact-Player season
+- no_era_model: a model trained without era features at all
+
+    python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/holdout_full \
+        --profiles modern --cutoff 2026-01-01
+    python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/holdout_noera \
+        --profiles modern --cutoff 2026-01-01 --drop-features impact_era env_rpo --skip-win-model
+    python evaluate_holdout.py --zip <ipl_json.zip>
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import log_loss
+
+from data_pipeline import OUTCOMES, prepare_deliveries
+from engine import Conditions, TeamPlan, simulate_match_batch
+from simulator import default_era, load_artifacts
+
+ROOT = Path(__file__).resolve().parent
+
+
+def crps(samples: np.ndarray, observed: float) -> float:
+    samples = np.sort(np.asarray(samples, dtype=float))
+    n = len(samples)
+    term1 = np.mean(np.abs(samples - observed))
+    term2 = np.sum((2 * np.arange(1, n + 1) - n - 1) * samples) / (n * n)
+    return float(term1 - term2)
+
+
+def match_rosters(zip_path: Path, season: int) -> dict:
+    rosters = {}
+    with zipfile.ZipFile(zip_path) as archive:
+        for name in archive.namelist():
+            if not name.endswith(".json"):
+                continue
+            data = json.loads(archive.read(name))
+            info = data.get("info", {})
+            dates = info.get("dates") or [""]
+            if not str(dates[0]).startswith(str(season)):
+                continue
+            rosters[f"ipl_{Path(name).stem}"] = {
+                "players": info.get("players", {}),
+                "toss": info.get("toss", {}),
+                "winner": (info.get("outcome") or {}).get("winner"),
+                "eliminator": (info.get("outcome") or {}).get("eliminator"),
+            }
+    return rosters
+
+
+def team_from_match(frame: pd.DataFrame, team: str, roster: list[str]) -> TeamPlan:
+    batting = frame[frame["batting_team"] == team].sort_values(["innings", "_row_order"])
+    order = []
+    for row in batting.itertuples(index=False):
+        for player in (row.batter, getattr(row, "non_striker", row.batter)):
+            if player not in order:
+                order.append(player)
+    for player in roster:
+        if player not in order:
+            order.append(player)
+    bowling = frame[frame["bowling_team"] == team]
+    pool = list(dict.fromkeys(bowling["bowler"].tolist()))
+    # Keep the batting order at most 11 deep: an impact substitute who did not
+    # bat is still a bowler, but does not lengthen the batting order.
+    batted = [p for p in order if p in set(batting["batter"]) | set(batting.get("non_striker", []))]
+    tail = [p for p in order if p not in batted]
+    order = (batted + tail)[: max(11, len(batted))]
+    return TeamPlan(team, order, pool)
+
+
+def ball_level(frame, artifacts: Path, full_frame, season, strengths: dict, label: str) -> tuple[list[dict], dict]:
+    from tune_layers import LAYERS, TUNABLE_LAYERS, defaults, layer_tensor, prepare, score
+
+    rows = []
+    meta = None
+    for model in ("calibrated_blend", "xgboost", "sgd_logistic", "baseline_prior"):
+        meta, ctx, base, _ = prepare(artifacts, full_frame, frame, season, model)
+        tensor = layer_tensor(ctx, frame)
+        truth = frame["outcome"]
+        default = defaults()
+        for layers, values in (
+            ("model", {layer: 0.0 if layer in TUNABLE_LAYERS else 1.0 for layer in LAYERS}),
+            ("all_layers", default),
+            ("tuned_layers", {**default, **strengths}),
+        ):
+            rows.append({"variant": label, "model": model, "layers": layers, "log_loss": score(base, tensor, values, truth)})
+            print(rows[-1], flush=True)
+    return rows, meta
+
+
+def apply_strengths(meta: dict, strengths: dict, reference: float) -> dict:
+    meta = dict(meta)
+    meta["layer_strengths"] = dict(strengths)
+    meta.setdefault("reference_rpo", reference)
+    if not meta.get("reference_rpo"):
+        meta["reference_rpo"] = reference
+    return meta
+
+
+def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> pd.DataFrame:
+    records = []
+    for match_id, match in frame.groupby("match_id", sort=False):
+        roster = rosters.get(match_id)
+        if roster is None or match["innings"].nunique() < 2:
+            continue
+        first = match[match["innings"] == 1]
+        second = match[match["innings"] == 2]
+        team_first = first["batting_team"].iloc[0]
+        team_second = second["batting_team"].iloc[0]
+        plan_first = team_from_match(match, team_first, roster["players"].get(team_first, []))
+        plan_second = team_from_match(match, team_second, roster["players"].get(team_second, []))
+        if len(plan_first.bowlers) < 3 or len(plan_second.bowlers) < 3:
+            continue
+        conditions = Conditions(
+            venue=str(match["venue"].iloc[0]),
+            toss_winner=team_first,
+            toss_decision="bat",
+            impact_rule=False,
+            impact_era=era["impact_era"],
+            env_rpo=era["env_rpo"],
+        )
+        batch = simulate_match_batch(
+            plan_first, plan_second, models, meta, model_name, conditions, range(7000, 7000 + sims)
+        )
+        actual_first = int(first["runs_total"].sum())
+        winner = roster.get("winner") or roster.get("eliminator")
+        if winner is None:
+            outcome = np.nan
+        else:
+            outcome = 1.0 if winner == team_first else 0.0
+        winners = np.array(batch.winner)
+        p_first = float(np.mean(winners == plan_first.name) + 0.5 * np.mean(winners == "Tie"))
+        totals = batch.first.runs
+        records.append(
+            {
+                "variant": label,
+                "match_id": match_id,
+                "date": str(match["date"].iloc[0].date()),
+                "venue": conditions.venue,
+                "first": team_first,
+                "second": team_second,
+                "actual_first": actual_first,
+                "pred_mean": float(totals.mean()),
+                "pred_p10": float(np.percentile(totals, 10)),
+                "pred_p90": float(np.percentile(totals, 90)),
+                "pit": float(np.mean(totals < actual_first) + 0.5 * np.mean(totals == actual_first)),
+                "crps": crps(totals, actual_first),
+                "p_first": p_first,
+                "first_won": outcome,
+            }
+        )
+        print(label, match_id, records[-1]["actual_first"], round(records[-1]["pred_mean"], 1), round(p_first, 2), outcome, flush=True)
+    return pd.DataFrame(records)
+
+
+def summarise(table: pd.DataFrame) -> dict:
+    settled = table.dropna(subset=["first_won"])
+    p = settled["p_first"].clip(0.01, 0.99)
+    y = settled["first_won"]
+    return {
+        "matches": int(len(table)),
+        "mean_actual_first": float(table["actual_first"].mean()),
+        "mean_predicted_first": float(table["pred_mean"].mean()),
+        "bias_first": float((table["pred_mean"] - table["actual_first"]).mean()),
+        "mae_first": float((table["pred_mean"] - table["actual_first"]).abs().mean()),
+        "coverage_80": float(((table["actual_first"] >= table["pred_p10"]) & (table["actual_first"] <= table["pred_p90"])).mean()),
+        "crps_first": float(table["crps"].mean()),
+        "win_brier": float(np.mean((p - y) ** 2)),
+        "win_log_loss": float(log_loss(y, p, labels=[0, 1])),
+        "win_accuracy": float(np.mean((p > 0.5) == (y == 1))),
+        "settled_matches": int(len(settled)),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=ROOT / "Data" / "ipl_cricsheet.csv")
+    parser.add_argument("--zip", type=Path, required=True, help="Cricsheet ipl_json.zip")
+    parser.add_argument("--season", type=int, default=2026)
+    parser.add_argument("--full", type=Path, default=ROOT / "work" / "holdout_full")
+    parser.add_argument("--noera", type=Path, default=ROOT / "work" / "holdout_noera")
+    parser.add_argument("--model", default="calibrated_blend")
+    parser.add_argument("--full-strengths", type=Path, default=None)
+    parser.add_argument("--noera-strengths", type=Path, default=None)
+    parser.add_argument("--sims", type=int, default=200)
+    parser.add_argument("--out", type=Path, default=ROOT / "artifacts" / "evaluation")
+    args = parser.parse_args()
+
+    raw = pd.read_csv(args.data, low_memory=False)
+    frame = prepare_deliveries(raw)
+    holdout = frame[frame["date"].dt.year == args.season].copy()
+    print(f"Holdout: {len(holdout):,} deliveries, {holdout['match_id'].nunique()} matches", flush=True)
+    rosters = match_rosters(args.zip, args.season)
+
+    from tune_layers import reference_rpo
+
+    reference = reference_rpo(frame, pd.Timestamp(f"{args.season}-01-01"))
+    full_strengths = json.loads(args.full_strengths.read_text())["strengths"] if args.full_strengths else {}
+    noera_strengths = json.loads(args.noera_strengths.read_text())["strengths"] if args.noera_strengths else {}
+
+    full_meta, _, full_models = load_artifacts("modern", root=args.full)
+    noera_meta, _, noera_models = load_artifacts("modern", root=args.noera)
+    full_meta = apply_strengths(full_meta, full_strengths, reference)
+    noera_meta = apply_strengths(noera_meta, noera_strengths, reference)
+    era_now = default_era(full_meta, args.season)
+    era_old = default_era(full_meta, 2022)
+
+    balls, _ = ball_level(holdout, args.full, frame, args.season, full_strengths, "full")
+    noera_balls, _ = ball_level(holdout, args.noera, frame, args.season, noera_strengths, "no_era_model")
+    balls += noera_balls
+
+    tables = [
+        match_level(holdout, rosters, full_models, full_meta, args.model, era_now, args.sims, "full"),
+        match_level(holdout, rosters, full_models, full_meta, args.model, era_old, args.sims, "era_blind"),
+        match_level(holdout, rosters, noera_models, noera_meta, args.model, era_now, args.sims, "no_era_model"),
+    ]
+    matches = pd.concat(tables, ignore_index=True)
+    summary = {label: summarise(group) for label, group in matches.groupby("variant")}
+    settled = matches[matches["variant"] == "full"].dropna(subset=["first_won"])
+    summary["baselines"] = {
+        "coin_flip_brier": 0.25,
+        "batting_first_rate": float(settled["first_won"].mean()),
+    }
+    args.out.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "season": args.season,
+        "trained_through": full_meta.get("data_end_date"),
+        "deliveries": int(len(holdout)),
+        "sims_per_match": args.sims,
+        "model": args.model,
+        "era": {"full": era_now, "era_blind": era_old},
+        "ball_level": balls,
+        "match_level": summary,
+        "win_model": full_meta.get("win_model_report", {}),
+        "strengths": {"full": full_strengths, "no_era_model": noera_strengths},
+    }
+    (args.out / f"holdout_{args.season}.json").write_text(json.dumps(payload, indent=1), encoding="utf-8")
+    matches.to_csv(args.out / f"holdout_{args.season}_matches.csv", index=False)
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()
