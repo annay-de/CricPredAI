@@ -118,3 +118,22 @@ def test_batting_position_uses_first_appearance_including_non_striker():
 
     assert prepared.iloc[0]["bat_pos"] == 1
     assert prepared.iloc[1]["bat_pos"] == 3
+
+
+def test_form_features_only_use_earlier_matches():
+    rows = []
+    for match_id, date, runs in ((1, "2026-01-01", 6), (2, "2026-01-08", 0), (3, "2026-01-15", 1)):
+        for ball in (1, 2):
+            rows.append({
+                "match_id": match_id, "date": date, "match_type": "T20", "innings": 1,
+                "batting_team": "A", "bowling_team": "B", "over": 0, "ball": ball,
+                "batter": "Batter", "bowler": "Bowler", "runs_batter": runs, "runs_total": runs,
+                "runs_extras": 0, "runs_bowler": runs, "valid_ball": 1, "venue": "Eden Gardens",
+            })
+    prepared = prepare_deliveries(pd.DataFrame(rows))
+    by_match = prepared.groupby("match_id")["batter_form_sr"].first()
+    assert pd.isna(by_match[1])
+    assert by_match[2] == 600.0
+    # Match 3 form blends matches 1 and 2 only; its own runs never enter.
+    assert 0.0 < by_match[3] < 600.0
+    assert prepared.groupby("match_id")["batter_form_sr"].nunique(dropna=False).max() == 1

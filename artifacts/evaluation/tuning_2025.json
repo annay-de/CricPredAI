@@ -1,44 +1,44 @@
 {
  "season": 2025,
- "artifacts": "work/tune_noera",
- "model": "calibrated_blend",
+ "artifacts": "work/tune_wf",
+ "model": "xgboost",
  "era": {
   "impact_era": 1,
   "env_rpo": 9.5605
  },
  "reference_rpo": 8.55416023303148,
  "deliveries": 17275,
- "log_loss_layers_off": 1.6756385661133253,
- "log_loss_layers_default": 1.6798656728653263,
- "log_loss_tuned": 1.6720886758998679,
+ "log_loss_layers_off": 1.6573038453567375,
+ "log_loss_layers_default": 1.6633849079954113,
+ "log_loss_tuned": 1.6569638777009899,
  "log_loss_single_layer": {
-  "matchup": 1.6777109382054034,
-  "position": 1.6764587420661994,
-  "chase": 1.6760100688775366,
-  "style": 1.6756634969914632,
-  "head_to_head": 1.6756528562959272,
-  "environment": 1.6724422500425287
+  "matchup": 1.6606061413614777,
+  "position": 1.6584629442136725,
+  "chase": 1.657786974502916,
+  "style": 1.6575120101273446,
+  "head_to_head": 1.6573151775882322,
+  "environment": 1.6581850891713756
  },
  "strengths": {
   "matchup": 0.0,
-  "position": 0.5,
-  "chase": 0.75,
+  "position": 0.0,
+  "chase": 0.0,
   "style": 0.25,
   "head_to_head": 0.25,
-  "environment": 1.25
+  "environment": 0.25
  },
  "class_bias": {
   "0": 1.0,
-  "1": 1.07407,
-  "2": 0.88269,
-  "3": 0.79725,
-  "4": 1.00116,
-  "6": 1.06097,
-  "W": 1.09745,
-  "WD": 1.33678,
-  "NB": 1.17574,
-  "LB": 1.02867,
-  "B": 1.02554
+  "1": 1.05464,
+  "2": 0.90292,
+  "3": 0.64879,
+  "4": 1.02523,
+  "6": 1.00111,
+  "W": 0.91173,
+  "WD": 1.03665,
+  "NB": 0.75511,
+  "LB": 0.90904,
+  "B": 0.68905
  },
- "log_loss_tuned_with_bias": 1.6694825840321352
+ "log_loss_tuned_with_bias": 1.6553947231289665
 }

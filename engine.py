@@ -135,6 +135,25 @@ def lineups(team: TeamPlan, bats_first: bool, impact_rule: bool) -> tuple[Side, 
     return batting, bowling
 
 
+def known_players(models: dict, meta: dict) -> set:
+    """Players whose identity the outcome model learned (it may have been trained
+    on other leagues too). Falls back to the IPL player list."""
+    known: set = set()
+    for model in models.values():
+        maps = getattr(model, "category_maps", None)
+        features = getattr(model, "categorical_features", None)
+        if not maps or not features:
+            continue
+        for feature in ("batter", "bowler"):
+            if feature in features:
+                known.update(maps[features.index(feature)][0].keys())
+        break
+    if not known:
+        roles = meta.get("roles", {})
+        known = {p for p in meta.get("players", []) if not roles.get(p, {}).get("scouted")}
+    return known
+
+
 def player_style(name: str, meta: dict) -> dict:
     record = meta.get("roles", {}).get(name, {})
     styles = load_player_styles()
@@ -204,10 +223,7 @@ class Context:
             batting_position_adjustment_strength=1.0,
         )
         self.strengths = layer_strengths(meta)
-        roles = meta.get("roles", {})
-        self.known_players = {
-            p for p in meta.get("players", []) if not roles.get(p, {}).get("scouted")
-        }
+        self.known_players = known_players(models, meta)
         self._factor: Dict[tuple, np.ndarray] = {}
         self._empirical: Dict[tuple, np.ndarray] = {}
         self.extra_tables = {}
@@ -302,6 +318,9 @@ class Context:
         else:
             logs["era_shift"] = np.zeros(N_OUT)
         return logs
+
+    def form(self, name: str, key: str) -> float:
+        return float(self.meta.get("form", {}).get(name, {}).get(key, np.nan))
 
     def style(self, name: str) -> dict:
         if name not in self._styles:
@@ -610,6 +629,11 @@ def simulate_innings_batch(
                 "toss_decision": toss_decision,
                 "batter_hand": [ctx.style(b)["hand"] for b in strikers],
                 "bowler_kind": [ctx.style(b)["kind"] for b in bowlers_now],
+                "league": "ipl",
+                "batter_form_sr": [ctx.form(b, "batter_form_sr") for b in strikers],
+                "batter_form_out": [ctx.form(b, "batter_form_out") for b in strikers],
+                "bowler_form_econ": [ctx.form(b, "bowler_form_econ") for b in bowlers_now],
+                "bowler_form_wkt": [ctx.form(b, "bowler_form_wkt") for b in bowlers_now],
             }
         )
         empirical = np.vstack(

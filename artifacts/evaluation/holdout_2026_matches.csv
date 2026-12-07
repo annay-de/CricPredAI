@@ -1,220 +1,220 @@
 variant,match_id,date,venue,first,second,actual_first,pred_mean,pred_p10,pred_p90,pit,crps,p_first,first_won
-full,ipl_1527674,2026-03-28,M Chinnaswamy Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,201,238.99,195.8,280.0,0.1325,23.656699999999997,0.175,0.0
-full,ipl_1527675,2026-03-29,Wankhede Stadium,Kolkata Knight Riders,Mumbai Indians,220,235.485,197.0,275.0,0.2925,10.152925,0.17,0.0
-full,ipl_1527676,2026-03-30,Barsapara Cricket Stadium,Chennai Super Kings,Rajasthan Royals,127,222.35,186.0,255.0,0.0,79.82164999999999,0.25,0.0
-full,ipl_1527677,2026-03-31,Mullanpur Cricket Stadium,Gujarat Titans,Punjab Kings,162,217.545,182.0,254.1,0.035,40.716025,0.215,0.0
-full,ipl_1527678,2026-04-01,Ekana Cricket Stadium,Lucknow Super Giants,Delhi Capitals,141,204.22,172.9,239.0,0.005,48.56765,0.27,0.0
-full,ipl_1527679,2026-04-02,Eden Gardens,Sunrisers Hyderabad,Kolkata Knight Riders,226,242.745,204.0,286.0,0.3,11.481424999999998,0.295,1.0
-full,ipl_1527680,2026-04-03,MA Chidambaram Stadium,Chennai Super Kings,Punjab Kings,209,229.89,196.9,265.1,0.2275,12.630850000000002,0.33,0.0
-full,ipl_1527681,2026-04-04,Arun Jaitley Stadium,Mumbai Indians,Delhi Capitals,162,229.36,193.0,269.2,0.01,50.902449999999995,0.365,0.0
-full,ipl_1527682,2026-04-04,Narendra Modi Stadium,Rajasthan Royals,Gujarat Titans,210,230.165,188.8,274.1,0.28500000000000003,12.641224999999999,0.325,1.0
-full,ipl_1527683,2026-04-05,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Lucknow Super Giants,156,235.7,201.9,273.1,0.01,63.3378,0.205,0.0
-full,ipl_1527684,2026-04-05,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Chennai Super Kings,250,246.72,204.0,287.29999999999995,0.5575,7.533349999999999,0.285,1.0
-full,ipl_1527686,2026-04-07,Barsapara Cricket Stadium,Rajasthan Royals,Mumbai Indians,150,219.95,176.0,263.0,0.02,51.942949999999996,0.195,1.0
-full,ipl_1527687,2026-04-08,Arun Jaitley Stadium,Gujarat Titans,Delhi Capitals,210,220.19,190.9,256.1,0.3375,7.467950000000002,0.29,1.0
-full,ipl_1527688,2026-04-09,Eden Gardens,Kolkata Knight Riders,Lucknow Super Giants,181,230.045,196.0,264.0,0.035,35.006225,0.145,0.0
-full,ipl_1527689,2026-04-10,Barsapara Cricket Stadium,Royal Challengers Bengaluru,Rajasthan Royals,201,225.26,190.9,260.0,0.18,15.2494,0.32,0.0
-full,ipl_1527690,2026-04-11,Mullanpur Cricket Stadium,Sunrisers Hyderabad,Punjab Kings,219,225.07,176.9,268.0,0.4225,8.36175,0.265,0.0
-full,ipl_1527691,2026-04-11,MA Chidambaram Stadium,Chennai Super Kings,Delhi Capitals,212,216.08,183.0,248.39999999999998,0.4175,6.595750000000001,0.435,1.0
-full,ipl_1527692,2026-04-12,Ekana Cricket Stadium,Lucknow Super Giants,Gujarat Titans,164,217.63,181.8,254.0,0.04,38.93770000000001,0.405,0.0
-full,ipl_1527693,2026-04-12,Wankhede Stadium,Royal Challengers Bengaluru,Mumbai Indians,240,243.35,204.0,287.2,0.4725,8.346599999999999,0.145,1.0
-full,ipl_1529264,2026-04-13,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Rajasthan Royals,216,238.885,200.9,280.0,0.23500000000000001,13.729325,0.245,1.0
-full,ipl_1529265,2026-04-14,MA Chidambaram Stadium,Chennai Super Kings,Kolkata Knight Riders,192,220.995,189.0,254.2,0.1275,18.322125,0.45,1.0
-full,ipl_1529266,2026-04-15,M Chinnaswamy Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,146,234.435,193.0,271.1,0.01,72.500025,0.19,0.0
-full,ipl_1529267,2026-04-16,Wankhede Stadium,Mumbai Indians,Punjab Kings,195,251.06,211.60000000000002,289.1,0.04,39.43945,0.135,0.0
-full,ipl_1529268,2026-04-17,Narendra Modi Stadium,Kolkata Knight Riders,Gujarat Titans,180,221.41,184.0,260.29999999999995,0.075,28.081300000000002,0.275,0.0
-full,ipl_1529269,2026-04-18,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Delhi Capitals,175,229.11,194.8,269.2,0.037500000000000006,38.49635,0.395,0.0
-full,ipl_1529270,2026-04-18,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Chennai Super Kings,194,244.785,194.0,291.0,0.09999999999999999,33.315825000000004,0.265,1.0
-full,ipl_1529271,2026-04-19,Eden Gardens,Rajasthan Royals,Kolkata Knight Riders,155,239.87,199.9,282.0,0.015,66.7395,0.255,0.0
-full,ipl_1529272,2026-04-19,Mullanpur Cricket Stadium,Punjab Kings,Lucknow Super Giants,254,230.08,191.0,272.1,0.7675,14.027199999999997,0.325,1.0
-full,ipl_1529273,2026-04-20,Narendra Modi Stadium,Mumbai Indians,Gujarat Titans,199,236.335,195.9,278.0,0.1125,23.766625,0.28,1.0
-full,ipl_1529274,2026-04-21,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Delhi Capitals,242,223.2,183.0,263.0,0.7224999999999999,11.37575,0.33,1.0
-full,ipl_1529275,2026-04-22,Ekana Cricket Stadium,Rajasthan Royals,Lucknow Super Giants,159,210.12,174.0,251.0,0.05,35.59694999999999,0.27,1.0
-full,ipl_1529276,2026-04-23,Wankhede Stadium,Chennai Super Kings,Mumbai Indians,207,245.665,206.0,288.0,0.11,24.995124999999998,0.18,1.0
-full,ipl_1529277,2026-04-24,M Chinnaswamy Stadium,Gujarat Titans,Royal Challengers Bengaluru,205,229.365,196.9,260.0,0.16,14.971875,0.2,0.0
-full,ipl_1529278,2026-04-25,Arun Jaitley Stadium,Delhi Capitals,Punjab Kings,264,227.515,194.8,267.2,0.8825,24.131674999999998,0.195,0.0
-full,ipl_1529279,2026-04-25,Sawai Mansingh Stadium,Rajasthan Royals,Sunrisers Hyderabad,228,231.315,191.9,275.0,0.4375,7.018674999999998,0.255,0.0
-full,ipl_1529280,2026-04-26,MA Chidambaram Stadium,Chennai Super Kings,Gujarat Titans,158,222.07,190.0,257.1,0.025,49.736850000000004,0.35,0.0
-full,ipl_1529281,2026-04-26,Ekana Cricket Stadium,Kolkata Knight Riders,Lucknow Super Giants,155,206.945,178.9,240.2,0.01,38.523424999999996,0.21,1.0
-full,ipl_1529282,2026-04-27,Arun Jaitley Stadium,Delhi Capitals,Royal Challengers Bengaluru,75,220.895,185.0,257.2,0.0,129.774775,0.185,0.0
-full,ipl_1529283,2026-04-28,Mullanpur Cricket Stadium,Punjab Kings,Rajasthan Royals,222,226.075,183.0,273.2,0.46,8.028424999999999,0.47,0.0
-full,ipl_1529284,2026-04-29,Wankhede Stadium,Mumbai Indians,Sunrisers Hyderabad,243,252.05,215.8,292.1,0.39,8.15965,0.245,0.0
-full,ipl_1529285,2026-04-30,Narendra Modi Stadium,Royal Challengers Bengaluru,Gujarat Titans,155,234.39,197.8,272.0,0.01,63.13119999999999,0.275,0.0
-full,ipl_1529286,2026-05-01,Sawai Mansingh Stadium,Rajasthan Royals,Delhi Capitals,225,214.175,173.0,255.0,0.645,9.077874999999999,0.255,0.0
-full,ipl_1529287,2026-05-02,MA Chidambaram Stadium,Mumbai Indians,Chennai Super Kings,159,226.785,186.8,268.0,0.025,50.115275,0.325,0.0
-full,ipl_1529288,2026-05-03,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Kolkata Knight Riders,165,237.865,202.70000000000002,274.0,0.0025,55.877624999999995,0.42,0.0
-full,ipl_1529289,2026-05-03,Narendra Modi Stadium,Punjab Kings,Gujarat Titans,163,243.86,203.9,286.2,0.01,63.3986,0.33,0.0
-full,ipl_1529290,2026-05-04,Wankhede Stadium,Lucknow Super Giants,Mumbai Indians,228,252.615,214.0,290.0,0.225,15.514024999999997,0.17,0.0
-full,ipl_1529291,2026-05-05,Arun Jaitley Stadium,Delhi Capitals,Chennai Super Kings,155,224.63,185.8,265.2,0.015,53.1671,0.325,0.0
-full,ipl_1529292,2026-05-06,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Punjab Kings,235,234.545,192.9,278.1,0.51,8.357725000000002,0.155,1.0
-full,ipl_1529293,2026-05-07,Ekana Cricket Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,209,216.435,179.0,252.2,0.395,7.333275,0.26,1.0
-full,ipl_1529294,2026-05-08,Arun Jaitley Stadium,Delhi Capitals,Kolkata Knight Riders,142,220.43,188.0,251.29999999999998,0.005,64.33675000000001,0.435,0.0
-full,ipl_1529295,2026-05-09,Sawai Mansingh Stadium,Gujarat Titans,Rajasthan Royals,229,229.465,197.9,264.1,0.4925,5.593875000000002,0.32,1.0
-full,ipl_1529296,2026-05-10,MA Chidambaram Stadium,Lucknow Super Giants,Chennai Super Kings,203,234.955,187.0,280.0,0.1575,20.051675,0.315,0.0
-full,ipl_1529297,2026-05-10,Shaheed Veer Narayan Singh International Stadium,Mumbai Indians,Royal Challengers Bengaluru,166,228.47,193.9,260.29999999999995,0.015,48.083999999999996,0.265,0.0
-full,ipl_1529298,2026-05-11,HPCA Stadium,Punjab Kings,Delhi Capitals,210,254.925,218.8,294.29999999999995,0.0575,30.260475000000003,0.425,0.0
-full,ipl_1529299,2026-05-12,Narendra Modi Stadium,Gujarat Titans,Sunrisers Hyderabad,168,232.395,198.0,267.1,0.01,49.73602499999999,0.275,1.0
-full,ipl_1529300,2026-05-13,Shaheed Veer Narayan Singh International Stadium,Kolkata Knight Riders,Royal Challengers Bengaluru,192,210.585,179.9,246.1,0.245,11.005675,0.19,0.0
-full,ipl_1529301,2026-05-14,HPCA Stadium,Punjab Kings,Mumbai Indians,200,250.005,211.8,291.1,0.06,34.341675,0.23,0.0
-full,ipl_1529302,2026-05-15,Ekana Cricket Stadium,Chennai Super Kings,Lucknow Super Giants,187,232.375,196.9,270.1,0.065,30.912375,0.34,0.0
-full,ipl_1529303,2026-05-16,Eden Gardens,Kolkata Knight Riders,Gujarat Titans,247,224.515,185.0,264.1,0.75,12.867275000000003,0.245,1.0
-full,ipl_1529304,2026-05-17,HPCA Stadium,Royal Challengers Bengaluru,Punjab Kings,222,229.29,191.0,267.1,0.4125,8.087499999999999,0.14,1.0
-full,ipl_1529305,2026-05-17,Arun Jaitley Stadium,Rajasthan Royals,Delhi Capitals,193,233.225,191.9,276.1,0.1075,25.252525,0.195,0.0
-full,ipl_1529306,2026-05-18,MA Chidambaram Stadium,Chennai Super Kings,Sunrisers Hyderabad,180,228.085,196.0,266.1,0.030000000000000002,34.254175,0.315,0.0
-full,ipl_1529307,2026-05-19,Sawai Mansingh Stadium,Lucknow Super Giants,Rajasthan Royals,220,243.87,206.9,281.0,0.1975,14.731749999999998,0.455,0.0
-full,ipl_1529308,2026-05-20,Eden Gardens,Mumbai Indians,Kolkata Knight Riders,147,241.795,208.0,279.2,0.0,79.694925,0.235,0.0
-full,ipl_1529309,2026-05-21,Narendra Modi Stadium,Gujarat Titans,Chennai Super Kings,229,233.35,199.8,268.4,0.445,6.3770500000000006,0.26,1.0
-full,ipl_1529310,2026-05-22,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,255,229.865,189.9,274.1,0.77,15.258075000000002,0.23,1.0
-full,ipl_1529311,2026-05-23,Ekana Cricket Stadium,Lucknow Super Giants,Punjab Kings,196,218.5,186.0,257.1,0.23,13.693749999999998,0.375,0.0
-full,ipl_1529312,2026-05-24,Wankhede Stadium,Rajasthan Royals,Mumbai Indians,205,255.92,209.9,303.1,0.06,33.45715,0.175,1.0
-full,ipl_1529313,2026-05-24,Eden Gardens,Delhi Capitals,Kolkata Knight Riders,203,223.31,189.0,258.2,0.225,12.050699999999999,0.28,1.0
-full,ipl_1535462,2026-05-26,HPCA Stadium,Royal Challengers Bengaluru,Gujarat Titans,254,234.44,201.0,268.1,0.7775,11.308349999999997,0.225,1.0
-full,ipl_1535463,2026-05-27,Mullanpur Cricket Stadium,Rajasthan Royals,Sunrisers Hyderabad,243,219.035,183.0,263.2,0.7925,14.478275000000004,0.24,1.0
-full,ipl_1535464,2026-05-29,Mullanpur Cricket Stadium,Rajasthan Royals,Gujarat Titans,214,205.16,166.0,246.0,0.5974999999999999,8.176449999999999,0.165,0.0
-full,ipl_1535465,2026-05-31,Narendra Modi Stadium,Gujarat Titans,Royal Challengers Bengaluru,155,223.485,188.0,258.1,0.015,53.177125000000004,0.26,0.0
-era_blind,ipl_1527674,2026-03-28,M Chinnaswamy Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,201,152.89,116.9,187.0,0.955,33.09185,0.535,0.0
-era_blind,ipl_1527675,2026-03-29,Wankhede Stadium,Kolkata Knight Riders,Mumbai Indians,220,148.32,110.80000000000001,186.1,1.0,54.67080000000001,0.445,0.0
-era_blind,ipl_1527676,2026-03-30,Barsapara Cricket Stadium,Chennai Super Kings,Rajasthan Royals,127,143.5,109.9,177.0,0.295,10.986899999999999,0.615,0.0
-era_blind,ipl_1527677,2026-03-31,Mullanpur Cricket Stadium,Gujarat Titans,Punjab Kings,162,149.035,111.9,185.0,0.665,8.550474999999999,0.695,0.0
-era_blind,ipl_1527678,2026-04-01,Ekana Cricket Stadium,Lucknow Super Giants,Delhi Capitals,141,141.39,109.9,167.1,0.4975,5.56345,0.575,0.0
-era_blind,ipl_1527679,2026-04-02,Eden Gardens,Sunrisers Hyderabad,Kolkata Knight Riders,226,153.92,117.9,189.0,0.995,55.722150000000006,0.58,1.0
-era_blind,ipl_1527680,2026-04-03,MA Chidambaram Stadium,Chennai Super Kings,Punjab Kings,209,155.415,120.80000000000001,188.1,0.99,38.156825,0.695,0.0
-era_blind,ipl_1527681,2026-04-04,Arun Jaitley Stadium,Mumbai Indians,Delhi Capitals,162,150.145,109.0,180.1,0.66,7.272274999999999,0.63,0.0
-era_blind,ipl_1527682,2026-04-04,Narendra Modi Stadium,Rajasthan Royals,Gujarat Titans,210,136.365,99.9,172.1,0.995,56.074675000000006,0.49,1.0
-era_blind,ipl_1527683,2026-04-05,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Lucknow Super Giants,156,154.435,121.0,191.0,0.515,6.781874999999999,0.53,0.0
-era_blind,ipl_1527684,2026-04-05,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Chennai Super Kings,250,153.175,110.0,197.2,1.0,77.551325,0.555,1.0
-era_blind,ipl_1527686,2026-04-07,Barsapara Cricket Stadium,Rajasthan Royals,Mumbai Indians,150,137.7,103.9,170.1,0.655,8.44325,0.39,1.0
-era_blind,ipl_1527687,2026-04-08,Arun Jaitley Stadium,Gujarat Titans,Delhi Capitals,210,152.27,117.9,184.0,0.98,43.5887,0.69,1.0
-era_blind,ipl_1527688,2026-04-09,Eden Gardens,Kolkata Knight Riders,Lucknow Super Giants,181,151.865,113.9,186.0,0.865,17.023575,0.435,0.0
-era_blind,ipl_1527689,2026-04-10,Barsapara Cricket Stadium,Royal Challengers Bengaluru,Rajasthan Royals,201,144.05,107.80000000000001,179.0,0.975,41.66055,0.585,0.0
-era_blind,ipl_1527690,2026-04-11,Mullanpur Cricket Stadium,Sunrisers Hyderabad,Punjab Kings,219,141.945,100.9,177.1,1.0,59.86442500000001,0.57,0.0
-era_blind,ipl_1527691,2026-04-11,MA Chidambaram Stadium,Chennai Super Kings,Delhi Capitals,212,145.375,110.0,179.1,0.995,51.562925,0.66,1.0
-era_blind,ipl_1527692,2026-04-12,Ekana Cricket Stadium,Lucknow Super Giants,Gujarat Titans,164,145.305,110.0,178.0,0.7625,10.962075000000002,0.525,0.0
-era_blind,ipl_1527693,2026-04-12,Wankhede Stadium,Royal Challengers Bengaluru,Mumbai Indians,240,155.525,117.60000000000001,195.0,1.0,66.033875,0.465,1.0
-era_blind,ipl_1529264,2026-04-13,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Rajasthan Royals,216,153.815,119.80000000000001,191.0,0.9824999999999999,46.651925,0.6,1.0
-era_blind,ipl_1529265,2026-04-14,MA Chidambaram Stadium,Chennai Super Kings,Kolkata Knight Riders,192,147.045,114.7,179.0,0.9474999999999999,30.568575000000003,0.735,1.0
-era_blind,ipl_1529266,2026-04-15,M Chinnaswamy Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,146,154.335,119.9,188.2,0.385,8.050674999999998,0.495,0.0
-era_blind,ipl_1529267,2026-04-16,Wankhede Stadium,Mumbai Indians,Punjab Kings,195,163.41,124.9,198.0,0.875,18.384800000000002,0.525,0.0
-era_blind,ipl_1529268,2026-04-17,Narendra Modi Stadium,Kolkata Knight Riders,Gujarat Titans,180,136.24,98.9,170.1,0.9424999999999999,28.568500000000004,0.38,0.0
-era_blind,ipl_1529269,2026-04-18,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Delhi Capitals,175,150.665,112.0,187.0,0.8025,13.896425,0.615,0.0
-era_blind,ipl_1529270,2026-04-18,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Chennai Super Kings,194,156.91,118.0,197.1,0.885,23.12245,0.525,1.0
-era_blind,ipl_1529271,2026-04-19,Eden Gardens,Rajasthan Royals,Kolkata Knight Riders,155,149.565,117.0,184.1,0.575,6.894475,0.55,0.0
-era_blind,ipl_1529272,2026-04-19,Mullanpur Cricket Stadium,Punjab Kings,Lucknow Super Giants,254,142.94,101.0,177.0,1.0,93.87905,0.545,1.0
-era_blind,ipl_1529273,2026-04-20,Narendra Modi Stadium,Mumbai Indians,Gujarat Titans,199,150.1,114.0,184.1,0.96,34.146750000000004,0.56,1.0
-era_blind,ipl_1529274,2026-04-21,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Delhi Capitals,242,149.86,117.80000000000001,181.0,1.0,77.2473,0.525,1.0
-era_blind,ipl_1529275,2026-04-22,Ekana Cricket Stadium,Rajasthan Royals,Lucknow Super Giants,159,135.39,94.0,169.1,0.8174999999999999,13.7979,0.43,1.0
-era_blind,ipl_1529276,2026-04-23,Wankhede Stadium,Chennai Super Kings,Mumbai Indians,207,155.735,112.0,193.1,0.96,34.364275,0.495,1.0
-era_blind,ipl_1529277,2026-04-24,M Chinnaswamy Stadium,Gujarat Titans,Royal Challengers Bengaluru,205,156.345,121.9,188.1,0.97,33.857025,0.615,0.0
-era_blind,ipl_1529278,2026-04-25,Arun Jaitley Stadium,Delhi Capitals,Punjab Kings,264,154.92,123.7,188.0,1.0,94.10589999999999,0.59,0.0
-era_blind,ipl_1529279,2026-04-25,Sawai Mansingh Stadium,Rajasthan Royals,Sunrisers Hyderabad,228,150.17,117.80000000000001,187.0,1.0,62.513949999999994,0.495,0.0
-era_blind,ipl_1529280,2026-04-26,MA Chidambaram Stadium,Chennai Super Kings,Gujarat Titans,158,143.98,103.9,175.1,0.6575,8.54505,0.495,0.0
-era_blind,ipl_1529281,2026-04-26,Ekana Cricket Stadium,Kolkata Knight Riders,Lucknow Super Giants,155,136.66,104.0,165.0,0.76,10.226050000000003,0.485,1.0
-era_blind,ipl_1529282,2026-04-27,Arun Jaitley Stadium,Delhi Capitals,Royal Challengers Bengaluru,75,147.6,115.0,184.0,0.01,57.782799999999995,0.465,0.0
-era_blind,ipl_1529283,2026-04-28,Mullanpur Cricket Stadium,Punjab Kings,Rajasthan Royals,222,138.16,99.0,173.1,0.995,67.19495,0.61,0.0
-era_blind,ipl_1529284,2026-04-29,Wankhede Stadium,Mumbai Indians,Sunrisers Hyderabad,243,162.26,128.8,197.0,1.0,64.40559999999999,0.63,0.0
-era_blind,ipl_1529285,2026-04-30,Narendra Modi Stadium,Royal Challengers Bengaluru,Gujarat Titans,155,150.92,110.9,185.0,0.5275,6.821400000000001,0.55,0.0
-era_blind,ipl_1529286,2026-05-01,Sawai Mansingh Stadium,Rajasthan Royals,Delhi Capitals,225,141.06,112.0,170.2,1.0,69.94319999999999,0.465,0.0
-era_blind,ipl_1529287,2026-05-02,MA Chidambaram Stadium,Mumbai Indians,Chennai Super Kings,159,146.065,106.80000000000001,182.2,0.6775,9.221374999999998,0.58,0.0
-era_blind,ipl_1529288,2026-05-03,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Kolkata Knight Riders,165,153.0,114.0,188.1,0.6174999999999999,8.29655,0.65,0.0
-era_blind,ipl_1529289,2026-05-03,Narendra Modi Stadium,Punjab Kings,Gujarat Titans,163,149.745,113.9,187.0,0.6375,8.700824999999998,0.445,0.0
-era_blind,ipl_1529290,2026-05-04,Wankhede Stadium,Lucknow Super Giants,Mumbai Indians,228,159.735,123.9,197.1,0.985,51.45067499999999,0.515,0.0
-era_blind,ipl_1529291,2026-05-05,Arun Jaitley Stadium,Delhi Capitals,Chennai Super Kings,155,145.58,111.0,186.2,0.6575,7.610949999999999,0.58,0.0
-era_blind,ipl_1529292,2026-05-06,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Punjab Kings,235,153.86,113.0,187.1,0.995,64.73885000000001,0.515,1.0
-era_blind,ipl_1529293,2026-05-07,Ekana Cricket Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,209,144.935,112.9,176.0,0.99,49.259074999999996,0.595,1.0
-era_blind,ipl_1529294,2026-05-08,Arun Jaitley Stadium,Delhi Capitals,Kolkata Knight Riders,142,147.18,119.9,178.0,0.435,6.361449999999998,0.675,0.0
-era_blind,ipl_1529295,2026-05-09,Sawai Mansingh Stadium,Gujarat Titans,Rajasthan Royals,229,160.48,124.0,191.1,0.995,54.09255,0.75,1.0
-era_blind,ipl_1529296,2026-05-10,MA Chidambaram Stadium,Lucknow Super Giants,Chennai Super Kings,203,151.725,112.9,187.2,0.97,35.039875,0.535,0.0
-era_blind,ipl_1529297,2026-05-10,Shaheed Veer Narayan Singh International Stadium,Mumbai Indians,Royal Challengers Bengaluru,166,150.965,115.9,184.0,0.6925,8.932474999999998,0.58,0.0
-era_blind,ipl_1529298,2026-05-11,HPCA Stadium,Punjab Kings,Delhi Capitals,210,165.03,126.80000000000001,200.1,0.96,28.78645,0.59,0.0
-era_blind,ipl_1529299,2026-05-12,Narendra Modi Stadium,Gujarat Titans,Sunrisers Hyderabad,168,158.875,130.9,189.2,0.6575,7.006825000000001,0.685,1.0
-era_blind,ipl_1529300,2026-05-13,Shaheed Veer Narayan Singh International Stadium,Kolkata Knight Riders,Royal Challengers Bengaluru,192,140.595,105.0,172.0,0.975,37.105425,0.43,0.0
-era_blind,ipl_1529301,2026-05-14,HPCA Stadium,Punjab Kings,Mumbai Indians,200,155.235,118.9,191.1,0.935,29.373625,0.49,0.0
-era_blind,ipl_1529302,2026-05-15,Ekana Cricket Stadium,Chennai Super Kings,Lucknow Super Giants,187,153.04,110.60000000000001,190.0,0.875,20.078500000000002,0.605,0.0
-era_blind,ipl_1529303,2026-05-16,Eden Gardens,Kolkata Knight Riders,Gujarat Titans,247,141.38,104.80000000000001,174.29999999999998,1.0,89.62665000000001,0.425,1.0
-era_blind,ipl_1529304,2026-05-17,HPCA Stadium,Royal Challengers Bengaluru,Punjab Kings,222,148.1,113.0,177.1,1.0,58.983850000000004,0.485,1.0
-era_blind,ipl_1529305,2026-05-17,Arun Jaitley Stadium,Rajasthan Royals,Delhi Capitals,193,145.0,106.9,182.0,0.96,31.598000000000003,0.45,0.0
-era_blind,ipl_1529306,2026-05-18,MA Chidambaram Stadium,Chennai Super Kings,Sunrisers Hyderabad,180,152.75,113.50000000000001,187.1,0.835,15.774049999999999,0.555,0.0
-era_blind,ipl_1529307,2026-05-19,Sawai Mansingh Stadium,Lucknow Super Giants,Rajasthan Royals,220,160.17,128.0,196.0,0.985,44.60485,0.71,0.0
-era_blind,ipl_1529308,2026-05-20,Eden Gardens,Mumbai Indians,Kolkata Knight Riders,147,160.93,124.9,198.1,0.325,9.186600000000002,0.63,0.0
-era_blind,ipl_1529309,2026-05-21,Narendra Modi Stadium,Gujarat Titans,Chennai Super Kings,229,155.28,117.80000000000001,193.1,1.0,56.70655,0.635,1.0
-era_blind,ipl_1529310,2026-05-22,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,255,149.005,114.9,185.0,1.0,89.64602500000001,0.515,1.0
-era_blind,ipl_1529311,2026-05-23,Ekana Cricket Stadium,Lucknow Super Giants,Punjab Kings,196,147.565,110.9,184.0,0.96,33.408375,0.62,0.0
-era_blind,ipl_1529312,2026-05-24,Wankhede Stadium,Rajasthan Royals,Mumbai Indians,205,157.36,115.0,199.0,0.935,30.852249999999998,0.465,1.0
-era_blind,ipl_1529313,2026-05-24,Eden Gardens,Delhi Capitals,Kolkata Knight Riders,203,149.26,117.9,181.1,0.965,38.53555,0.62,1.0
-era_blind,ipl_1535462,2026-05-26,HPCA Stadium,Royal Challengers Bengaluru,Gujarat Titans,254,146.95,103.0,181.0,1.0,90.98785,0.46,1.0
-era_blind,ipl_1535463,2026-05-27,Mullanpur Cricket Stadium,Rajasthan Royals,Sunrisers Hyderabad,243,133.86,94.0,169.2,1.0,92.0622,0.46,1.0
-era_blind,ipl_1535464,2026-05-29,Mullanpur Cricket Stadium,Rajasthan Royals,Gujarat Titans,214,124.825,84.7,160.1,1.0,72.760175,0.375,0.0
-era_blind,ipl_1535465,2026-05-31,Narendra Modi Stadium,Gujarat Titans,Royal Challengers Bengaluru,155,152.995,115.9,187.1,0.5025,6.346374999999998,0.6,0.0
-no_era_model,ipl_1527674,2026-03-28,M Chinnaswamy Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,201,221.105,159.70000000000002,279.0,0.29,14.707974999999998,0.31,0.0
-no_era_model,ipl_1527675,2026-03-29,Wankhede Stadium,Kolkata Knight Riders,Mumbai Indians,220,187.87,142.9,235.0,0.8025,18.7385,0.265,0.0
-no_era_model,ipl_1527676,2026-03-30,Barsapara Cricket Stadium,Chennai Super Kings,Rajasthan Royals,127,177.835,135.9,219.29999999999998,0.08,34.235275,0.29,0.0
-no_era_model,ipl_1527677,2026-03-31,Mullanpur Cricket Stadium,Gujarat Titans,Punjab Kings,162,191.525,144.0,236.0,0.19,19.283675,0.415,0.0
-no_era_model,ipl_1527678,2026-04-01,Ekana Cricket Stadium,Lucknow Super Giants,Delhi Capitals,141,181.35,137.9,220.39999999999998,0.1275,25.725700000000003,0.3,0.0
-no_era_model,ipl_1527679,2026-04-02,Eden Gardens,Sunrisers Hyderabad,Kolkata Knight Riders,226,221.445,162.0,285.4,0.5650000000000001,10.942875000000004,0.525,1.0
-no_era_model,ipl_1527680,2026-04-03,MA Chidambaram Stadium,Chennai Super Kings,Punjab Kings,209,199.55,154.8,249.1,0.615,9.939150000000001,0.48,0.0
-no_era_model,ipl_1527681,2026-04-04,Arun Jaitley Stadium,Mumbai Indians,Delhi Capitals,162,190.41,150.70000000000002,233.0,0.1875,17.6941,0.555,0.0
-no_era_model,ipl_1527682,2026-04-04,Narendra Modi Stadium,Rajasthan Royals,Gujarat Titans,210,195.155,135.8,262.2,0.6174999999999999,12.119625000000003,0.6,1.0
-no_era_model,ipl_1527683,2026-04-05,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Lucknow Super Giants,156,218.175,162.9,272.5,0.07,39.934625,0.375,0.0
-no_era_model,ipl_1527684,2026-04-05,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Chennai Super Kings,250,217.995,157.9,275.2,0.73,18.784125000000003,0.45,1.0
-no_era_model,ipl_1527686,2026-04-07,Barsapara Cricket Stadium,Rajasthan Royals,Mumbai Indians,150,187.08,135.9,241.2,0.1925,22.26835,0.4,1.0
-no_era_model,ipl_1527687,2026-04-08,Arun Jaitley Stadium,Gujarat Titans,Delhi Capitals,210,187.37,148.0,225.2,0.7875,13.0062,0.48,1.0
-no_era_model,ipl_1527688,2026-04-09,Eden Gardens,Kolkata Knight Riders,Lucknow Super Giants,181,194.955,147.8,237.2,0.3125,11.586025,0.255,0.0
-no_era_model,ipl_1527689,2026-04-10,Barsapara Cricket Stadium,Royal Challengers Bengaluru,Rajasthan Royals,201,186.765,140.8,228.2,0.6475,10.092275,0.405,0.0
-no_era_model,ipl_1527690,2026-04-11,Mullanpur Cricket Stadium,Sunrisers Hyderabad,Punjab Kings,219,208.025,141.0,262.2,0.555,11.625525,0.445,0.0
-no_era_model,ipl_1527691,2026-04-11,MA Chidambaram Stadium,Chennai Super Kings,Delhi Capitals,212,179.26,136.9,218.1,0.85,19.015600000000003,0.43,1.0
-no_era_model,ipl_1527692,2026-04-12,Ekana Cricket Stadium,Lucknow Super Giants,Gujarat Titans,164,187.565,138.9,235.1,0.23500000000000001,15.746075000000001,0.4,0.0
-no_era_model,ipl_1527693,2026-04-12,Wankhede Stadium,Royal Challengers Bengaluru,Mumbai Indians,240,196.695,142.9,243.0,0.88,26.231125,0.28,1.0
-no_era_model,ipl_1529264,2026-04-13,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Rajasthan Royals,216,203.315,147.9,258.1,0.6375,10.760824999999997,0.285,1.0
-no_era_model,ipl_1529265,2026-04-14,MA Chidambaram Stadium,Chennai Super Kings,Kolkata Knight Riders,192,184.265,134.0,228.1,0.535,8.313975,0.545,1.0
-no_era_model,ipl_1529266,2026-04-15,M Chinnaswamy Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,146,213.915,166.60000000000002,266.1,0.0425,45.874475,0.27,0.0
-no_era_model,ipl_1529267,2026-04-16,Wankhede Stadium,Mumbai Indians,Punjab Kings,195,212.285,166.0,260.0,0.2925,11.191075000000001,0.36,0.0
-no_era_model,ipl_1529268,2026-04-17,Narendra Modi Stadium,Kolkata Knight Riders,Gujarat Titans,180,178.505,121.80000000000001,228.1,0.51,9.150425000000002,0.33,0.0
-no_era_model,ipl_1529269,2026-04-18,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Delhi Capitals,175,207.165,157.8,257.1,0.17250000000000001,20.026625,0.47,0.0
-no_era_model,ipl_1529270,2026-04-18,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Chennai Super Kings,194,225.86,168.0,285.1,0.2575,19.57665,0.495,1.0
-no_era_model,ipl_1529271,2026-04-19,Eden Gardens,Rajasthan Royals,Kolkata Knight Riders,155,206.585,149.0,269.29999999999995,0.13,31.783425,0.54,0.0
-no_era_model,ipl_1529272,2026-04-19,Mullanpur Cricket Stadium,Punjab Kings,Lucknow Super Giants,254,198.16,138.9,257.1,0.885,34.96515,0.315,1.0
-no_era_model,ipl_1529273,2026-04-20,Narendra Modi Stadium,Mumbai Indians,Gujarat Titans,199,191.35,142.9,247.0,0.545,9.8281,0.385,1.0
-no_era_model,ipl_1529274,2026-04-21,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Delhi Capitals,242,202.72,145.0,253.29999999999998,0.845,23.379550000000002,0.455,1.0
-no_era_model,ipl_1529275,2026-04-22,Ekana Cricket Stadium,Rajasthan Royals,Lucknow Super Giants,159,190.375,141.9,246.1,0.2225,19.038375,0.47,1.0
-no_era_model,ipl_1529276,2026-04-23,Wankhede Stadium,Chennai Super Kings,Mumbai Indians,207,196.065,135.0,252.0,0.6124999999999999,10.711524999999998,0.345,1.0
-no_era_model,ipl_1529277,2026-04-24,M Chinnaswamy Stadium,Gujarat Titans,Royal Challengers Bengaluru,205,201.865,154.9,241.1,0.515,7.9076249999999995,0.335,0.0
-no_era_model,ipl_1529278,2026-04-25,Arun Jaitley Stadium,Delhi Capitals,Punjab Kings,264,193.08,154.70000000000002,236.1,0.975,52.245099999999994,0.415,0.0
-no_era_model,ipl_1529279,2026-04-25,Sawai Mansingh Stadium,Rajasthan Royals,Sunrisers Hyderabad,228,203.86,151.70000000000002,260.2,0.7675,16.090999999999998,0.36,0.0
-no_era_model,ipl_1529280,2026-04-26,MA Chidambaram Stadium,Chennai Super Kings,Gujarat Titans,158,184.675,133.9,235.1,0.255,17.289925000000004,0.465,0.0
-no_era_model,ipl_1529281,2026-04-26,Ekana Cricket Stadium,Kolkata Knight Riders,Lucknow Super Giants,155,177.76,133.0,216.0,0.24,14.018650000000001,0.3,1.0
-no_era_model,ipl_1529282,2026-04-27,Arun Jaitley Stadium,Delhi Capitals,Royal Challengers Bengaluru,75,183.415,143.8,228.1,0.005,90.609975,0.315,0.0
-no_era_model,ipl_1529283,2026-04-28,Mullanpur Cricket Stadium,Punjab Kings,Rajasthan Royals,222,176.195,119.80000000000001,229.0,0.835,26.586474999999997,0.35,0.0
-no_era_model,ipl_1529284,2026-04-29,Wankhede Stadium,Mumbai Indians,Sunrisers Hyderabad,243,212.27,158.0,263.1,0.8174999999999999,19.3625,0.36,0.0
-no_era_model,ipl_1529285,2026-04-30,Narendra Modi Stadium,Royal Challengers Bengaluru,Gujarat Titans,155,203.045,160.0,252.2,0.09,31.532775,0.435,0.0
-no_era_model,ipl_1529286,2026-05-01,Sawai Mansingh Stadium,Rajasthan Royals,Delhi Capitals,225,192.205,138.9,243.1,0.785,19.683675,0.5,0.0
-no_era_model,ipl_1529287,2026-05-02,MA Chidambaram Stadium,Mumbai Indians,Chennai Super Kings,159,188.45,140.9,237.0,0.2175,18.257,0.52,0.0
-no_era_model,ipl_1529288,2026-05-03,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Kolkata Knight Riders,165,215.78,164.70000000000002,274.5,0.10500000000000001,31.899199999999997,0.65,0.0
-no_era_model,ipl_1529289,2026-05-03,Narendra Modi Stadium,Punjab Kings,Gujarat Titans,163,208.48,156.60000000000002,265.2,0.1275,28.011400000000002,0.31,0.0
-no_era_model,ipl_1529290,2026-05-04,Wankhede Stadium,Lucknow Super Giants,Mumbai Indians,228,219.14,160.70000000000002,286.2,0.5924999999999999,11.980349999999998,0.335,0.0
-no_era_model,ipl_1529291,2026-05-05,Arun Jaitley Stadium,Delhi Capitals,Chennai Super Kings,155,184.385,141.9,233.0,0.1825,18.039875000000002,0.415,0.0
-no_era_model,ipl_1529292,2026-05-06,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Punjab Kings,235,221.14,171.0,279.0,0.6475,13.068199999999997,0.37,1.0
-no_era_model,ipl_1529293,2026-05-07,Ekana Cricket Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,209,186.935,141.0,233.1,0.7474999999999999,14.221525,0.32,1.0
-no_era_model,ipl_1529294,2026-05-08,Arun Jaitley Stadium,Delhi Capitals,Kolkata Knight Riders,142,186.395,144.0,227.2,0.09,28.272975000000002,0.55,0.0
-no_era_model,ipl_1529295,2026-05-09,Sawai Mansingh Stadium,Gujarat Titans,Rajasthan Royals,229,197.275,160.9,234.0,0.8574999999999999,18.927475,0.4,1.0
-no_era_model,ipl_1529296,2026-05-10,MA Chidambaram Stadium,Lucknow Super Giants,Chennai Super Kings,203,203.335,151.0,261.2,0.4925,10.075724999999998,0.425,0.0
-no_era_model,ipl_1529297,2026-05-10,Shaheed Veer Narayan Singh International Stadium,Mumbai Indians,Royal Challengers Bengaluru,166,189.76,148.5,230.1,0.25,15.088950000000004,0.405,0.0
-no_era_model,ipl_1529298,2026-05-11,HPCA Stadium,Punjab Kings,Delhi Capitals,210,218.4,168.8,277.0,0.4325,9.739799999999999,0.36,0.0
-no_era_model,ipl_1529299,2026-05-12,Narendra Modi Stadium,Gujarat Titans,Sunrisers Hyderabad,168,196.835,154.70000000000002,239.0,0.155,17.565575000000003,0.33,1.0
-no_era_model,ipl_1529300,2026-05-13,Shaheed Veer Narayan Singh International Stadium,Kolkata Knight Riders,Royal Challengers Bengaluru,192,170.51,123.9,213.2,0.7424999999999999,13.2329,0.245,0.0
-no_era_model,ipl_1529301,2026-05-14,HPCA Stadium,Punjab Kings,Mumbai Indians,200,209.42,156.9,260.0,0.385,10.09375,0.35,0.0
-no_era_model,ipl_1529302,2026-05-15,Ekana Cricket Stadium,Chennai Super Kings,Lucknow Super Giants,187,204.43,153.5,258.2,0.32,12.4525,0.41,0.0
-no_era_model,ipl_1529303,2026-05-16,Eden Gardens,Kolkata Knight Riders,Gujarat Titans,247,182.475,136.9,225.2,0.9824999999999999,45.023775,0.35,1.0
-no_era_model,ipl_1529304,2026-05-17,HPCA Stadium,Royal Challengers Bengaluru,Punjab Kings,222,192.38,142.0,234.59999999999997,0.8174999999999999,16.4282,0.35,1.0
-no_era_model,ipl_1529305,2026-05-17,Arun Jaitley Stadium,Rajasthan Royals,Delhi Capitals,193,197.225,142.70000000000002,258.1,0.4575,10.997474999999998,0.495,0.0
-no_era_model,ipl_1529306,2026-05-18,MA Chidambaram Stadium,Chennai Super Kings,Sunrisers Hyderabad,180,187.81,139.0,233.0,0.40750000000000003,9.275299999999998,0.285,0.0
-no_era_model,ipl_1529307,2026-05-19,Sawai Mansingh Stadium,Lucknow Super Giants,Rajasthan Royals,220,205.795,155.70000000000002,256.29999999999995,0.645,10.147874999999999,0.395,0.0
-no_era_model,ipl_1529308,2026-05-20,Eden Gardens,Mumbai Indians,Kolkata Knight Riders,147,206.325,158.0,258.0,0.0425,39.626324999999994,0.48,0.0
-no_era_model,ipl_1529309,2026-05-21,Narendra Modi Stadium,Gujarat Titans,Chennai Super Kings,229,197.305,147.0,249.1,0.7775,18.597175,0.45,1.0
-no_era_model,ipl_1529310,2026-05-22,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,255,202.86,151.0,262.0,0.87,32.943250000000006,0.36,1.0
-no_era_model,ipl_1529311,2026-05-23,Ekana Cricket Stadium,Lucknow Super Giants,Punjab Kings,196,199.21,157.0,243.2,0.4425,8.42725,0.44,0.0
-no_era_model,ipl_1529312,2026-05-24,Wankhede Stadium,Rajasthan Royals,Mumbai Indians,205,219.43,149.8,281.0,0.4,13.281849999999999,0.49,1.0
-no_era_model,ipl_1529313,2026-05-24,Eden Gardens,Delhi Capitals,Kolkata Knight Riders,203,192.91,152.0,242.0,0.5924999999999999,10.361699999999999,0.455,1.0
-no_era_model,ipl_1535462,2026-05-26,HPCA Stadium,Royal Challengers Bengaluru,Gujarat Titans,254,188.825,139.9,236.1,0.9424999999999999,45.421875,0.44,1.0
-no_era_model,ipl_1535463,2026-05-27,Mullanpur Cricket Stadium,Rajasthan Royals,Sunrisers Hyderabad,243,186.98,114.60000000000001,254.0,0.87,34.75675,0.37,1.0
-no_era_model,ipl_1535464,2026-05-29,Mullanpur Cricket Stadium,Rajasthan Royals,Gujarat Titans,214,175.395,113.50000000000001,232.2,0.83,23.208675,0.36,0.0
-no_era_model,ipl_1535465,2026-05-31,Narendra Modi Stadium,Gujarat Titans,Royal Challengers Bengaluru,155,182.985,134.9,229.1,0.205,18.247125,0.34,0.0
+full,ipl_1527674,2026-03-28,M Chinnaswamy Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,201,227.155,175.0,282.1,0.265,15.978625000000001,0.54,0.0
+full,ipl_1527675,2026-03-29,Wankhede Stadium,Kolkata Knight Riders,Mumbai Indians,220,203.625,154.0,246.1,0.6875,10.200574999999997,0.475,0.0
+full,ipl_1527676,2026-03-30,Barsapara Cricket Stadium,Chennai Super Kings,Rajasthan Royals,127,198.98,161.60000000000002,235.2,0.02,56.0463,0.365,0.0
+full,ipl_1527677,2026-03-31,Mullanpur Cricket Stadium,Gujarat Titans,Punjab Kings,162,199.96,162.4,241.0,0.1,25.4546,0.545,0.0
+full,ipl_1527678,2026-04-01,Ekana Cricket Stadium,Lucknow Super Giants,Delhi Capitals,141,198.23,160.70000000000002,235.2,0.037500000000000006,41.96084999999999,0.485,0.0
+full,ipl_1527679,2026-04-02,Eden Gardens,Sunrisers Hyderabad,Kolkata Knight Riders,226,226.71,174.9,281.0,0.4825,9.666149999999998,0.585,1.0
+full,ipl_1527680,2026-04-03,MA Chidambaram Stadium,Chennai Super Kings,Punjab Kings,209,203.81,164.0,246.0,0.58,7.814399999999999,0.52,0.0
+full,ipl_1527681,2026-04-04,Arun Jaitley Stadium,Mumbai Indians,Delhi Capitals,162,205.645,167.9,245.1,0.07500000000000001,28.802225,0.63,0.0
+full,ipl_1527682,2026-04-04,Narendra Modi Stadium,Rajasthan Royals,Gujarat Titans,210,212.435,165.9,264.0,0.4925,8.681275,0.63,1.0
+full,ipl_1527683,2026-04-05,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Lucknow Super Giants,156,222.13,177.0,274.0,0.0475,46.690200000000004,0.57,0.0
+full,ipl_1527684,2026-04-05,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Chennai Super Kings,250,221.295,172.0,269.0,0.775,16.791975,0.65,1.0
+full,ipl_1527686,2026-04-07,Barsapara Cricket Stadium,Rajasthan Royals,Mumbai Indians,150,206.07,155.0,256.0,0.07,36.989399999999996,0.465,1.0
+full,ipl_1527687,2026-04-08,Arun Jaitley Stadium,Gujarat Titans,Delhi Capitals,210,205.875,170.70000000000002,242.1,0.5375,7.009225000000001,0.54,1.0
+full,ipl_1527688,2026-04-09,Eden Gardens,Kolkata Knight Riders,Lucknow Super Giants,181,217.235,177.70000000000002,257.1,0.11750000000000001,23.024425,0.58,0.0
+full,ipl_1527689,2026-04-10,Barsapara Cricket Stadium,Royal Challengers Bengaluru,Rajasthan Royals,201,208.765,169.0,247.1,0.405,7.903725000000001,0.515,0.0
+full,ipl_1527690,2026-04-11,Mullanpur Cricket Stadium,Sunrisers Hyderabad,Punjab Kings,219,212.02,162.0,264.2,0.5575,9.68205,0.61,0.0
+full,ipl_1527691,2026-04-11,MA Chidambaram Stadium,Chennai Super Kings,Delhi Capitals,212,193.165,153.9,232.1,0.71,10.725324999999998,0.55,1.0
+full,ipl_1527692,2026-04-12,Ekana Cricket Stadium,Lucknow Super Giants,Gujarat Titans,164,201.225,163.0,242.0,0.11,24.296725,0.505,0.0
+full,ipl_1527693,2026-04-12,Wankhede Stadium,Royal Challengers Bengaluru,Mumbai Indians,240,209.11,163.8,257.1,0.795,18.6547,0.405,1.0
+full,ipl_1529264,2026-04-13,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Rajasthan Royals,216,220.945,179.0,265.4,0.445,7.697374999999997,0.49,1.0
+full,ipl_1529265,2026-04-14,MA Chidambaram Stadium,Chennai Super Kings,Kolkata Knight Riders,192,191.83,149.0,231.1,0.4925,7.392500000000002,0.56,1.0
+full,ipl_1529266,2026-04-15,M Chinnaswamy Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,146,215.53,174.9,260.1,0.025,51.261849999999995,0.41,0.0
+full,ipl_1529267,2026-04-16,Wankhede Stadium,Mumbai Indians,Punjab Kings,195,216.365,172.0,257.1,0.265,13.730674999999998,0.515,0.0
+full,ipl_1529268,2026-04-17,Narendra Modi Stadium,Kolkata Knight Riders,Gujarat Titans,180,210.59,166.8,253.0,0.17,18.79145,0.54,0.0
+full,ipl_1529269,2026-04-18,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Delhi Capitals,175,215.615,178.0,258.0,0.08,26.010724999999997,0.585,0.0
+full,ipl_1529270,2026-04-18,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Chennai Super Kings,194,228.495,177.8,279.1,0.1975,20.730674999999998,0.675,1.0
+full,ipl_1529271,2026-04-19,Eden Gardens,Rajasthan Royals,Kolkata Knight Riders,155,218.92,173.0,264.0,0.055,45.072950000000006,0.595,0.0
+full,ipl_1529272,2026-04-19,Mullanpur Cricket Stadium,Punjab Kings,Lucknow Super Giants,254,206.665,162.0,255.1,0.8875,28.851024999999996,0.5,1.0
+full,ipl_1529273,2026-04-20,Narendra Modi Stadium,Mumbai Indians,Gujarat Titans,199,211.605,168.0,250.1,0.34500000000000003,9.721824999999999,0.62,1.0
+full,ipl_1529274,2026-04-21,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Delhi Capitals,242,215.78,171.0,265.0,0.7525,15.374749999999999,0.62,1.0
+full,ipl_1529275,2026-04-22,Ekana Cricket Stadium,Rajasthan Royals,Lucknow Super Giants,159,209.04,165.0,253.2,0.07,34.0878,0.6,1.0
+full,ipl_1529276,2026-04-23,Wankhede Stadium,Chennai Super Kings,Mumbai Indians,207,199.235,154.0,241.1,0.56,8.060025,0.4,1.0
+full,ipl_1529277,2026-04-24,M Chinnaswamy Stadium,Gujarat Titans,Royal Challengers Bengaluru,205,211.185,173.0,251.0,0.41000000000000003,7.979225,0.445,0.0
+full,ipl_1529278,2026-04-25,Arun Jaitley Stadium,Delhi Capitals,Punjab Kings,264,212.61,170.9,255.0,0.94,33.24095,0.515,0.0
+full,ipl_1529279,2026-04-25,Sawai Mansingh Stadium,Rajasthan Royals,Sunrisers Hyderabad,228,217.85,175.0,258.1,0.62,9.486050000000002,0.505,0.0
+full,ipl_1529280,2026-04-26,MA Chidambaram Stadium,Chennai Super Kings,Gujarat Titans,158,191.75,152.9,232.1,0.13,21.467249999999996,0.47,0.0
+full,ipl_1529281,2026-04-26,Ekana Cricket Stadium,Kolkata Knight Riders,Lucknow Super Giants,155,200.435,163.0,237.1,0.06,31.009275000000002,0.545,1.0
+full,ipl_1529282,2026-04-27,Arun Jaitley Stadium,Delhi Capitals,Royal Challengers Bengaluru,75,204.795,160.9,246.0,0.0,110.89482499999998,0.41,0.0
+full,ipl_1529283,2026-04-28,Mullanpur Cricket Stadium,Punjab Kings,Rajasthan Royals,222,199.165,149.9,242.0,0.7374999999999999,12.355475000000002,0.47,0.0
+full,ipl_1529284,2026-04-29,Wankhede Stadium,Mumbai Indians,Sunrisers Hyderabad,243,216.285,169.0,264.1,0.7725,15.866974999999996,0.57,0.0
+full,ipl_1529285,2026-04-30,Narendra Modi Stadium,Royal Challengers Bengaluru,Gujarat Titans,155,215.01,179.70000000000002,255.0,0.025,43.68055,0.515,0.0
+full,ipl_1529286,2026-05-01,Sawai Mansingh Stadium,Rajasthan Royals,Delhi Capitals,225,211.015,172.8,259.0,0.6625,10.949624999999997,0.595,0.0
+full,ipl_1529287,2026-05-02,MA Chidambaram Stadium,Mumbai Indians,Chennai Super Kings,159,197.95,153.9,239.0,0.12000000000000001,25.58425,0.73,0.0
+full,ipl_1529288,2026-05-03,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Kolkata Knight Riders,165,221.125,171.9,266.2,0.065,37.731725,0.64,0.0
+full,ipl_1529289,2026-05-03,Narendra Modi Stadium,Punjab Kings,Gujarat Titans,163,217.915,172.9,262.1,0.0675,37.592225,0.55,0.0
+full,ipl_1529290,2026-05-04,Wankhede Stadium,Lucknow Super Giants,Mumbai Indians,228,206.005,160.0,253.1,0.7725,13.391974999999999,0.445,0.0
+full,ipl_1529291,2026-05-05,Arun Jaitley Stadium,Delhi Capitals,Chennai Super Kings,155,208.93,163.8,252.1,0.055,36.976549999999996,0.66,0.0
+full,ipl_1529292,2026-05-06,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Punjab Kings,235,222.39,174.0,273.1,0.6575,11.362899999999996,0.5,1.0
+full,ipl_1529293,2026-05-07,Ekana Cricket Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,209,207.37,163.9,249.0,0.52,7.426400000000001,0.56,1.0
+full,ipl_1529294,2026-05-08,Arun Jaitley Stadium,Delhi Capitals,Kolkata Knight Riders,142,204.065,165.0,251.0,0.05,45.553175,0.59,0.0
+full,ipl_1529295,2026-05-09,Sawai Mansingh Stadium,Gujarat Titans,Rajasthan Royals,229,205.605,171.9,236.1,0.825,13.269574999999998,0.505,1.0
+full,ipl_1529296,2026-05-10,MA Chidambaram Stadium,Lucknow Super Giants,Chennai Super Kings,203,203.585,149.9,247.1,0.4625,8.204075,0.62,0.0
+full,ipl_1529297,2026-05-10,Shaheed Veer Narayan Singh International Stadium,Mumbai Indians,Royal Challengers Bengaluru,166,206.85,163.9,252.1,0.105,26.582050000000002,0.545,0.0
+full,ipl_1529298,2026-05-11,HPCA Stadium,Punjab Kings,Delhi Capitals,210,228.795,181.0,276.4,0.265,12.592225,0.59,0.0
+full,ipl_1529299,2026-05-12,Narendra Modi Stadium,Gujarat Titans,Sunrisers Hyderabad,168,213.85,175.0,253.1,0.0625,30.81825,0.52,1.0
+full,ipl_1529300,2026-05-13,Shaheed Veer Narayan Singh International Stadium,Kolkata Knight Riders,Royal Challengers Bengaluru,192,201.37,160.60000000000002,240.2,0.35,8.52525,0.47,0.0
+full,ipl_1529301,2026-05-14,HPCA Stadium,Punjab Kings,Mumbai Indians,200,209.95,165.5,251.0,0.3575,9.6388,0.525,0.0
+full,ipl_1529302,2026-05-15,Ekana Cricket Stadium,Chennai Super Kings,Lucknow Super Giants,187,208.505,175.8,247.39999999999998,0.20750000000000002,12.594625,0.485,0.0
+full,ipl_1529303,2026-05-16,Eden Gardens,Kolkata Knight Riders,Gujarat Titans,247,210.635,163.60000000000002,252.1,0.8574999999999999,21.313625,0.59,1.0
+full,ipl_1529304,2026-05-17,HPCA Stadium,Royal Challengers Bengaluru,Punjab Kings,222,206.795,169.9,243.1,0.6775,9.946224999999998,0.5,1.0
+full,ipl_1529305,2026-05-17,Arun Jaitley Stadium,Rajasthan Royals,Delhi Capitals,193,214.81,175.9,266.0,0.295,13.7013,0.58,0.0
+full,ipl_1529306,2026-05-18,MA Chidambaram Stadium,Chennai Super Kings,Sunrisers Hyderabad,180,196.285,158.70000000000002,239.0,0.3225,10.775174999999997,0.415,0.0
+full,ipl_1529307,2026-05-19,Sawai Mansingh Stadium,Lucknow Super Giants,Rajasthan Royals,220,210.55,171.70000000000002,251.1,0.5924999999999999,8.45235,0.43,0.0
+full,ipl_1529308,2026-05-20,Eden Gardens,Mumbai Indians,Kolkata Knight Riders,147,207.995,173.0,249.1,0.0325,45.103525000000005,0.575,0.0
+full,ipl_1529309,2026-05-21,Narendra Modi Stadium,Gujarat Titans,Chennai Super Kings,229,213.315,169.0,256.0,0.6675,9.769675,0.64,1.0
+full,ipl_1529310,2026-05-22,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,255,213.19,160.0,271.1,0.8424999999999999,25.415000000000003,0.485,1.0
+full,ipl_1529311,2026-05-23,Ekana Cricket Stadium,Lucknow Super Giants,Punjab Kings,196,206.43,165.0,247.29999999999998,0.335,9.390350000000002,0.505,0.0
+full,ipl_1529312,2026-05-24,Wankhede Stadium,Rajasthan Royals,Mumbai Indians,205,221.115,170.9,271.2,0.3025,11.981475,0.585,1.0
+full,ipl_1529313,2026-05-24,Eden Gardens,Delhi Capitals,Kolkata Knight Riders,203,209.83,173.9,249.1,0.3925,7.5594,0.495,1.0
+full,ipl_1535462,2026-05-26,HPCA Stadium,Royal Challengers Bengaluru,Gujarat Titans,254,211.765,172.0,248.1,0.945,27.368925000000004,0.555,1.0
+full,ipl_1535463,2026-05-27,Mullanpur Cricket Stadium,Rajasthan Royals,Sunrisers Hyderabad,243,205.45,160.8,253.0,0.835,22.6724,0.53,1.0
+full,ipl_1535464,2026-05-29,Mullanpur Cricket Stadium,Rajasthan Royals,Gujarat Titans,214,198.275,154.8,244.1,0.65,11.799875000000004,0.49,0.0
+full,ipl_1535465,2026-05-31,Narendra Modi Stadium,Gujarat Titans,Royal Challengers Bengaluru,155,203.405,165.0,242.0,0.07,33.760925,0.47,0.0
+era_blind,ipl_1527674,2026-03-28,M Chinnaswamy Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,201,158.54,121.0,197.1,0.9225,26.8342,0.56,0.0
+era_blind,ipl_1527675,2026-03-29,Wankhede Stadium,Kolkata Knight Riders,Mumbai Indians,220,154.045,118.80000000000001,187.0,0.995,51.128225,0.61,0.0
+era_blind,ipl_1527676,2026-03-30,Barsapara Cricket Stadium,Chennai Super Kings,Rajasthan Royals,127,148.32,113.0,183.1,0.24,13.091099999999999,0.53,0.0
+era_blind,ipl_1527677,2026-03-31,Mullanpur Cricket Stadium,Gujarat Titans,Punjab Kings,162,150.825,120.9,188.1,0.6725,8.442525,0.675,0.0
+era_blind,ipl_1527678,2026-04-01,Ekana Cricket Stadium,Lucknow Super Giants,Delhi Capitals,141,147.05,111.9,179.1,0.38,7.297649999999999,0.58,0.0
+era_blind,ipl_1527679,2026-04-02,Eden Gardens,Sunrisers Hyderabad,Kolkata Knight Riders,226,154.985,116.9,191.0,0.99,55.353975000000005,0.585,1.0
+era_blind,ipl_1527680,2026-04-03,MA Chidambaram Stadium,Chennai Super Kings,Punjab Kings,209,153.59,120.0,191.1,0.98,39.625350000000005,0.595,0.0
+era_blind,ipl_1527681,2026-04-04,Arun Jaitley Stadium,Mumbai Indians,Delhi Capitals,162,149.315,114.0,181.0,0.6625,7.9765250000000005,0.615,0.0
+era_blind,ipl_1527682,2026-04-04,Narendra Modi Stadium,Rajasthan Royals,Gujarat Titans,210,151.84,114.9,189.0,0.9724999999999999,41.5161,0.64,1.0
+era_blind,ipl_1527683,2026-04-05,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Lucknow Super Giants,156,160.515,126.9,197.2,0.4175,6.737425000000002,0.67,0.0
+era_blind,ipl_1527684,2026-04-05,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Chennai Super Kings,250,161.05,122.0,201.2,1.0,70.94775,0.625,1.0
+era_blind,ipl_1527686,2026-04-07,Barsapara Cricket Stadium,Rajasthan Royals,Mumbai Indians,150,151.64,116.0,190.1,0.46,6.604050000000001,0.565,1.0
+era_blind,ipl_1527687,2026-04-08,Arun Jaitley Stadium,Gujarat Titans,Delhi Capitals,210,155.025,121.9,188.1,0.99,40.552674999999994,0.655,1.0
+era_blind,ipl_1527688,2026-04-09,Eden Gardens,Kolkata Knight Riders,Lucknow Super Giants,181,160.065,128.9,191.1,0.7675,12.023525000000001,0.68,0.0
+era_blind,ipl_1527689,2026-04-10,Barsapara Cricket Stadium,Royal Challengers Bengaluru,Rajasthan Royals,201,154.45,119.0,189.0,0.96,31.7605,0.575,0.0
+era_blind,ipl_1527690,2026-04-11,Mullanpur Cricket Stadium,Sunrisers Hyderabad,Punjab Kings,219,152.22,113.9,191.2,0.995,49.70505,0.655,0.0
+era_blind,ipl_1527691,2026-04-11,MA Chidambaram Stadium,Chennai Super Kings,Delhi Capitals,212,150.415,114.0,188.0,0.985,46.197374999999994,0.615,1.0
+era_blind,ipl_1527692,2026-04-12,Ekana Cricket Stadium,Lucknow Super Giants,Gujarat Titans,164,150.165,115.0,180.0,0.6950000000000001,8.592675,0.535,0.0
+era_blind,ipl_1527693,2026-04-12,Wankhede Stadium,Royal Challengers Bengaluru,Mumbai Indians,240,151.345,112.0,187.1,1.0,71.728975,0.48,1.0
+era_blind,ipl_1529264,2026-04-13,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Rajasthan Royals,216,157.79,121.9,192.1,0.9874999999999999,41.891999999999996,0.64,1.0
+era_blind,ipl_1529265,2026-04-14,MA Chidambaram Stadium,Chennai Super Kings,Kolkata Knight Riders,192,145.23,112.9,177.0,0.9624999999999999,33.054449999999996,0.605,1.0
+era_blind,ipl_1529266,2026-04-15,M Chinnaswamy Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,146,153.645,115.9,190.0,0.435,8.102774999999998,0.525,0.0
+era_blind,ipl_1529267,2026-04-16,Wankhede Stadium,Mumbai Indians,Punjab Kings,195,157.865,119.80000000000001,193.1,0.91,22.650975000000003,0.625,0.0
+era_blind,ipl_1529268,2026-04-17,Narendra Modi Stadium,Kolkata Knight Riders,Gujarat Titans,180,152.905,119.80000000000001,186.0,0.8524999999999999,16.451075,0.565,0.0
+era_blind,ipl_1529269,2026-04-18,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Delhi Capitals,175,156.785,119.9,194.0,0.77,11.276724999999999,0.615,0.0
+era_blind,ipl_1529270,2026-04-18,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Chennai Super Kings,194,160.665,120.0,203.0,0.855,20.854074999999998,0.68,1.0
+era_blind,ipl_1529271,2026-04-19,Eden Gardens,Rajasthan Royals,Kolkata Knight Riders,155,152.67,114.9,187.1,0.5025,6.854500000000002,0.585,0.0
+era_blind,ipl_1529272,2026-04-19,Mullanpur Cricket Stadium,Punjab Kings,Lucknow Super Giants,254,146.775,103.9,192.1,1.0,88.68832499999999,0.57,1.0
+era_blind,ipl_1529273,2026-04-20,Narendra Modi Stadium,Mumbai Indians,Gujarat Titans,199,154.865,119.0,190.29999999999998,0.94,29.865925000000004,0.59,1.0
+era_blind,ipl_1529274,2026-04-21,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Delhi Capitals,242,155.24,124.0,191.1,1.0,71.8758,0.645,1.0
+era_blind,ipl_1529275,2026-04-22,Ekana Cricket Stadium,Rajasthan Royals,Lucknow Super Giants,159,152.815,117.0,189.0,0.5974999999999999,7.1163750000000014,0.6,1.0
+era_blind,ipl_1529276,2026-04-23,Wankhede Stadium,Chennai Super Kings,Mumbai Indians,207,151.23,115.0,190.0,0.9774999999999999,40.2966,0.55,1.0
+era_blind,ipl_1529277,2026-04-24,M Chinnaswamy Stadium,Gujarat Titans,Royal Challengers Bengaluru,205,158.71,123.60000000000001,196.1,0.9400000000000001,30.252200000000002,0.58,0.0
+era_blind,ipl_1529278,2026-04-25,Arun Jaitley Stadium,Delhi Capitals,Punjab Kings,264,155.455,117.9,188.1,1.0,93.107625,0.62,0.0
+era_blind,ipl_1529279,2026-04-25,Sawai Mansingh Stadium,Rajasthan Royals,Sunrisers Hyderabad,228,159.875,126.9,192.1,0.98,52.604525,0.635,0.0
+era_blind,ipl_1529280,2026-04-26,MA Chidambaram Stadium,Chennai Super Kings,Gujarat Titans,158,147.845,117.9,181.0,0.6425,7.684725,0.54,0.0
+era_blind,ipl_1529281,2026-04-26,Ekana Cricket Stadium,Kolkata Knight Riders,Lucknow Super Giants,155,149.955,115.7,180.1,0.5525,5.7925249999999995,0.65,1.0
+era_blind,ipl_1529282,2026-04-27,Arun Jaitley Stadium,Delhi Capitals,Royal Challengers Bengaluru,75,151.51,116.9,186.1,0.01,61.103350000000006,0.53,0.0
+era_blind,ipl_1529283,2026-04-28,Mullanpur Cricket Stadium,Punjab Kings,Rajasthan Royals,222,143.935,103.0,186.0,0.995,60.362425,0.57,0.0
+era_blind,ipl_1529284,2026-04-29,Wankhede Stadium,Mumbai Indians,Sunrisers Hyderabad,243,158.965,123.9,194.1,1.0,68.329025,0.63,0.0
+era_blind,ipl_1529285,2026-04-30,Narendra Modi Stadium,Royal Challengers Bengaluru,Gujarat Titans,155,160.355,127.0,200.1,0.4675,6.300275000000001,0.595,0.0
+era_blind,ipl_1529286,2026-05-01,Sawai Mansingh Stadium,Rajasthan Royals,Delhi Capitals,225,150.4,113.9,186.1,0.99,58.728449999999995,0.595,0.0
+era_blind,ipl_1529287,2026-05-02,MA Chidambaram Stadium,Mumbai Indians,Chennai Super Kings,159,147.12,110.0,180.1,0.6775,7.867850000000001,0.675,0.0
+era_blind,ipl_1529288,2026-05-03,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Kolkata Knight Riders,165,151.35,114.9,186.1,0.7074999999999999,8.831100000000001,0.655,0.0
+era_blind,ipl_1529289,2026-05-03,Narendra Modi Stadium,Punjab Kings,Gujarat Titans,163,158.195,116.80000000000001,195.29999999999998,0.5724999999999999,7.568674999999999,0.54,0.0
+era_blind,ipl_1529290,2026-05-04,Wankhede Stadium,Lucknow Super Giants,Mumbai Indians,228,149.075,112.7,185.0,1.0,62.604124999999996,0.5,0.0
+era_blind,ipl_1529291,2026-05-05,Arun Jaitley Stadium,Delhi Capitals,Chennai Super Kings,155,150.26,113.0,188.0,0.5674999999999999,6.937950000000001,0.63,0.0
+era_blind,ipl_1529292,2026-05-06,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Punjab Kings,235,158.31,124.9,193.0,0.99,61.1992,0.605,1.0
+era_blind,ipl_1529293,2026-05-07,Ekana Cricket Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,209,149.2,112.0,187.1,0.99,43.771899999999995,0.555,1.0
+era_blind,ipl_1529294,2026-05-08,Arun Jaitley Stadium,Delhi Capitals,Kolkata Knight Riders,142,148.045,113.0,182.1,0.43,6.474174999999999,0.61,0.0
+era_blind,ipl_1529295,2026-05-09,Sawai Mansingh Stadium,Gujarat Titans,Rajasthan Royals,229,155.64,120.9,190.1,1.0,58.07515,0.675,1.0
+era_blind,ipl_1529296,2026-05-10,MA Chidambaram Stadium,Lucknow Super Giants,Chennai Super Kings,203,150.72,112.0,188.1,0.9424999999999999,36.67305,0.595,0.0
+era_blind,ipl_1529297,2026-05-10,Shaheed Veer Narayan Singh International Stadium,Mumbai Indians,Royal Challengers Bengaluru,166,152.195,117.9,188.1,0.7024999999999999,8.950725,0.62,0.0
+era_blind,ipl_1529298,2026-05-11,HPCA Stadium,Punjab Kings,Delhi Capitals,210,166.76,119.9,210.1,0.8875,27.1855,0.545,0.0
+era_blind,ipl_1529299,2026-05-12,Narendra Modi Stadium,Gujarat Titans,Sunrisers Hyderabad,168,160.415,130.0,193.0,0.605,6.545525,0.665,1.0
+era_blind,ipl_1529300,2026-05-13,Shaheed Veer Narayan Singh International Stadium,Kolkata Knight Riders,Royal Challengers Bengaluru,192,151.21,120.9,181.1,0.92,27.9692,0.61,0.0
+era_blind,ipl_1529301,2026-05-14,HPCA Stadium,Punjab Kings,Mumbai Indians,200,154.975,121.80000000000001,192.1,0.95,29.536224999999998,0.585,0.0
+era_blind,ipl_1529302,2026-05-15,Ekana Cricket Stadium,Chennai Super Kings,Lucknow Super Giants,187,155.86,118.9,192.0,0.86,18.565800000000003,0.64,0.0
+era_blind,ipl_1529303,2026-05-16,Eden Gardens,Kolkata Knight Riders,Gujarat Titans,247,151.22,119.60000000000001,182.1,1.0,80.54395,0.595,1.0
+era_blind,ipl_1529304,2026-05-17,HPCA Stadium,Royal Challengers Bengaluru,Punjab Kings,222,152.66,117.9,189.1,0.99,53.3292,0.625,1.0
+era_blind,ipl_1529305,2026-05-17,Arun Jaitley Stadium,Rajasthan Royals,Delhi Capitals,193,153.91,118.0,195.1,0.8875,24.6468,0.59,0.0
+era_blind,ipl_1529306,2026-05-18,MA Chidambaram Stadium,Chennai Super Kings,Sunrisers Hyderabad,180,153.225,116.9,189.2,0.83,16.058275,0.6,0.0
+era_blind,ipl_1529307,2026-05-19,Sawai Mansingh Stadium,Lucknow Super Giants,Rajasthan Royals,220,154.075,119.80000000000001,194.0,0.99,49.136225,0.575,0.0
+era_blind,ipl_1529308,2026-05-20,Eden Gardens,Mumbai Indians,Kolkata Knight Riders,147,150.83,118.9,184.1,0.44,6.165600000000001,0.56,0.0
+era_blind,ipl_1529309,2026-05-21,Narendra Modi Stadium,Gujarat Titans,Chennai Super Kings,229,160.11,122.80000000000001,200.1,0.995,52.28975,0.66,1.0
+era_blind,ipl_1529310,2026-05-22,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,255,153.045,116.0,192.0,1.0,85.457975,0.53,1.0
+era_blind,ipl_1529311,2026-05-23,Ekana Cricket Stadium,Lucknow Super Giants,Punjab Kings,196,153.535,119.80000000000001,188.0,0.915,28.128775,0.56,0.0
+era_blind,ipl_1529312,2026-05-24,Wankhede Stadium,Rajasthan Royals,Mumbai Indians,205,157.555,117.0,191.0,0.955,31.612375,0.585,1.0
+era_blind,ipl_1529313,2026-05-24,Eden Gardens,Delhi Capitals,Kolkata Knight Riders,203,152.395,118.0,186.0,0.975,35.812225,0.595,1.0
+era_blind,ipl_1535462,2026-05-26,HPCA Stadium,Royal Challengers Bengaluru,Gujarat Titans,254,151.6,117.0,188.0,0.995,86.50855,0.53,1.0
+era_blind,ipl_1535463,2026-05-27,Mullanpur Cricket Stadium,Rajasthan Royals,Sunrisers Hyderabad,243,148.0,107.0,186.1,1.0,78.1014,0.59,1.0
+era_blind,ipl_1535464,2026-05-29,Mullanpur Cricket Stadium,Rajasthan Royals,Gujarat Titans,214,143.24,109.9,177.0,0.99,55.77909999999999,0.53,0.0
+era_blind,ipl_1535465,2026-05-31,Narendra Modi Stadium,Gujarat Titans,Royal Challengers Bengaluru,155,154.865,118.9,191.0,0.505,6.226275000000001,0.575,0.0
+no_era_model,ipl_1527674,2026-03-28,M Chinnaswamy Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,201,193.285,144.8,248.2,0.58,10.156925000000005,0.34,0.0
+no_era_model,ipl_1527675,2026-03-29,Wankhede Stadium,Kolkata Knight Riders,Mumbai Indians,220,182.87,141.0,222.1,0.8775,22.87935,0.43,0.0
+no_era_model,ipl_1527676,2026-03-30,Barsapara Cricket Stadium,Chennai Super Kings,Rajasthan Royals,127,182.385,145.8,221.2,0.037500000000000006,39.375575,0.275,0.0
+no_era_model,ipl_1527677,2026-03-31,Mullanpur Cricket Stadium,Gujarat Titans,Punjab Kings,162,189.49,147.70000000000002,228.2,0.165,17.3585,0.505,0.0
+no_era_model,ipl_1527678,2026-04-01,Ekana Cricket Stadium,Lucknow Super Giants,Delhi Capitals,141,188.345,149.8,225.1,0.0625,31.712675,0.465,0.0
+no_era_model,ipl_1527679,2026-04-02,Eden Gardens,Sunrisers Hyderabad,Kolkata Knight Riders,226,201.335,153.9,256.1,0.74,16.780675000000002,0.525,1.0
+no_era_model,ipl_1527680,2026-04-03,MA Chidambaram Stadium,Chennai Super Kings,Punjab Kings,209,183.215,141.9,227.1,0.74,15.307625000000002,0.4,0.0
+no_era_model,ipl_1527681,2026-04-04,Arun Jaitley Stadium,Mumbai Indians,Delhi Capitals,162,190.58,147.0,229.1,0.18,18.22235,0.575,0.0
+no_era_model,ipl_1527682,2026-04-04,Narendra Modi Stadium,Rajasthan Royals,Gujarat Titans,210,196.565,145.0,246.1,0.625,10.877125000000003,0.555,1.0
+no_era_model,ipl_1527683,2026-04-05,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Lucknow Super Giants,156,200.84,154.8,245.2,0.1075,27.803900000000002,0.51,0.0
+no_era_model,ipl_1527684,2026-04-05,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Chennai Super Kings,250,201.005,157.0,242.0,0.935,31.520375,0.59,1.0
+no_era_model,ipl_1527686,2026-04-07,Barsapara Cricket Stadium,Rajasthan Royals,Mumbai Indians,150,193.425,144.9,243.0,0.1375,26.656775,0.405,1.0
+no_era_model,ipl_1527687,2026-04-08,Arun Jaitley Stadium,Gujarat Titans,Delhi Capitals,210,190.42,152.9,225.1,0.7324999999999999,11.17435,0.51,1.0
+no_era_model,ipl_1527688,2026-04-09,Eden Gardens,Kolkata Knight Riders,Lucknow Super Giants,181,196.29,159.9,234.29999999999998,0.3125,10.02845,0.48,0.0
+no_era_model,ipl_1527689,2026-04-10,Barsapara Cricket Stadium,Royal Challengers Bengaluru,Rajasthan Royals,201,187.885,149.0,229.1,0.6725,9.580375,0.39,0.0
+no_era_model,ipl_1527690,2026-04-11,Mullanpur Cricket Stadium,Sunrisers Hyderabad,Punjab Kings,219,193.52,145.0,241.1,0.7525,14.709850000000003,0.47,0.0
+no_era_model,ipl_1527691,2026-04-11,MA Chidambaram Stadium,Chennai Super Kings,Delhi Capitals,212,184.955,149.0,224.39999999999998,0.825,16.398125,0.535,1.0
+no_era_model,ipl_1527692,2026-04-12,Ekana Cricket Stadium,Lucknow Super Giants,Gujarat Titans,164,186.49,143.9,228.0,0.20500000000000002,14.215,0.415,0.0
+no_era_model,ipl_1527693,2026-04-12,Wankhede Stadium,Royal Challengers Bengaluru,Mumbai Indians,240,191.065,148.60000000000002,236.49999999999997,0.9,32.138175000000004,0.37,1.0
+no_era_model,ipl_1529264,2026-04-13,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Rajasthan Royals,216,199.25,149.8,246.0,0.6375,12.051849999999998,0.465,1.0
+no_era_model,ipl_1529265,2026-04-14,MA Chidambaram Stadium,Chennai Super Kings,Kolkata Knight Riders,192,182.54,143.9,225.1,0.585,9.062100000000001,0.45,1.0
+no_era_model,ipl_1529266,2026-04-15,M Chinnaswamy Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,146,197.79,153.9,244.0,0.07,34.76675,0.325,0.0
+no_era_model,ipl_1529267,2026-04-16,Wankhede Stadium,Mumbai Indians,Punjab Kings,195,199.01,156.0,243.0,0.405,7.948699999999999,0.5,0.0
+no_era_model,ipl_1529268,2026-04-17,Narendra Modi Stadium,Kolkata Knight Riders,Gujarat Titans,180,184.005,143.9,224.39999999999998,0.4575,7.868675000000003,0.385,0.0
+no_era_model,ipl_1529269,2026-04-18,M Chinnaswamy Stadium,Royal Challengers Bengaluru,Delhi Capitals,175,196.98,153.9,239.1,0.2325,13.291050000000002,0.565,0.0
+no_era_model,ipl_1529270,2026-04-18,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Chennai Super Kings,194,199.375,149.9,249.2,0.4375,9.710575000000002,0.57,1.0
+no_era_model,ipl_1529271,2026-04-19,Eden Gardens,Rajasthan Royals,Kolkata Knight Riders,155,201.275,151.8,254.1,0.1325,28.325325000000003,0.565,0.0
+no_era_model,ipl_1529272,2026-04-19,Mullanpur Cricket Stadium,Punjab Kings,Lucknow Super Giants,254,185.26,139.8,235.1,0.975,48.7039,0.415,1.0
+no_era_model,ipl_1529273,2026-04-20,Narendra Modi Stadium,Mumbai Indians,Gujarat Titans,199,185.815,145.0,224.0,0.6525,9.081225,0.51,1.0
+no_era_model,ipl_1529274,2026-04-21,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Delhi Capitals,242,195.715,148.9,241.0,0.905,29.345575000000004,0.56,1.0
+no_era_model,ipl_1529275,2026-04-22,Ekana Cricket Stadium,Rajasthan Royals,Lucknow Super Giants,159,203.755,156.9,248.1,0.12000000000000001,28.196424999999998,0.57,1.0
+no_era_model,ipl_1529276,2026-04-23,Wankhede Stadium,Chennai Super Kings,Mumbai Indians,207,179.06,138.0,215.2,0.8075,16.5433,0.345,1.0
+no_era_model,ipl_1529277,2026-04-24,M Chinnaswamy Stadium,Gujarat Titans,Royal Challengers Bengaluru,205,190.885,152.9,236.0,0.6775,9.261225,0.365,0.0
+no_era_model,ipl_1529278,2026-04-25,Arun Jaitley Stadium,Delhi Capitals,Punjab Kings,264,189.035,155.0,227.1,1.0,58.516425,0.425,0.0
+no_era_model,ipl_1529279,2026-04-25,Sawai Mansingh Stadium,Rajasthan Royals,Sunrisers Hyderabad,228,200.54,152.9,252.1,0.7725,17.097350000000002,0.46,0.0
+no_era_model,ipl_1529280,2026-04-26,MA Chidambaram Stadium,Chennai Super Kings,Gujarat Titans,158,186.77,149.8,227.0,0.165,16.777099999999997,0.445,0.0
+no_era_model,ipl_1529281,2026-04-26,Ekana Cricket Stadium,Kolkata Knight Riders,Lucknow Super Giants,155,181.905,141.0,219.0,0.1825,16.213224999999998,0.45,1.0
+no_era_model,ipl_1529282,2026-04-27,Arun Jaitley Stadium,Delhi Capitals,Royal Challengers Bengaluru,75,183.64,149.0,223.29999999999998,0.005,91.3598,0.34,0.0
+no_era_model,ipl_1529283,2026-04-28,Mullanpur Cricket Stadium,Punjab Kings,Rajasthan Royals,222,177.965,137.0,225.1,0.8875,27.569074999999998,0.365,0.0
+no_era_model,ipl_1529284,2026-04-29,Wankhede Stadium,Mumbai Indians,Sunrisers Hyderabad,243,197.655,153.9,245.0,0.8925,28.955075,0.515,0.0
+no_era_model,ipl_1529285,2026-04-30,Narendra Modi Stadium,Royal Challengers Bengaluru,Gujarat Titans,155,198.825,155.9,241.0,0.0975,27.889774999999997,0.475,0.0
+no_era_model,ipl_1529286,2026-05-01,Sawai Mansingh Stadium,Rajasthan Royals,Delhi Capitals,225,197.63,151.9,246.1,0.7625,16.637999999999998,0.58,0.0
+no_era_model,ipl_1529287,2026-05-02,MA Chidambaram Stadium,Mumbai Indians,Chennai Super Kings,159,184.745,139.70000000000002,225.2,0.2175,16.478125,0.58,0.0
+no_era_model,ipl_1529288,2026-05-03,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Kolkata Knight Riders,165,193.875,145.9,239.2,0.22,18.113025,0.57,0.0
+no_era_model,ipl_1529289,2026-05-03,Narendra Modi Stadium,Punjab Kings,Gujarat Titans,163,195.275,153.0,238.0,0.20500000000000002,18.579175000000003,0.485,0.0
+no_era_model,ipl_1529290,2026-05-04,Wankhede Stadium,Lucknow Super Giants,Mumbai Indians,228,183.295,139.0,234.1,0.875,28.285924999999995,0.33,0.0
+no_era_model,ipl_1529291,2026-05-05,Arun Jaitley Stadium,Delhi Capitals,Chennai Super Kings,155,184.16,148.9,220.1,0.17,17.4686,0.385,0.0
+no_era_model,ipl_1529292,2026-05-06,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Punjab Kings,235,201.28,154.8,250.2,0.8075,20.7243,0.485,1.0
+no_era_model,ipl_1529293,2026-05-07,Ekana Cricket Stadium,Lucknow Super Giants,Royal Challengers Bengaluru,209,180.22,134.9,228.1,0.785,17.373800000000003,0.29,1.0
+no_era_model,ipl_1529294,2026-05-08,Arun Jaitley Stadium,Delhi Capitals,Kolkata Knight Riders,142,180.73,142.9,218.0,0.0975,24.196,0.465,0.0
+no_era_model,ipl_1529295,2026-05-09,Sawai Mansingh Stadium,Gujarat Titans,Rajasthan Royals,229,188.725,147.9,226.1,0.915,25.331825,0.39,1.0
+no_era_model,ipl_1529296,2026-05-10,MA Chidambaram Stadium,Lucknow Super Giants,Chennai Super Kings,203,192.385,151.0,240.2,0.6475,9.837274999999998,0.52,0.0
+no_era_model,ipl_1529297,2026-05-10,Shaheed Veer Narayan Singh International Stadium,Mumbai Indians,Royal Challengers Bengaluru,166,189.81,146.9,234.2,0.22,14.8873,0.545,0.0
+no_era_model,ipl_1529298,2026-05-11,HPCA Stadium,Punjab Kings,Delhi Capitals,210,212.3,163.9,260.0,0.4575,9.41865,0.55,0.0
+no_era_model,ipl_1529299,2026-05-12,Narendra Modi Stadium,Gujarat Titans,Sunrisers Hyderabad,168,189.565,151.9,226.2,0.26,12.956475000000001,0.43,1.0
+no_era_model,ipl_1529300,2026-05-13,Shaheed Veer Narayan Singh International Stadium,Kolkata Knight Riders,Royal Challengers Bengaluru,192,179.965,144.9,218.0,0.6525,8.795774999999999,0.34,0.0
+no_era_model,ipl_1529301,2026-05-14,HPCA Stadium,Punjab Kings,Mumbai Indians,200,184.585,139.0,229.0,0.6675,10.941875,0.38,0.0
+no_era_model,ipl_1529302,2026-05-15,Ekana Cricket Stadium,Chennai Super Kings,Lucknow Super Giants,187,192.305,149.8,235.2,0.405,9.016925,0.435,0.0
+no_era_model,ipl_1529303,2026-05-16,Eden Gardens,Kolkata Knight Riders,Gujarat Titans,247,188.62,148.0,227.0,0.97,41.64475,0.48,1.0
+no_era_model,ipl_1529304,2026-05-17,HPCA Stadium,Royal Challengers Bengaluru,Punjab Kings,222,192.745,150.9,235.1,0.815,18.200225,0.44,1.0
+no_era_model,ipl_1529305,2026-05-17,Arun Jaitley Stadium,Rajasthan Royals,Delhi Capitals,193,204.325,150.0,257.0,0.38,11.674425,0.6,0.0
+no_era_model,ipl_1529306,2026-05-18,MA Chidambaram Stadium,Chennai Super Kings,Sunrisers Hyderabad,180,182.315,142.70000000000002,225.0,0.45,7.852975000000001,0.355,0.0
+no_era_model,ipl_1529307,2026-05-19,Sawai Mansingh Stadium,Lucknow Super Giants,Rajasthan Royals,220,191.545,144.9,237.0,0.8025,15.685624999999998,0.37,0.0
+no_era_model,ipl_1529308,2026-05-20,Eden Gardens,Mumbai Indians,Kolkata Knight Riders,147,189.42,150.0,229.1,0.08249999999999999,28.285600000000002,0.54,0.0
+no_era_model,ipl_1529309,2026-05-21,Narendra Modi Stadium,Gujarat Titans,Chennai Super Kings,229,190.455,148.0,233.29999999999998,0.89,24.081224999999996,0.485,1.0
+no_era_model,ipl_1529310,2026-05-22,Rajiv Gandhi International Stadium,Sunrisers Hyderabad,Royal Challengers Bengaluru,255,195.455,146.0,244.1,0.9275,38.841475,0.47,1.0
+no_era_model,ipl_1529311,2026-05-23,Ekana Cricket Stadium,Lucknow Super Giants,Punjab Kings,196,190.885,148.0,239.0,0.5525,8.228175,0.445,0.0
+no_era_model,ipl_1529312,2026-05-24,Wankhede Stadium,Rajasthan Royals,Mumbai Indians,205,200.13,151.8,248.2,0.535,9.2316,0.475,1.0
+no_era_model,ipl_1529313,2026-05-24,Eden Gardens,Delhi Capitals,Kolkata Knight Riders,203,181.49,141.0,218.1,0.7825,12.806550000000001,0.415,1.0
+no_era_model,ipl_1535462,2026-05-26,HPCA Stadium,Royal Challengers Bengaluru,Gujarat Titans,254,190.425,151.0,232.2,0.97,46.356025,0.51,1.0
+no_era_model,ipl_1535463,2026-05-27,Mullanpur Cricket Stadium,Rajasthan Royals,Sunrisers Hyderabad,243,187.965,144.8,237.1,0.925,35.840975,0.525,1.0
+no_era_model,ipl_1535464,2026-05-29,Mullanpur Cricket Stadium,Rajasthan Royals,Gujarat Titans,214,186.915,142.9,236.1,0.775,17.214325000000002,0.48,0.0
+no_era_model,ipl_1535465,2026-05-31,Narendra Modi Stadium,Gujarat Titans,Royal Challengers Bengaluru,155,184.845,146.9,224.2,0.17,18.055775000000004,0.385,0.0

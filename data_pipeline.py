@@ -32,7 +32,13 @@ NUM_FEATURES = [
     "bat_pos",
     "impact_era",
     "env_rpo",
+    "batter_form_sr",
+    "batter_form_out",
+    "bowler_form_econ",
+    "bowler_form_wkt",
 ]
+FORM_FEATURES = ["batter_form_sr", "batter_form_out", "bowler_form_econ", "bowler_form_wkt"]
+FORM_HALF_LIFE_MATCHES = 8.0
 CAT_FEATURES = [
     "phase",
     "batting_team",
@@ -43,6 +49,7 @@ CAT_FEATURES = [
     "toss_decision",
     "batter_hand",
     "bowler_kind",
+    "league",
 ]
 FEATURES = NUM_FEATURES + CAT_FEATURES
 ERA_FEATURES = ["impact_era", "env_rpo"]
@@ -70,6 +77,67 @@ def load_player_styles() -> dict[str, dict[str, str]]:
                 }
         _STYLES_CACHE = styles
     return _STYLES_CACHE
+
+
+def _ewm_previous(table: pd.DataFrame, key: str, columns: list[str]) -> pd.DataFrame:
+    """Exponentially weighted means over each player's previous matches only."""
+    table = table.sort_values(["_date", "match_id"])
+    grouped = table.groupby(key, sort=False)
+    out = pd.DataFrame(index=table.index)
+    for column in columns:
+        out[column] = grouped[column].transform(
+            lambda s: s.shift(1).ewm(halflife=FORM_HALF_LIFE_MATCHES, min_periods=1).mean()
+        )
+    return out
+
+
+def form_tables(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Per player and match: form entering that match (previous matches only)."""
+    frame = df.assign(_date=pd.to_datetime(df["date"]))
+    out_flag = (
+        frame["_wicket"].eq(1) & frame["player_out"].fillna("").astype(str).eq(frame["batter"].astype(str))
+    ).astype(float)
+    bat = frame.assign(_out=out_flag).groupby(["match_id", "batter"], sort=False).agg(
+        _date=("_date", "min"), runs=("runs_batter", "sum"), balls=("_ball_faced", "sum"), outs=("_out", "sum")
+    ).reset_index()
+    bat = bat[bat["balls"] > 0]
+    ew = _ewm_previous(bat, "batter", ["runs", "balls", "outs"])
+    bat["batter_form_sr"] = 100.0 * ew["runs"] / ew["balls"].clip(lower=1e-6)
+    bat["batter_form_out"] = ew["outs"] / ew["balls"].clip(lower=1e-6)
+    bowl = frame.groupby(["match_id", "bowler"], sort=False).agg(
+        _date=("_date", "min"), runs=("runs_bowler", "sum"), balls=("valid_ball", "sum"), wkts=("_bowler_wicket", "sum")
+    ).reset_index()
+    bowl = bowl[bowl["balls"] > 0]
+    ew = _ewm_previous(bowl, "bowler", ["runs", "balls", "wkts"])
+    bowl["bowler_form_econ"] = 6.0 * ew["runs"] / ew["balls"].clip(lower=1e-6)
+    bowl["bowler_form_wkt"] = ew["wkts"] / ew["balls"].clip(lower=1e-6)
+    return bat, bowl
+
+
+def latest_form(df: pd.DataFrame) -> dict:
+    """Each player's form after their latest match, for simulating the next one."""
+    frame = df.assign(_date=pd.to_datetime(df["date"]))
+    result: dict = {}
+    out_flag = (
+        frame["_wicket"].eq(1) & frame["player_out"].fillna("").astype(str).eq(frame["batter"].astype(str))
+    ).astype(float)
+    bat = frame.assign(_out=out_flag).groupby(["match_id", "batter"], sort=False).agg(
+        _date=("_date", "min"), runs=("runs_batter", "sum"), balls=("_ball_faced", "sum"), outs=("_out", "sum")
+    ).reset_index().sort_values(["_date", "match_id"])
+    bat = bat[bat["balls"] > 0]
+    for player, group in bat.groupby("batter"):
+        ew = group[["runs", "balls", "outs"]].ewm(halflife=FORM_HALF_LIFE_MATCHES).mean().iloc[-1]
+        result.setdefault(player, {})["batter_form_sr"] = round(100.0 * ew["runs"] / max(1e-6, ew["balls"]), 3)
+        result[player]["batter_form_out"] = round(ew["outs"] / max(1e-6, ew["balls"]), 5)
+    bowl = frame.groupby(["match_id", "bowler"], sort=False).agg(
+        _date=("_date", "min"), runs=("runs_bowler", "sum"), balls=("valid_ball", "sum"), wkts=("_bowler_wicket", "sum")
+    ).reset_index().sort_values(["_date", "match_id"])
+    bowl = bowl[bowl["balls"] > 0]
+    for player, group in bowl.groupby("bowler"):
+        ew = group[["runs", "balls", "wkts"]].ewm(halflife=FORM_HALF_LIFE_MATCHES).mean().iloc[-1]
+        result.setdefault(player, {})["bowler_form_econ"] = round(6.0 * ew["runs"] / max(1e-6, ew["balls"]), 4)
+        result[player]["bowler_form_wkt"] = round(ew["wkts"] / max(1e-6, ew["balls"]), 5)
+    return result
 
 
 def season_environment(df: pd.DataFrame) -> dict[int, dict[str, float]]:
@@ -607,6 +675,8 @@ def prepare_deliveries(raw: pd.DataFrame) -> pd.DataFrame:
         df["bowler_kind"] = df["bowler"].map(lambda name: styles.get(name, {}).get("kind", "unknown"))
     df["batter_hand"] = df["batter_hand"].replace("", "unknown").fillna("unknown")
     df["bowler_kind"] = df["bowler_kind"].replace("", "unknown").fillna("unknown")
+    prefix = df["match_id"].astype(str).str.split("_").str[0].str.lower()
+    df["league"] = np.where(prefix.str.fullmatch(r"[a-z0-9]+") & df["match_id"].astype(str).str.contains("_"), prefix, "ipl")
     df["impact_era"] = (df["date"] >= IMPACT_RULE_START).astype(int)
     environment = season_environment(df)
     df["env_rpo"] = df["date"].dt.year.map(
@@ -615,7 +685,20 @@ def prepare_deliveries(raw: pd.DataFrame) -> pd.DataFrame:
         else 8.0
     )
 
+    bat_form, bowl_form = form_tables(df)
+    df = df.merge(
+        bat_form[["match_id", "batter", "batter_form_sr", "batter_form_out"]],
+        on=["match_id", "batter"], how="left", validate="many_to_one",
+    ).merge(
+        bowl_form[["match_id", "bowler", "bowler_form_econ", "bowler_form_wkt"]],
+        on=["match_id", "bowler"], how="left", validate="many_to_one",
+    )
+
     for col in NUM_FEATURES:
+        if col in FORM_FEATURES:
+            # Unknown form stays missing; the model imputes the training median.
+            df[col] = pd.to_numeric(df[col], errors="coerce").replace([np.inf, -np.inf], np.nan)
+            continue
         df[col] = pd.to_numeric(df[col], errors="coerce").replace([np.inf, -np.inf], 0).fillna(0)
     for col in CAT_FEATURES:
         df[col] = df[col].fillna("Unknown").astype(str)

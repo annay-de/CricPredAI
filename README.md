@@ -15,7 +15,7 @@ This writes three output files:
 - `outputs/primary_metric.json` — primary model log-loss (XGBoost, beats baseline)
 - `outputs/milestone_manifest.json` — run summary
 
-Current result: XGBoost log-loss `1.6843` < baseline `1.7160` → `passed: true`
+Current result: XGBoost log-loss `1.6730` < baseline `1.7160` → `passed: true`
 
 To launch the interactive decision-support app:
 streamlit run app.py
@@ -47,7 +47,8 @@ The resource-allocation problem: a franchise has a squad of ~20 players and must
 - A world index of 8,074 players across 14 competitions (2.38 million deliveries), translated to IPL terms by league factors estimated from players who appear in more than one league (`world_index.py`)
 
 ### Model
-- New features: batting position, batting hand, bowling kind (right-arm pace, left-arm pace, off-spin, wrist spin, left-arm spin)
+- New features: batting position, batting hand, bowling kind (right-arm pace, left-arm pace, off-spin, wrist spin, left-arm spin), league, and each batter's and bowler's recent form (exponentially weighted over previous matches only)
+- The outcome model is fitted on 2.1 million deliveries: every IPL ball plus every ball from 13 other competitions since 2016 (league is a feature, other leagues weighted 0.5); player records and priors stay IPL-only
 - Hierarchically shrunk style matchups (each batter against each bowling kind, each bowler against each hand) and shrunk head-to-head records
 - A win-probability model for the batting side from match state
 - Every post-hoc layer has a strength tuned on an unseen season (`tune_layers.py`)
@@ -60,26 +61,34 @@ The resource-allocation problem: a franchise has a squad of ~20 players and must
 - Era (scoring environment), pitch, dew and boundary size; batting intent by phase; form per player; manual bowling plans; start from any chase situation
 
 ### Evaluation (`evaluate_holdout.py`)
-Models trained only on data before 2026, judged on the 2026 season (73 matches, 17,523 deliveries):
+Every candidate was trained on data before 2025 and scored on 2025; the winner was then
+retrained on data before 2026 and judged on the 2026 season (73 matches, 17,523 deliveries).
 
-| | First-innings mean (actual 195.3) | Bias | 80% band coverage | CRPS | Win Brier |
+Per-ball log loss (lower is better; the honest ceiling is close, because a single ball is mostly chance):
+
+| Candidate | 2025 | 2026 |
+| --- | --- | --- |
+| IPL only, 5-year half-life | 1.6598 | 1.6804 |
+| + recent form | 1.6590 | |
+| + all leagues, recent form (shipped) | 1.6570 | 1.6759 |
+| Baseline prior | | 1.7058 |
+
+Shorter half-lives (2, 3 years) and LightGBM were tried and lost.
+
+| 2026 first innings (actual mean 195.3) | Predicted mean | Bias | 80% band coverage | CRPS | Win Brier |
 | --- | --- | --- | --- | --- | --- |
-| Shipped: no era features, tuned environment layer | 197.1 | +1.8 | 86% | 20.7 | 0.238 |
-| Era features | 230.1 | +34.7 | 56% | 30.1 | 0.264 |
-| Era features set to 2022 | 149.3 | -46.0 | 38% | 37.6 | 0.275 |
+| Shipped | 191.0 | -4.4 | 77% | 21.1 | 0.239 |
+| Season-level era features | 209.7 | +14.4 | 70% | 21.9 | 0.256 |
+| Era features set to 2022 | 153.4 | -41.9 | 41% | 34.9 | 0.279 |
 
-Simulated 2026 first innings against the real ones: wickets 6.18 v 6.18, all out 11% v 10%,
-fours 16.7 v 16.2, sixes 8.8 v 10.3 (2026 hit more sixes than any trend predicted).
+Players over the 2026 season (at least 5 matches): season runs correlate 0.94 with
+the real ones across 141 batters; season wickets 0.76 across
+73 bowlers. Known gaps: 2026 hit about 2 more sixes per innings than any trend
+predicted, and bowler wickets come out about 7% low.
 
-Per ball on 2026, XGBoost with tuned layers scores 1.6804 log loss (baseline prior 1.7034;
-LightGBM tried and lost, 1.694). Layer strengths were tuned on 2025 with models trained
-before 2025: scoring environment 1.25, chase calibration 0.75, batting position 0.5,
-style matchups 0.25, head-to-head 0.25, player matchup 0 (the outcome model already carries
-player identity). Players the model has never seen always get their profile applied.
-
-Fixed in this version: sklearn's `log_loss` sorts labels alphabetically, which did not
-match the outcome column order, so earlier reported log losses and the calibration
-search were wrong; all metrics now use `probability.outcome_log_loss`.
+Fixed along the way: sklearn's `log_loss` sorts labels alphabetically, which did not match the
+outcome column order; all metrics now use `probability.outcome_log_loss`. The bowler economy
+effect in player matchups was inverted.
 
 ## Deploying
 
@@ -115,7 +124,7 @@ See `Data/README.md` to rebuild the data. Then:
 ```bash
 # 1. tune layer strengths on 2025 with models that never saw it
 python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_noera --profiles modern \
-    --cutoff 2025-01-01 --drop-features impact_era env_rpo --skip-win-model
+    --cutoff 2025-01-01 --drop-features impact_era env_rpo --skip-win-model --extra-data Data/world_dataset.csv
 python tune_layers.py --artifacts work/tune_noera --season 2025 --out work/strengths_noera.json
 
 # 2. judge on 2026 (era-feature variant for comparison)
@@ -129,8 +138,12 @@ python evaluate_holdout.py --zip <cricsheet ipl_json.zip> \
     --full-strengths work/strengths_full.json --noera-strengths work/strengths_noera.json
 
 # 3. production models on everything
-python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles modern lifetime \
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles modern \
+    --drop-features impact_era env_rpo --strengths work/strengths_noera.json \
+    --extra-data Data/world_dataset.csv
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles lifetime \
     --drop-features impact_era env_rpo --strengths work/strengths_noera.json
+python build_teams.py --zip <cricsheet ipl_json.zip>
 python validate_simulator.py --data Data/ipl_dataset --profile modern --simulations 800
 ```
 

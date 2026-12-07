@@ -122,6 +122,9 @@ def apply_strengths(meta: dict, strengths: dict, reference: float, bias: dict | 
     return meta
 
 
+PLAYER_ROWS: list[dict] = []
+
+
 def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> pd.DataFrame:
     records = []
     for match_id, match in frame.groupby("match_id", sort=False):
@@ -156,6 +159,19 @@ def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> p
         winners = np.array(batch.winner)
         p_first = float(np.mean(winners == plan_first.name) + 0.5 * np.mean(winners == "Tie"))
         totals = batch.first.runs
+        if label == "no_era_model":
+            from engine import player_projections
+
+            projected = player_projections(batch)
+            actual_runs = match.groupby("batter")["runs_batter"].sum()
+            actual_wkts = match.groupby("bowler")["_bowler_wicket"].sum()
+            for row in projected.itertuples(index=False):
+                if row.kind == "bat":
+                    PLAYER_ROWS.append({"match_id": match_id, "player": row.Player, "kind": "bat",
+                                        "predicted": float(row.Runs), "actual": float(actual_runs.get(row.Player, 0))})
+                else:
+                    PLAYER_ROWS.append({"match_id": match_id, "player": row.Player, "kind": "bowl",
+                                        "predicted": float(row.Wickets), "actual": float(actual_wkts.get(row.Player, 0))})
         records.append(
             {
                 "variant": label,
@@ -263,6 +279,24 @@ def main() -> None:
     }
     (args.out / f"holdout_{args.season}.json").write_text(json.dumps(payload, indent=1), encoding="utf-8")
     matches.to_csv(args.out / f"holdout_{args.season}_matches.csv", index=False)
+    if PLAYER_ROWS:
+        players = pd.DataFrame(PLAYER_ROWS)
+        season = players.groupby(["player", "kind"]).agg(
+            matches=("match_id", "nunique"), predicted=("predicted", "sum"), actual=("actual", "sum")
+        ).reset_index()
+        season.to_csv(args.out / f"holdout_{args.season}_players.csv", index=False)
+        summary_players = {}
+        for kind, group in season[season["matches"] >= 5].groupby("kind"):
+            summary_players[kind] = {
+                "players": int(len(group)),
+                "correlation": float(np.corrcoef(group["predicted"], group["actual"])[0, 1]),
+                "mae_per_match": float(((group["predicted"] - group["actual"]).abs() / group["matches"]).mean()),
+                "total_predicted": float(group["predicted"].sum()),
+                "total_actual": float(group["actual"].sum()),
+            }
+        payload["players"] = summary_players
+        (args.out / f"holdout_{args.season}.json").write_text(json.dumps(payload, indent=1), encoding="utf-8")
+        print(json.dumps(summary_players, indent=1))
     print(json.dumps(summary, indent=1))
 
 

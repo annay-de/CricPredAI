@@ -122,12 +122,55 @@ def cached_world():
     return table, leagues, directory(table, leagues)
 
 
+SHORT_NAMES = {
+    "Chennai Super Kings": "Chennai",
+    "Delhi Capitals": "Delhi",
+    "Gujarat Titans": "Gujarat",
+    "Kolkata Knight Riders": "Kolkata",
+    "Lucknow Super Giants": "Lucknow",
+    "Mumbai Indians": "Mumbai",
+    "Punjab Kings": "Punjab",
+    "Rajasthan Royals": "Rajasthan",
+    "Royal Challengers Bengaluru": "Bengaluru",
+    "Sunrisers Hyderabad": "Hyderabad",
+}
+
+
+@st.cache_data(show_spinner=False)
+def cached_teams() -> dict:
+    path = ROOT / "artifacts" / "teams.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"teams": {}}
+
+
+def franchise_team(franchise: str, players: list[str]) -> dict | None:
+    entry = cached_teams().get("teams", {}).get(franchise)
+    if not entry:
+        return None
+    pool = set(players)
+    xi = [p for p in entry["xi"] if p in pool]
+    if len(xi) != 11:
+        return None
+    return {
+        "name": SHORT_NAMES.get(franchise, franchise),
+        "xi": xi,
+        "bowlers": [p for p in entry["bowlers"] if p in xi],
+        "form": {},
+        "substitute": entry.get("substitute") if entry.get("substitute") in pool else None,
+    }
+
+
 @st.cache_data(show_spinner=False)
 def cached_evaluation() -> dict | None:
     path = ROOT / "artifacts" / "evaluation" / "holdout_2026.json"
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+@st.cache_data(show_spinner=False)
+def cached_evaluation_players() -> pd.DataFrame | None:
+    path = ROOT / "artifacts" / "evaluation" / "holdout_2026_players.csv"
+    return pd.read_csv(path) if path.exists() else None
 
 
 @st.cache_data(show_spinner=False)
@@ -193,6 +236,11 @@ def valid_preset(candidates: list[str], players: list[str]) -> list[str]:
 
 
 def profile_presets(profile: str, players: list[str]) -> tuple[list[str], list[str]]:
+    if profile == "modern":
+        a = franchise_team("Royal Challengers Bengaluru", players)
+        b = franchise_team("Gujarat Titans", players)
+        if a and b:
+            return a["xi"], b["xi"]
     if profile == "lifetime":
         first, second = valid_preset(LEGENDS_XI_A, players), valid_preset(LEGENDS_XI_B, players)
     else:
@@ -233,7 +281,7 @@ def ordered_lineup_editor(
         disabled=["No."],
         column_config={
             "No.": st.column_config.TextColumn(width="small"),
-            "Player": st.column_config.SelectboxColumn("Player", options=players, required=True, width="large"),
+            "Player": st.column_config.SelectboxColumn("Player", options=players, required=True, width="medium"),
             "Form": st.column_config.NumberColumn("Form", min_value=-3, max_value=3, step=1, width="small"),
         },
     )
@@ -620,6 +668,23 @@ def scout_roster() -> dict:
 # ---------------------------------------------------------------------------
 
 def team_inputs(side: str, scope: str, label: str, players: list[str], meta: dict, preset: list[str]) -> dict:
+    franchises = list(cached_teams().get("teams", {}))
+    if franchises and scope == "modern":
+        season = cached_teams().get("season", "")
+        pick = st.selectbox(
+            f"{season} team", ["–"] + franchises, format_func=lambda v: SHORT_NAMES.get(v, v),
+            key=f"franchise_{side}_{scope}",
+        )
+        if pick != "–" and st.session_state.get(f"franchise_loaded_{side}_{scope}") != pick:
+            team = franchise_team(pick, players)
+            if team:
+                st.session_state[f"default_{side}_{scope}"] = team
+                st.session_state[f"franchise_loaded_{side}_{scope}"] = pick
+                if team.get("substitute"):
+                    st.session_state[f"sub_{side}_{scope}"] = team["substitute"]
+                for prefix in ["name", "xi", "bowl"]:
+                    bump(prefix, side, scope)
+                st.rerun()
     default = st.session_state.get(f"default_{side}_{scope}", {})
     name = st.text_input(f"Team {side.upper()}", default.get("name", label), key=versioned("name", side, scope)).strip()
     xi, form = ordered_lineup_editor(
@@ -633,7 +698,12 @@ def team_inputs(side: str, scope: str, label: str, players: list[str], meta: dic
         key=versioned("bowl", side, scope),
     )
     st.markdown(f'<div class="lineup-meta">{escape(lineup_summary(xi, meta, bowlers))}</div>', unsafe_allow_html=True)
-    return {"name": name or f"Team {side.upper()}", "xi": xi, "form": form, "bowlers": bowlers}
+    team = {"name": name or f"Team {side.upper()}", "xi": xi, "form": form, "bowlers": bowlers}
+    can_save = len(xi) == 11 and len(set(xi)) == 11
+    if st.button(f"Save {team['name']}", disabled=not can_save, key=f"save_{side}_{scope}", width="stretch"):
+        saved_team_store(scope)[team["name"]] = dict(team)
+        st.toast(f"Saved {team['name']}")
+    return team
 
 
 def render_match_lab() -> None:
@@ -675,8 +745,9 @@ def render_match_lab() -> None:
         )
     with controls[1]:
         venues = meta.get("venues", [])
-        venue = st.selectbox("Venue", venues, index=venues.index("Wankhede Stadium") if "Wankhede Stadium" in venues else 0,
-                             key=f"venue_{profile}")
+        final_venue = cached_teams().get("final", {}).get("venue", "Wankhede Stadium")
+        default_venue = final_venue if final_venue in venues else ("Wankhede Stadium" if "Wankhede Stadium" in venues else venues[0])
+        venue = st.selectbox("Venue", venues, index=venues.index(default_venue), key=f"venue_{profile}")
 
     saved = saved_team_store(scope)
     if saved:
@@ -690,19 +761,21 @@ def render_match_lab() -> None:
             if cols[3].button("Load B", disabled=not pick_b, key=f"load_b_btn_{scope}", width="stretch"):
                 load_saved_team(scope, "b", pick_b)
 
+    if profile == "modern":
+        for side, franchise in (("a", "Royal Challengers Bengaluru"), ("b", "Gujarat Titans")):
+            if f"default_{side}_{scope}" not in st.session_state:
+                team = franchise_team(franchise, players)
+                if team:
+                    st.session_state[f"default_{side}_{scope}"] = team
+                    if team.get("substitute"):
+                        st.session_state.setdefault(f"sub_{side}_{scope}", team["substitute"])
+
     section("Teams")
     team_cols = st.columns(2)
     with team_cols[0]:
-        team_a = team_inputs("a", scope, "Mumbai" if profile == "modern" else "Legends XI", players, meta, preset_a)
+        team_a = team_inputs("a", scope, "Bengaluru" if profile == "modern" else "Legends XI", players, meta, preset_a)
     with team_cols[1]:
         team_b = team_inputs("b", scope, "Gujarat" if profile == "modern" else "All-time XI", players, meta, preset_b)
-    save_cols = st.columns(2)
-    for column, team in zip(save_cols, (team_a, team_b)):
-        can_save = len(team["xi"]) == 11 and len(set(team["xi"])) == 11
-        if column.button(f"Save {team['name']}", disabled=not can_save, key=f"save_{team['name']}_{scope}", width="stretch"):
-            saved[team["name"]] = {"name": team["name"], "xi": team["xi"], "form": team["form"], "bowlers": team["bowlers"]}
-            st.toast(f"Saved {team['name']}")
-
     section("Match")
     match_cols = st.columns(3)
     with match_cols[0]:
@@ -734,6 +807,8 @@ def render_match_lab() -> None:
             for column, side, team, other in ((cols[0], "a", team_a, team_b), (cols[1], "b", team_b, team_a)):
                 with column:
                     bench = [p for p in players if p not in team["xi"] and p not in other["xi"]]
+                    if st.session_state.get(f"sub_{side}_{scope}") not in ["None"] + bench:
+                        st.session_state.pop(f"sub_{side}_{scope}", None)
                     sub = st.selectbox(f"{team['name']} substitute", ["None"] + bench, key=f"sub_{side}_{scope}")
                     if sub != "None":
                         out = st.selectbox("Replaces", team["xi"], index=len(team["xi"]) - 1 if team["xi"] else 0,
@@ -1069,7 +1144,7 @@ def matchup_distribution(meta, models, batter, bowler, phase, era, venue, pitch,
         "required_run_rate": 6.0 * max(0, target - runs) / max(1, 120 - over * 6) if target else 0.0,
         "rate_pressure": 0.0, "bat_pos": 3, "impact_era": era["impact_era"], "env_rpo": era["env_rpo"],
         "phase": phase, "batting_team": "Unknown", "bowling_team": "Unknown", "batter": batter, "bowler": bowler,
-        "venue": ctx.venue, "toss_decision": "bat", "batter_hand": style_bat["hand"], "bowler_kind": style_bowl["kind"],
+        "venue": ctx.venue, "toss_decision": "bat", "batter_hand": style_bat["hand"], "bowler_kind": style_bowl["kind"], "league": "ipl",
     }])
     empirical = ctx.empirical(batter, bowler, phase, innings, "Unknown", "Unknown").reshape(1, -1)
     probabilities = ctx.model_probabilities(frame, empirical)[0]
@@ -1261,6 +1336,57 @@ def render_model_notes() -> None:
             figure.update_xaxes(title="Actual first-innings total", range=[low, high])
             figure.update_yaxes(title="Predicted mean", range=[low, high])
             plot(chart_layout(figure, height=420))
+
+            shipped = matches[matches["variant"] == "no_era_model"].sort_values("date")
+            if not shipped.empty:
+                st.markdown("#### Every 2026 match")
+                hits = ((shipped["p_first"] > 0.5) == (shipped["first_won"] == 1)).mean()
+                inside = ((shipped["actual_first"] >= shipped["pred_p10"]) & (shipped["actual_first"] <= shipped["pred_p90"])).mean()
+                st.caption(f"Favourite won {pct(hits)} · first innings inside the 80% range {pct(inside)}")
+                render_sheet(pd.DataFrame({
+                    "Date": shipped["date"],
+                    "Batting first": shipped["first"].map(lambda v: SHORT_NAMES.get(v, v)),
+                    "Chasing": shipped["second"].map(lambda v: SHORT_NAMES.get(v, v)),
+                    "Predicted": [f"{m:.0f} ({lo:.0f}–{hi:.0f})" for m, lo, hi in zip(shipped["pred_mean"], shipped["pred_p10"], shipped["pred_p90"])],
+                    "Actual": shipped["actual_first"].astype(int),
+                    "Batting first win": shipped["p_first"].map(lambda v: pct(v)),
+                    "Result": shipped["first_won"].map({1.0: "Defended", 0.0: "Chased"}),
+                }))
+
+    season_players = cached_evaluation_players()
+    if evaluation and season_players is not None and not season_players.empty:
+        section(f"Players: {evaluation['season']}")
+        summary = evaluation.get("players", {})
+        cols = st.columns(2)
+        for column, kind, unit in ((cols[0], "bat", "runs"), (cols[1], "bowl", "wickets")):
+            group = season_players[(season_players["kind"] == kind) & (season_players["matches"] >= 5)]
+            if group.empty:
+                continue
+            with column:
+                info = summary.get(kind, {})
+                st.markdown(f"#### Season {unit}")
+                if info:
+                    st.caption(f"{info['players']} players · correlation {info['correlation']:.2f}")
+                figure = go.Figure(go.Scatter(
+                    x=group["actual"], y=group["predicted"], mode="markers",
+                    marker={"color": PALETTE["whiskey"], "size": 7, "opacity": 0.85, "line": {"color": PALETTE["balsamico"], "width": 1}},
+                    customdata=np.column_stack([group["player"], group["matches"]]),
+                    hovertemplate="%{customdata[0]} · %{customdata[1]} matches<br>actual %{x:.0f} · predicted %{y:.0f}<extra></extra>",
+                    showlegend=False,
+                ))
+                top = float(max(group["actual"].max(), group["predicted"].max())) * 1.05
+                figure.add_trace(go.Scatter(x=[0, top], y=[0, top], mode="lines", line={"color": PALETTE["line"], "dash": "dash"},
+                                            showlegend=False, hoverinfo="skip"))
+                figure.update_xaxes(title="Actual", range=[0, top])
+                figure.update_yaxes(title="Predicted", range=[0, top])
+                plot(chart_layout(figure, height=360))
+                leaders = group.sort_values("actual", ascending=False).head(10)
+                render_sheet(pd.DataFrame({
+                    "Player": leaders["player"],
+                    "Matches": leaders["matches"].astype(int),
+                    "Actual": leaders["actual"].round(0).astype(int),
+                    "Predicted": leaders["predicted"].round(0).astype(int),
+                }))
 
     meta, _, _ = cached_artifacts(profiles[0])
     strengths = meta.get("layer_strengths") or {}

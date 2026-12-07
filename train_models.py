@@ -45,7 +45,7 @@ except Exception:
     HAS_XGB = False
 
 ROOT = Path(__file__).resolve().parent
-PREPARED_CACHE_SCHEMA = 3
+PREPARED_CACHE_SCHEMA = 5
 DEFAULT_DATA_CANDIDATES = [
     ROOT / "Data" / "ipl_dataset",
     ROOT / "Data" / "IPL.csv",
@@ -82,6 +82,15 @@ def parse_args() -> argparse.Namespace:
         default=[],
         help="Features to leave out, for ablations (e.g. impact_era env_rpo).",
     )
+    parser.add_argument("--half-life", type=float, default=5.0, help="Recency half-life in years (modern).")
+    parser.add_argument(
+        "--extra-data",
+        type=Path,
+        default=None,
+        help="Multi-league delivery CSV used only to fit the outcome models (league is a feature).",
+    )
+    parser.add_argument("--extra-since", type=int, default=2016)
+    parser.add_argument("--extra-weight", type=float, default=0.5)
     parser.add_argument(
         "--strengths",
         type=Path,
@@ -132,6 +141,7 @@ def load_prepared(path: Path, cache_dir: Path, use_cache: bool) -> tuple[pd.Data
     return prepared, fingerprint
 
 
+HALF_LIFE_YEARS = 5.0
 NUM_FEATURES = list(data_pipeline.NUM_FEATURES)
 CAT_FEATURES = list(data_pipeline.CAT_FEATURES)
 FEATURES = NUM_FEATURES + CAT_FEATURES
@@ -886,7 +896,7 @@ def chronological_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, p
 
 def recency_weights(frame: pd.DataFrame, reference_date: pd.Timestamp) -> np.ndarray:
     age_years = (reference_date - frame["date"]).dt.days.clip(lower=0) / 365.25
-    weights = np.power(0.5, age_years / 5.0)
+    weights = np.power(0.5, age_years / HALF_LIFE_YEARS)
     return np.clip(weights.to_numpy(dtype=float), 0.15, 1.0)
 
 
@@ -1011,6 +1021,8 @@ def train_profile(
     cutoff: str | None = None,
     dropped: list[str] | None = None,
     strengths: dict | None = None,
+    extra: pd.DataFrame | None = None,
+    extra_weight: float = 0.5,
 ) -> None:
     print(f"\n=== Training {profile} profile ===", flush=True)
     profile_root = artifact_dir / "profiles"
@@ -1039,6 +1051,7 @@ def train_profile(
     metadata["styles"] = {
         player: styles[player] for player in metadata["players"] if player in styles
     }
+    metadata["form"] = data_pipeline.latest_form(df) if "batter_form_sr" in FEATURES else {}
     metadata["reference_rpo"] = float(
         6.0 * (full_weights * df["runs_total"].to_numpy()).sum()
         / max(1.0, (full_weights * df["valid_ball"].to_numpy()).sum())
@@ -1053,12 +1066,18 @@ def train_profile(
     test_predictions = {}
     calibration_predictions = {}
 
+    fit_train, fit_train_weights = train, train_weights
+    if extra is not None and len(extra):
+        # Other leagues join only the model fit, and only before the calibration window.
+        extra_train = extra[extra["date"] < calibration["date"].min()]
+        fit_train = pd.concat([train, extra_train], ignore_index=True)
+        fit_train_weights = np.concatenate(
+            [train_weights, extra_weight * profile_weights(extra_train, profile, reference_date)]
+        )
+        print(f"Fit rows: {len(train):,} IPL + {len(extra_train):,} other leagues", flush=True)
     for name, model in train_candidates(seed).items():
         print(f"Training {profile}/{name}...", flush=True)
-        fit_kwargs = {}
-        if profile == "modern":
-            fit_kwargs["classifier__sample_weight"] = train_weights
-        model.fit(train[FEATURES], train["outcome"], **fit_kwargs)
+        model.fit(fit_train[FEATURES], fit_train["outcome"], classifier__sample_weight=fit_train_weights)
         raw_calibration = align_probabilities(model, calibration)
         calibration_config = tune_calibration(
             raw_calibration,
@@ -1116,15 +1135,17 @@ def train_profile(
     if max_training_rows and len(production_frame) > max_training_rows:
         production_frame = production_frame.sample(max_training_rows, random_state=seed).sort_index()
         production_weights = profile_weights(production_frame, profile, reference_date)
+    if extra is not None and len(extra):
+        production_frame = pd.concat([production_frame, extra], ignore_index=True)
+        production_weights = np.concatenate(
+            [production_weights, extra_weight * profile_weights(extra, profile, reference_date)]
+        )
     for name, model in train_candidates(seed).items():
         print(
             f"Refitting deployment {profile}/{name} on {len(production_frame):,} rows...",
             flush=True,
         )
-        fit_kwargs = {}
-        if profile == "modern":
-            fit_kwargs["classifier__sample_weight"] = production_weights
-        model.fit(production_frame[FEATURES], production_frame["outcome"], **fit_kwargs)
+        model.fit(production_frame[FEATURES], production_frame["outcome"], classifier__sample_weight=production_weights)
         classifier = model.named_steps["classifier"]
         if hasattr(classifier, "estimator") and hasattr(classifier.estimator, "set_params"):
             classifier.estimator.set_params(n_jobs=1)
@@ -1155,7 +1176,7 @@ def train_profile(
             },
             "profile": profile,
             "profile_description": (
-                "Recency-weighted modern IPL form with a five-year half-life."
+                f"Recency-weighted modern IPL form with a {HALF_LIFE_YEARS:g}-year half-life."
                 if profile == "modern"
                 else "Equal-weight multi-league world evidence across every ingested competition."
                 if profile == "world"
@@ -1181,7 +1202,8 @@ def train_profile(
             "calibration_rows": int(len(calibration)),
             "test_rows": int(len(test)),
             "leakage_safe_pre_delivery_features": True,
-            "recency_weight_half_life_years": 5.0 if profile == "modern" else None,
+            "recency_weight_half_life_years": HALF_LIFE_YEARS if profile == "modern" else None,
+            "extra_training_rows": int(len(extra)) if extra is not None else 0,
             "equal_weight_lifetime_data": profile in ("lifetime", "world"),
             "matchup_adjustment_strength": 1.0,
             "batting_position_adjustment_strength": 1.0,
@@ -1234,6 +1256,8 @@ def main() -> None:
     cache_dir = args.cache_dir.resolve()
     artifact_dir.mkdir(parents=True, exist_ok=True)
 
+    global HALF_LIFE_YEARS
+    HALF_LIFE_YEARS = float(args.half_life)
     set_features(args.drop_features)
     df, fingerprint = load_prepared(data_path, cache_dir, not args.no_cache)
     if args.cutoff:
@@ -1253,6 +1277,15 @@ def main() -> None:
         f"Split rows: train={len(train):,}, calibration={len(calibration):,}, test={len(test):,}",
         flush=True,
     )
+
+    extra = None
+    if args.extra_data:
+        extra, _ = load_prepared(args.extra_data.resolve(), cache_dir, not args.no_cache)
+        extra = extra[(extra["league"] != "ipl") & (extra["date"].dt.year >= args.extra_since)]
+        if args.cutoff:
+            extra = extra[extra["date"] < pd.Timestamp(args.cutoff)]
+        extra = extra.reset_index(drop=True)
+        print(f"Extra leagues: {len(extra):,} deliveries ({extra['league'].nunique()} leagues)", flush=True)
 
     win_model, win_report = (None, None)
     if not args.skip_win_model:
@@ -1277,6 +1310,8 @@ def main() -> None:
             cutoff=args.cutoff,
             dropped=args.drop_features,
             strengths=json.loads(args.strengths.read_text()) if args.strengths else None,
+            extra=extra,
+            extra_weight=args.extra_weight,
         )
 
 
