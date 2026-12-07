@@ -720,3 +720,19 @@ def data_fingerprint(path: Path) -> str:
         for file in files
     ]
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def season_outcome_tables(df: pd.DataFrame, weights=None) -> tuple[dict, dict]:
+    """Outcome mix per season, and the (weighted) mix across the whole frame."""
+    frame = df.assign(_season=pd.to_datetime(df["date"]).dt.year)
+    per_season = (
+        frame.groupby("_season")["outcome"].value_counts(normalize=True).unstack(fill_value=0.0)
+    )
+    seasons = {
+        str(int(season)): {o: round(float(row.get(o, 0.0)), 6) for o in OUTCOMES}
+        for season, row in per_season.iterrows()
+    }
+    w = np.ones(len(frame)) if weights is None else np.asarray(weights, dtype=float)
+    totals = pd.Series(w, index=frame.index).groupby(frame["outcome"]).sum()
+    reference = {o: round(float(totals.get(o, 0.0) / totals.sum()), 6) for o in OUTCOMES}
+    return seasons, reference

@@ -61,6 +61,10 @@ class TeamPlan:
     impact_in: Optional[str] = None
     impact_out: Optional[str] = None
     impact_bat_at: Optional[int] = None
+    # "break": swap at the innings break; "start": the substitute plays the whole
+    # match in place of the replaced player (covers a mid-innings batting swap).
+    impact_when: str = "break"
+    impact_bowls: bool = False
     form: Dict[str, float] = field(default_factory=dict)
     intent: tuple = (0.0, 0.0, 0.0)
     bowling_plan: Dict[int, str] = field(default_factory=dict)
@@ -119,6 +123,16 @@ def lineups(team: TeamPlan, bats_first: bool, impact_rule: bool) -> tuple[Side, 
         return batting, bowling
     sub, out = team.impact_in, team.impact_out
     swapped_fielders = [sub if p == out else p for p in fielders]
+    if team.impact_when == "start":
+        slot = team.impact_bat_at or (order.index(out) + 1)
+        remaining = [p for p in order if p != out]
+        slot = int(np.clip(slot, 1, len(remaining) + 1))
+        new_order = remaining[: slot - 1] + [sub] + remaining[slot - 1:]
+        new_pool = [p for p in pool if p != out]
+        if (team.impact_bowls or sub in team.bowlers) and sub not in new_pool:
+            new_pool.append(sub)
+        side = Side(team.name, new_order, new_pool, swapped_fielders, team.form, team.intent, team.bowling_plan)
+        return side, side
     if bats_first:
         # Team bowls second: the substitute joins the attack.
         swapped_pool = [p for p in pool if p != out]
@@ -148,9 +162,10 @@ def known_players(models: dict, meta: dict) -> set:
             if feature in features:
                 known.update(maps[features.index(feature)][0].keys())
         break
-    if not known:
-        roles = meta.get("roles", {})
-        known = {p for p in meta.get("players", []) if not roles.get(p, {}).get("scouted")}
+    # IPL players are always known: their identity also enters through the
+    # empirical priors, even when too rare for the model's own encoder.
+    roles = meta.get("roles", {})
+    known |= {p for p in meta.get("players", []) if not roles.get(p, {}).get("scouted")}
     return known
 
 
@@ -164,6 +179,7 @@ def player_style(name: str, meta: dict) -> dict:
 
 
 DEFAULT_STRENGTHS = {
+    "season_shape": 0.0,
     "matchup": 1.0,
     "position": 1.0,
     "chase": 1.0,
@@ -172,11 +188,26 @@ DEFAULT_STRENGTHS = {
     "environment": 0.0,
 }
 # Layers with fixed strength 1: not learnable from history.
-FIXED_LAYERS = ["unknown_player", "era_shift", "class_bias"]
+FIXED_LAYERS = ["unknown_player", "era_shift", "class_bias", "sim_calibration"]
 TUNABLE_LAYERS = list(DEFAULT_STRENGTHS)
 # Exponent on the run-shape multiplier that makes expected runs scale
 # roughly in proportion to the run-rate ratio (calibrated numerically).
 ERA_SHIFT_EXPONENT = 1.25
+
+
+def season_shape_log(meta: dict) -> np.ndarray:
+    """Log ratio of the latest season's outcome mix to the profile's mix.
+
+    Captures shifts the run rate alone misses (more sixes, fewer twos)."""
+    seasons = meta.get("season_freq") or {}
+    reference = meta.get("reference_freq") or {}
+    if not seasons or not reference:
+        return np.zeros(N_OUT)
+    latest = seasons[max(seasons, key=int)]
+    values = np.log(
+        np.array([max(1e-5, float(latest.get(o, 0.0))) / max(1e-5, float(reference.get(o, 0.0))) for o in OUTCOMES])
+    )
+    return values - values.mean()
 
 
 def forecast_rpo(meta: dict) -> float:
@@ -223,6 +254,7 @@ class Context:
             batting_position_adjustment_strength=1.0,
         )
         self.strengths = layer_strengths(meta)
+        self.non_striker_run_out = float(meta.get("run_out_non_striker_share", 0.475))
         self.known_players = known_players(models, meta)
         self._factor: Dict[tuple, np.ndarray] = {}
         self._empirical: Dict[tuple, np.ndarray] = {}
@@ -308,6 +340,11 @@ class Context:
             logs["environment"] = np.log(_shape(forecast / reference, 1.0))
         else:
             logs["environment"] = np.zeros(N_OUT)
+        logs["season_shape"] = season_shape_log(self.meta)
+        # Simulation-level calibration: multipliers set so simulated innings
+        # match real fours, sixes and wickets on a held-out season.
+        sim_cal = self.meta.get("sim_calibration") or {}
+        logs["sim_calibration"] = np.log(np.array([float(sim_cal.get(o, 1.0)) for o in OUTCOMES]))
         bias = self.meta.get("class_bias") or {}
         logs["class_bias"] = np.log(np.array([float(bias.get(o, 1.0)) for o in OUTCOMES]))
         if forecast > 0:
@@ -721,15 +758,24 @@ def simulate_innings_batch(
                 ]
                 if kind != "run_out":
                     bowl_wkts[i, b_idx] += 1
+                out_name = batter_name
+                if kind == "run_out" and e[0] < ctx.non_striker_run_out:
+                    # About half of run-outs dismiss the non-striker: the
+                    # striker stays in and the new batter replaces the other end.
+                    bat_out[i, s_idx] = False
+                    out_index = non_striker[i]
+                    bat_out[i, out_index] = True
+                    out_name = order[out_index]
+                    non_striker[i], striker[i] = striker[i], out_index
                 if record:
                     dismissal = _dismissal_text(ctx, kind, bowler_name, bowling.fielders, e[2])
-                    records[i]["dismissals"][batter_name] = dismissal["text"]
+                    records[i]["dismissals"][out_name] = dismissal["text"]
                     records[i]["fow"].append(
                         {
                             "wicket": int(wickets[i]),
                             "score": int(runs[i]),
                             "over": f"{current_over}.{legal_in_over[i]}",
-                            "player": batter_name,
+                            "player": out_name,
                         }
                     )
                 if wickets[i] < max_wickets and next_batter[i] < B:
@@ -766,6 +812,10 @@ def simulate_innings_batch(
                         "wickets": int(wickets[i]),
                         "p_wicket": round(float(p_row[IDX["W"]]), 4),
                         "p_boundary": round(float(p_row[IDX["4"]] + p_row[IDX["6"]]), 4),
+                        "p_six": round(float(p_row[IDX["6"]]), 4),
+                        "bat_pos": int(s_idx) + 1,
+                        "team_runs_before": int(runs[i] - total),
+                        "wickets_before": int(wickets[i] - (1 if wicket else 0)),
                         "p_extra": round(float(p_row[IDX["WD"]] + p_row[IDX["NB"]] + p_row[IDX["LB"]] + p_row[IDX["B"]]), 4),
                         "bowler_reason": "",
                         "commentary": "",
@@ -1194,4 +1244,106 @@ def match_result(batch: MatchBatch, i: int, overs: int) -> dict:
         "winner": batch.winner[i],
         "margin": batch.margin[i],
         "super_over": bool(batch.super_over[i]),
+    }
+
+
+# ---------------------------------------------------------------------------
+# optimisation
+# ---------------------------------------------------------------------------
+
+def win_probability(plans, models, meta, model_name, conditions, side: int, seeds) -> float:
+    batch = simulate_match_batch(plans[0], plans[1], models, meta, model_name, conditions, seeds)
+    winners = np.array(batch.winner)
+    name = plans[side].name
+    return float(np.mean(winners == name) + 0.5 * np.mean(winners == "Tie"))
+
+
+def optimise_team(
+    plans,
+    models,
+    meta,
+    model_name,
+    conditions,
+    side: int,
+    what: str = "order",
+    sims: int = 100,
+    rounds: int = 3,
+    top: int = 8,
+    seed: int = 4242,
+    progress=None,
+) -> dict:
+    """Hill-climb one team's batting order ("order") or bowling options
+    ("bowlers") to maximise its win probability.
+
+    Every candidate is scored on the same random streams (common random
+    numbers), so differences reflect the change, not luck. A change is kept
+    only if it beats the incumbent by more than `margin`.
+    """
+    from dataclasses import replace
+
+    seeds = list(range(seed, seed + sims))
+    plans = list(plans)
+    team = plans[side]
+    minimum = int(np.ceil(conditions.overs / bowling_quota(conditions.overs)))
+
+    def evaluate(candidate: TeamPlan) -> float:
+        trial = list(plans)
+        trial[side] = candidate
+        return win_probability(trial, models, meta, model_name, conditions, side, seeds)
+
+    start = evaluate(team)
+    best, best_score = team, start
+    margin = 0.5 / sims
+    history = []
+    evaluations = 1
+    for _ in range(rounds):
+        candidates = []
+        if what == "order":
+            order = list(best.xi)
+            for i in range(min(top, len(order)) - 1):
+                swapped = order[:]
+                swapped[i], swapped[i + 1] = swapped[i + 1], swapped[i]
+                candidates.append((f"{order[i]} and {order[i + 1]} swap", replace(best, xi=swapped)))
+        else:
+            pool = list(best.bowlers)
+            for player in best.xi:
+                if player in pool and len(pool) - 1 >= minimum:
+                    candidates.append((f"drop {player}", replace(best, bowlers=[p for p in pool if p != player])))
+                elif player not in pool:
+                    candidates.append((f"add {player}", replace(best, bowlers=pool + [player])))
+        improved = None
+        for label, candidate in candidates:
+            score = evaluate(candidate)
+            evaluations += 1
+            if progress:
+                progress(evaluations)
+            if score > best_score + margin and (improved is None or score > improved[2]):
+                improved = (label, candidate, score)
+        if improved is None:
+            break
+        history.append({"change": improved[0], "win": improved[2]})
+        best, best_score = improved[1], improved[2]
+    # Confirm on fresh random streams, three times larger: gains found on one
+    # set of draws can be luck. Keep the change only if it holds up.
+    confirm_seeds = list(range(seed + 100_000, seed + 100_000 + 3 * sims))
+    confirmed_start, confirmed_final = start, best_score
+    if history:
+        def confirm(candidate: TeamPlan) -> float:
+            trial = list(plans)
+            trial[side] = candidate
+            return win_probability(trial, models, meta, model_name, conditions, side, confirm_seeds)
+
+        confirmed_start, confirmed_final = confirm(team), confirm(best)
+        evaluations += 2
+        if confirmed_final <= confirmed_start:
+            best, history = team, []
+            confirmed_final = confirmed_start
+    return {
+        "plan": best,
+        "start": confirmed_start,
+        "final": confirmed_final,
+        "changes": history,
+        "evaluations": evaluations,
+        "sims": sims,
+        "confirm_sims": 3 * sims,
     }

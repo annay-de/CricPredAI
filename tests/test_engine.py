@@ -186,3 +186,36 @@ def test_outcome_log_loss_uses_outcome_column_order():
     probabilities /= probabilities.sum(axis=1, keepdims=True)
     expected = -np.mean(np.log([probabilities[0, OUTCOMES.index("W")], probabilities[1, OUTCOMES.index("B")]]))
     assert abs(outcome_log_loss(["W", "B"], probabilities) - expected) < 1e-12
+
+
+def test_whole_match_impact_swap_bats_and_bowls():
+    team = TeamPlan("A", [f"P{i}" for i in range(1, 12)], ["P7", "P8", "P9", "P10", "P11"],
+                    impact_in="Sub", impact_out="P3", impact_bat_at=3, impact_when="start", impact_bowls=True)
+    for bats_first in (True, False):
+        batting, bowling = lineups(team, bats_first=bats_first, impact_rule=True)
+        assert batting.order[2] == "Sub" and "P3" not in batting.order
+        assert "Sub" in bowling.pool
+
+
+def test_run_outs_can_dismiss_the_non_striker(artifacts):
+    meta, models = artifacts
+    meta = dict(meta, dismissal_probabilities={"run_out": 1.0}, run_out_non_striker_share=1.0)
+    a, b = plans()
+    conditions = Conditions(venue="Eden Gardens", toss_winner="A", toss_decision="bat")
+    single = simulate_match_batch(a, b, models, meta, "baseline_prior", conditions, [3], record=True)
+    balls = match_result(single, 0, 20)["first"]["ball_by_ball"]
+    first_wicket = balls[balls["wicket"]].iloc[0]
+    fow = match_result(single, 0, 20)["first"]["fall_of_wickets"].iloc[0]
+    # The dismissed player is the non-striker, not the batter who faced.
+    assert fow["player"] != first_wicket["batter"]
+
+
+def test_optimiser_never_ends_worse_than_it_started(artifacts):
+    from engine import optimise_team
+
+    meta, models = artifacts
+    a, b = plans()
+    conditions = Conditions(venue="Eden Gardens", toss_winner="A", toss_decision="bat")
+    result = optimise_team([a, b], models, meta, "baseline_prior", conditions, 0, "order", sims=20, rounds=1)
+    assert result["final"] >= result["start"]
+    assert sorted(result["plan"].xi) == sorted(a.xi)

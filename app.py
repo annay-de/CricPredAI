@@ -20,6 +20,7 @@ from engine import (
     TeamPlan,
     distribution_frame,
     match_result,
+    optimise_team,
     player_projections,
     simulate_match_batch,
 )
@@ -114,6 +115,15 @@ def cached_artifacts(profile: str):
     return load_artifacts(profile)
 
 
+@st.cache_data(show_spinner=False)
+def cached_inferred_kinds() -> dict:
+    path = ROOT / "artifacts" / "world" / "inferred_kinds.csv"
+    if not path.exists():
+        return {}
+    frame = pd.read_csv(path)
+    return {str(r.key): (str(r.kind), float(r.confidence)) for r in frame.itertuples(index=False)}
+
+
 @st.cache_resource(show_spinner=False)
 def cached_world():
     table, leagues = load_index()
@@ -165,6 +175,42 @@ def cached_evaluation() -> dict | None:
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+FAVOURITE_BUCKETS = [(0.5, 0.55), (0.55, 0.6), (0.6, 0.7), (0.7, 1.01)]
+
+
+@st.cache_data(show_spinner=False)
+def cached_backtest() -> pd.DataFrame | None:
+    path = ROOT / "artifacts" / "evaluation" / "backtest_matches.csv"
+    if not path.exists():
+        return None
+    frame = pd.read_csv(path)
+    frame["fav_p"] = frame["p_first"].where(frame["p_first"] >= 0.5, 1 - frame["p_first"])
+    frame["fav_won"] = ((frame["p_first"] >= 0.5) == (frame["first_won"] == 1)).astype(int)
+    return frame
+
+
+def favourite_record(probability: float) -> tuple[int, float] | None:
+    frame = cached_backtest()
+    if frame is None:
+        return None
+    for low, high in FAVOURITE_BUCKETS:
+        if low <= probability < high:
+            group = frame[(frame["fav_p"] >= low) & (frame["fav_p"] < high)]
+            return (len(group), float(group["fav_won"].mean())) if len(group) else None
+    return None
+
+
+@st.cache_data(show_spinner=False)
+def cached_all_seasons() -> list[dict]:
+    rows = []
+    for path in sorted((ROOT / "artifacts" / "evaluation").glob("holdout_*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        shipped = data.get("match_level", {}).get("no_era_model")
+        if shipped:
+            rows.append({"season": data.get("season"), "note": data.get("note", ""), **shipped})
+    return rows
 
 
 @st.cache_data(show_spinner=False)
@@ -813,13 +859,19 @@ def render_match_lab() -> None:
                     if sub != "None":
                         out = st.selectbox("Replaces", team["xi"], index=len(team["xi"]) - 1 if team["xi"] else 0,
                                            key=f"out_{side}_{scope}")
+                        when = st.radio("Comes on", ["break", "start"], horizontal=True, key=f"when_{side}_{scope}",
+                                        format_func=lambda v: "Innings break" if v == "break" else "Whole match")
                         chasing = team["name"] != bats_first
                         bat_at = None
-                        if chasing and team["xi"]:
+                        if (chasing or when == "start") and team["xi"]:
                             bat_at = st.slider("Bats at", 1, 11, team["xi"].index(out) + 1 if out in team["xi"] else 8,
                                                key=f"batat_{side}_{scope}")
-                        impact[side] = {"in": sub, "out": out, "bat_at": bat_at}
-                        st.caption("Bowls in the second innings" if not chasing else "Bats in the chase")
+                        bowls = meta.get("roles", {}).get(sub, {}).get("role") in {"bowler", "all-rounder"}
+                        impact[side] = {"in": sub, "out": out, "bat_at": bat_at, "when": when, "bowls": bowls}
+                        if when == "start":
+                            st.caption("Plays the whole match" + (" and bowls" if bowls else ""))
+                        else:
+                            st.caption("Bowls in the second innings" if not chasing else "Bats in the chase")
 
     with st.expander("Conditions"):
         cols = st.columns([1.6, 1.2, 0.8])
@@ -901,10 +953,10 @@ def render_match_lab() -> None:
     if problems:
         st.warning(" ".join(problems))
 
-    if st.button("Simulate", type="primary", width="stretch", disabled=bool(problems)):
-        plans = []
+    def build() -> tuple[list[TeamPlan], Conditions]:
+        built = []
         for side, team in (("a", team_a), ("b", team_b)):
-            plans.append(
+            built.append(
                 TeamPlan(
                     name=team["name"],
                     xi=team["xi"],
@@ -912,12 +964,14 @@ def render_match_lab() -> None:
                     impact_in=impact[side].get("in"),
                     impact_out=impact[side].get("out"),
                     impact_bat_at=impact[side].get("bat_at"),
+                    impact_when=impact[side].get("when", "break"),
+                    impact_bowls=bool(impact[side].get("bowls", False)),
                     form=team["form"],
                     intent=intents.get(side, (0.0, 0.0, 0.0)),
                     bowling_plan=plans_by_side[side],
                 )
             )
-        conditions = Conditions(
+        built_conditions = Conditions(
             venue=venue,
             toss_winner=toss_winner,
             toss_decision=toss_decision,
@@ -931,6 +985,55 @@ def render_match_lab() -> None:
             super_over=bool(super_over),
             situation=situation,
         )
+        return built, built_conditions
+
+    with st.expander("Optimise"):
+        cols = st.columns([1.2, 1.4, 1])
+        target_side = cols[0].radio("Team", ["a", "b"], horizontal=True, key=f"opt_side_{scope}",
+                                    format_func=lambda v: team_a["name"] if v == "a" else team_b["name"])
+        what = cols[1].radio("Tune", ["order", "bowlers"], horizontal=True, key=f"opt_what_{scope}",
+                             format_func=lambda v: "Batting order" if v == "order" else "Bowling options")
+        opt_sims = cols[2].select_slider("Precision", [60, 100, 160], value=60, key=f"opt_sims_{scope}")
+        if st.button("Optimise", key=f"opt_go_{scope}", width="stretch", disabled=bool(problems)):
+            plans, conditions = build()
+            index = 0 if target_side == "a" else 1
+            bar = st.progress(0.0)
+            expected = (8 if what == "order" else 12) * 3
+            with st.spinner("Optimising..."):
+                outcome = optimise_team(
+                    plans, models, meta, model_name, conditions, index, what, sims=opt_sims,
+                    progress=lambda k: bar.progress(min(1.0, k / expected)),
+                )
+            bar.empty()
+            st.session_state[f"opt_result_{scope}"] = {"side": target_side, "what": what, **outcome}
+        result = st.session_state.get(f"opt_result_{scope}")
+        if result:
+            plan = result["plan"]
+            st.markdown(
+                f'<div class="lineup-meta">{escape(plan.name)} win {pct(result["start"], 1)} → {pct(result["final"], 1)}'
+                f' · {result["evaluations"]} trials × {result["sims"]} sims, confirmed on {result.get("confirm_sims", result["sims"])} fresh sims</div>',
+                unsafe_allow_html=True,
+            )
+            if result["changes"]:
+                render_sheet(pd.DataFrame([{"Change": c["change"]} for c in result["changes"]]))
+                if st.button("Apply", key=f"opt_apply_{scope}"):
+                    side = result["side"]
+                    current = team_a if side == "a" else team_b
+                    st.session_state[f"default_{side}_{scope}"] = {
+                        "name": current["name"],
+                        "xi": list(plan.xi),
+                        "bowlers": list(plan.bowlers),
+                        "form": current["form"],
+                    }
+                    for prefix in ["name", "xi", "bowl"]:
+                        bump(prefix, side, scope)
+                    st.session_state.pop(f"opt_result_{scope}", None)
+                    st.rerun()
+            else:
+                st.caption("No change held up on fresh simulations")
+
+    if st.button("Simulate", type="primary", width="stretch", disabled=bool(problems)):
+        plans, conditions = build()
         with st.spinner("Simulating..."):
             run = execute(plans, models, meta, model_name, conditions, simulations, seed, profile)
         run["roster_snapshot"] = dict(roster)
@@ -1014,6 +1117,13 @@ def render_run(run: dict, key_prefix: str = "") -> None:
         "</div></div>",
         unsafe_allow_html=True,
     )
+    record = favourite_record(max(p_first, p_second))
+    if record:
+        seasons = cached_backtest()["season"]
+        st.caption(
+            f"In {seasons.min()}–{seasons.max()} backtests, favourites at this level won {pct(record[1])}"
+            f" of {record[0]} matches"
+        )
     metric_cols = st.columns(5)
     metric_cols[0].metric(f"{first_team} avg", f"{distribution['first_runs'].mean():.0f}")
     metric_cols[1].metric(f"{second_team} avg", f"{distribution['second_runs'].mean():.0f}")
@@ -1292,6 +1402,26 @@ def render_model_notes() -> None:
                 "Win Brier": f"{values['win_brier']:.3f}",
                 "Win log loss": f"{values['win_log_loss']:.3f}",
             })
+        seasons = cached_all_seasons()
+        if len(seasons) > 1:
+            st.markdown("#### Every backtested season")
+            table = []
+            for row in seasons:
+                shape = row.get("first_innings_shape", {})
+                fmt = lambda key: (f"{shape[key]['predicted']:.1f} v {shape[key]['actual']:.1f}" if key in shape else "–")
+                table.append({
+                    "Season": row["season"],
+                    "Matches": row["matches"],
+                    "1st innings": f"{row['mean_predicted_first']:.0f} v {row['mean_actual_first']:.0f}",
+                    "80% band hit": pct(row["coverage_80"]),
+                    "Wickets": fmt("wkts"),
+                    "Fours": fmt("fours"),
+                    "Sixes": fmt("sixes"),
+                    "Win Brier": f"{row['win_brier']:.3f}",
+                    "Note": row.get("note", ""),
+                })
+            render_sheet(pd.DataFrame(table))
+            st.caption("Predicted v actual, first innings averages")
         st.markdown("#### First-innings totals and results")
         render_sheet(pd.DataFrame(rows))
         baselines = match_level.get("baselines", {})
@@ -1352,6 +1482,24 @@ def render_model_notes() -> None:
                     "Batting first win": shipped["p_first"].map(lambda v: pct(v)),
                     "Result": shipped["first_won"].map({1.0: "Defended", 0.0: "Chased"}),
                 }))
+
+    backtest = cached_backtest()
+    if backtest is not None and not backtest.empty:
+        section("Favourites")
+        rows = []
+        for low, high in FAVOURITE_BUCKETS:
+            group = backtest[(backtest["fav_p"] >= low) & (backtest["fav_p"] < high)]
+            if len(group):
+                rows.append({
+                    "Simulated favourite": f"{100 * low:.0f}–{min(100, 100 * high):.0f}%",
+                    "Matches": len(group),
+                    "Favourite won": pct(group["fav_won"].mean()),
+                })
+        render_sheet(pd.DataFrame(rows))
+        st.caption(
+            f"{len(backtest)} matches, {backtest['season'].min()}–{backtest['season'].max()}, each simulated before it was played"
+            f" · favourites won {pct(backtest['fav_won'].mean())}"
+        )
 
     season_players = cached_evaluation_players()
     if evaluation and season_players is not None and not season_players.empty:
@@ -1415,6 +1563,12 @@ def render_model_notes() -> None:
             st.caption(
                 f"Model only {tuning['log_loss_layers_off']:.4f} · all layers {tuning['log_loss_layers_default']:.4f}"
                 f" · tuned {tuning['log_loss_tuned']:.4f}"
+            )
+        sim_cal = meta.get("sim_calibration") or {}
+        if sim_cal:
+            st.caption(
+                f"Simulation calibration: fours ×{sim_cal.get('4', 1):.2f} · sixes ×{sim_cal.get('6', 1):.2f}"
+                f" · wickets ×{sim_cal.get('W', 1):.2f}"
             )
 
     environment = meta.get("season_environment", {})
@@ -1525,7 +1679,11 @@ def render_scout() -> None:
                     parts.append(f"{totals['bowl_balls'] / totals['bowl_wkts']:.0f} balls per wicket")
             st.caption("IPL equivalent: " + " · ".join(parts))
             known = load_player_styles().get(person["name"], {})
-            position, hand, kind = style_controls("wd", known.get("hand", "right"), known.get("kind", "unknown"))
+            inferred = cached_inferred_kinds().get(str(key))
+            kind_default = known.get("kind") or (inferred[0] if inferred else "unknown")
+            position, hand, kind = style_controls(f"wd_{key}", known.get("hand", "right"), kind_default)
+            if inferred and not known.get("kind"):
+                st.caption(f"Bowling type inferred from the record ({pct(inferred[1])} confident)")
             name = str(person["label"])
             if name in meta.get("players", []):
                 # Keep the IPL identity separate: the outcome model already knows

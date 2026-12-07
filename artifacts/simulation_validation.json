@@ -6,15 +6,15 @@
   "historical_chase_win_rate": 0.5454,
   "mirror_xi": {
     "simulations": 800,
-    "batting_first_wins": 364,
-    "chasing_wins": 436,
+    "batting_first_wins": 349,
+    "chasing_wins": 451,
     "ties": 0,
-    "chase_win_rate": 0.545
+    "chase_win_rate": 0.5637
   },
   "strength_sensitivity": {
     "simulations_per_direction": 400,
-    "weak_xi_chasing_strong_xi_win_rate": 0.1,
-    "strong_xi_chasing_weak_xi_win_rate": 0.9175
+    "weak_xi_chasing_strong_xi_win_rate": 0.1075,
+    "strong_xi_chasing_weak_xi_win_rate": 0.8925
   },
   "release_checks": {
     "mirror_chase_rate_near_history": true,

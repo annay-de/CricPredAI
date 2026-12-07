@@ -59,6 +59,9 @@ The resource-allocation problem: a franchise has a squad of ~20 players and must
 - Each simulation has its own random stream, so any of them can be replayed exactly
 - Impact Player substitution at the innings break, shortened matches with scaled over quotas and phases, super overs
 - Era (scoring environment), pitch, dew and boundary size; batting intent by phase; form per player; manual bowling plans; start from any chase situation
+- Optimiser: hill-climbs a team's batting order or bowling options for win probability, scoring every candidate on the same random streams
+- Latest 2026 XI of every franchise loads in one click (`build_teams.py`)
+- Bowling type inferred for 2,287 non-IPL bowlers from their records (`infer_styles.py`): pace or spin right 92% of the time on held-out IPL bowlers, exact type 62%; batting hand cannot be read from scorecards and stays a manual choice
 
 ### Evaluation (`evaluate_holdout.py`)
 Every candidate was trained on data before 2025 and scored on 2025; the winner was then
@@ -75,18 +78,44 @@ Per-ball log loss (lower is better; the honest ceiling is close, because a singl
 
 Shorter half-lives (2, 3 years) and LightGBM were tried and lost.
 
+Three seasons, each judged by a model trained only on earlier data, with real XIs, the real
+toss, bowling options chosen from pre-match information (not the bowlers who turned out to
+bowl), and separate random streams for every match. First-innings averages, predicted v actual:
+
+| Season | Runs | 80% band hit | Wickets | Fours | Sixes | Win Brier |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2024 | 176.8 v 189.6 | 73% | 5.66 v 6.41 | 14.7 v 15.4 | 7.8 v 9.2 | 0.268 |
+| 2025 | 190.4 v 190.5 | 79% | 6.35 v 6.44 | 16.1 v 16.1 | 9.4 v 9.3 | 0.274 |
+| 2026 | 197.6 v 195.3 | 79% | 6.24 v 6.18 | 17.0 v 16.2 | 10.0 v 10.3 | 0.239 |
+
+2024 is the hardest: scoring jumped that season (run rate 9.0 to 9.6), which no model trained on
+earlier years foresees; the Era control lets a user set the scoring level directly. Layer strengths
+and the simulation calibration were set on 2025, so 2025 is not an independent test of them.
+
 | 2026 first innings (actual mean 195.3) | Predicted mean | Bias | 80% band coverage | CRPS | Win Brier |
 | --- | --- | --- | --- | --- | --- |
-| Shipped | 191.0 | -4.4 | 77% | 21.1 | 0.239 |
-| Season-level era features | 209.7 | +14.4 | 70% | 21.9 | 0.256 |
-| Era features set to 2022 | 153.4 | -41.9 | 41% | 34.9 | 0.279 |
+| Shipped | 197.6 | +2.3 | 79% | 20.7 | 0.239 |
+| Season-level era features | 216.3 | +20.9 | 70% | 23.6 | 0.262 |
+| Era features set to 2022 | 157.1 | -38.3 | 45% | 32.2 | 0.277 |
 
-Players over the 2026 season (at least 5 matches): season runs correlate 0.94 with
-the real ones across 141 batters; season wickets 0.76 across
-73 bowlers. Known gaps: 2026 hit about 2 more sixes per innings than any trend
-predicted, and bowler wickets come out about 7% low.
+Players over the 2026 season (at least 5 matches): season runs correlate 0.94 with the real
+ones across 141 batters; season wickets 0.63 across 70 bowlers
+(bowlers are harder: who bowls, and how much, is itself uncertain before the match).
 
-Fixed along the way: sklearn's `log_loss` sorts labels alphabetically, which did not match the
+**Winners are the weak spot.** Across 215 backtested matches (2024 to 2026) the simulated favourite
+won 50.7% of the time, and simulated win probability does not correlate with results; a
+recalibration fitted on 2025 did not carry over to 2026. Pre-match T20 results are close to a coin
+flip from line-ups alone. The app says so: under every win probability it shows how often
+favourites at that level actually won, and the Model page lists the full table. Totals, innings
+shape and player output are where the simulator has real skill.
+
+**Simulation calibration** (`fit_sim_calibration.py`). Per-ball calibration does not guarantee that
+whole simulated innings look like real ones. Simulating every 2025 match and scaling fours, sixes
+and wickets until first innings matched gave x1.06, x1.11, x1.09. On 2024 and 2026, which it never
+saw, it moved runs, boundaries, wickets, CRPS and win Brier closer to reality.
+
+Fixed along the way: run-outs dismiss the non-striker 47.5% of the time in the data (the engine
+had always dismissed the striker); the Impact Player can now play the whole match; sklearn's `log_loss` sorts labels alphabetically, which did not match the
 outcome column order; all metrics now use `probability.outcome_log_loss`. The bowler economy
 effect in player matchups was inverted.
 

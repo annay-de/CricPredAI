@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -68,7 +69,7 @@ def match_rosters(zip_path: Path, season: int) -> dict:
     return rosters
 
 
-def team_from_match(frame: pd.DataFrame, team: str, roster: list[str]) -> TeamPlan:
+def team_from_match(frame: pd.DataFrame, team: str, roster: list[str], meta: dict | None = None) -> TeamPlan:
     batting = frame[frame["batting_team"] == team].sort_values(["innings", "_row_order"])
     order = []
     for row in batting.itertuples(index=False):
@@ -85,6 +86,13 @@ def team_from_match(frame: pd.DataFrame, team: str, roster: list[str]) -> TeamPl
     batted = [p for p in order if p in set(batting["batter"]) | set(batting.get("non_striker", []))]
     tail = [p for p in order if p not in batted]
     order = (batted + tail)[: max(11, len(batted))]
+    if meta is not None:
+        # Pre-match knowledge only: rank the XI's bowling options from history,
+        # instead of using the bowlers who turned out to bowl.
+        from simulator import resolve_bowling_options
+
+        squad = list(dict.fromkeys(order + [p for p in roster if p not in order]))
+        pool = resolve_bowling_options(squad, None, meta)
     return TeamPlan(team, order, pool)
 
 
@@ -116,13 +124,30 @@ def apply_strengths(meta: dict, strengths: dict, reference: float, bias: dict | 
     meta = dict(meta)
     meta["layer_strengths"] = dict(strengths)
     meta["class_bias"] = dict(bias or {})
+    if SIM_CALIBRATION:
+        meta["sim_calibration"] = dict(SIM_CALIBRATION)
     meta.setdefault("reference_rpo", reference)
     if not meta.get("reference_rpo"):
         meta["reference_rpo"] = reference
     return meta
 
 
+def add_season_tables(meta: dict, frame: pd.DataFrame, season: int) -> dict:
+    if meta.get("season_freq"):
+        return meta
+    from data_pipeline import season_outcome_tables
+
+    history = frame[frame["date"] < pd.Timestamp(f"{season}-01-01")]
+    age = (history["date"].max() - history["date"]).dt.days.clip(lower=0) / 365.25
+    weights = np.clip(np.power(0.5, age / 5.0), 0.15, 1.0)
+    meta = dict(meta)
+    meta["season_freq"], meta["reference_freq"] = season_outcome_tables(history, weights)
+    return meta
+
+
 PLAYER_ROWS: list[dict] = []
+PRE_MATCH = True
+SIM_CALIBRATION: dict = {}
 
 
 def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> pd.DataFrame:
@@ -135,20 +160,32 @@ def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> p
         second = match[match["innings"] == 2]
         team_first = first["batting_team"].iloc[0]
         team_second = second["batting_team"].iloc[0]
-        plan_first = team_from_match(match, team_first, roster["players"].get(team_first, []))
-        plan_second = team_from_match(match, team_second, roster["players"].get(team_second, []))
+        plan_first = team_from_match(match, team_first, roster["players"].get(team_first, []), meta if PRE_MATCH else None)
+        plan_second = team_from_match(match, team_second, roster["players"].get(team_second, []), meta if PRE_MATCH else None)
         if len(plan_first.bowlers) < 3 or len(plan_second.bowlers) < 3:
             continue
+        # Use the real toss: the decision is a model feature, and most sides
+        # batting first were sent in rather than choosing to bat.
+        toss = roster.get("toss") or {}
+        if toss.get("winner") == team_first and toss.get("decision") == "bat":
+            toss_winner, toss_decision = team_first, "bat"
+        elif toss.get("winner") == team_second and toss.get("decision") == "field":
+            toss_winner, toss_decision = team_second, "field"
+        else:
+            toss_winner, toss_decision = team_first, "bat"
         conditions = Conditions(
             venue=str(match["venue"].iloc[0]),
-            toss_winner=team_first,
-            toss_decision="bat",
+            toss_winner=toss_winner,
+            toss_decision=toss_decision,
             impact_rule=False,
             impact_era=era["impact_era"],
             env_rpo=era["env_rpo"],
         )
+        # Distinct random streams for every match; shared streams would make
+        # season-level averages rest on only `sims` independent draws.
+        base_seed = 7_000_000 + 1000 * (zlib.crc32(str(match_id).encode()) % 100_000)
         batch = simulate_match_batch(
-            plan_first, plan_second, models, meta, model_name, conditions, range(7000, 7000 + sims)
+            plan_first, plan_second, models, meta, model_name, conditions, range(base_seed, base_seed + sims)
         )
         actual_first = int(first["runs_total"].sum())
         winner = roster.get("winner") or roster.get("eliminator")
@@ -185,6 +222,14 @@ def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> p
                 "pred_p10": float(np.percentile(totals, 10)),
                 "pred_p90": float(np.percentile(totals, 90)),
                 "pit": float(np.mean(totals < actual_first) + 0.5 * np.mean(totals == actual_first)),
+                "pred_wkts": float(batch.first.wickets.mean()),
+                "actual_wkts": int(first["_wicket"].sum()),
+                "pred_fours": float(batch.first.bat_4s.sum(axis=1).mean()),
+                "actual_fours": int((first["runs_batter"] == 4).sum()),
+                "pred_sixes": float(batch.first.bat_6s.sum(axis=1).mean()),
+                "actual_sixes": int((first["runs_batter"] == 6).sum()),
+                "pred_second": float(batch.second.runs.mean()),
+                "actual_second": int(second["runs_total"].sum()),
                 "crps": crps(totals, actual_first),
                 "p_first": p_first,
                 "first_won": outcome,
@@ -209,6 +254,10 @@ def summarise(table: pd.DataFrame) -> dict:
         "win_brier": float(np.mean((p - y) ** 2)),
         "win_log_loss": float(log_loss(y, p, labels=[0, 1])),
         "win_accuracy": float(np.mean((p > 0.5) == (y == 1))),
+        "first_innings_shape": {
+            key: {"predicted": float(table[f"pred_{key}"].mean()), "actual": float(table[f"actual_{key}"].mean())}
+            for key in ("wkts", "fours", "sixes")
+        },
         "settled_matches": int(len(settled)),
     }
 
@@ -224,9 +273,17 @@ def main() -> None:
     parser.add_argument("--full-strengths", type=Path, default=None)
     parser.add_argument("--noera-strengths", type=Path, default=None)
     parser.add_argument("--sims", type=int, default=200)
+    parser.add_argument("--skip-full", action="store_true", help="Only evaluate the shipped variant.")
+    parser.add_argument("--note", default="", help="Short note stored with the results.")
+    parser.add_argument("--sim-calibration", type=Path, default=None, help="JSON of outcome multipliers.")
+    parser.add_argument("--hindsight-bowlers", action="store_true", help="Use the bowlers who actually bowled.")
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts" / "evaluation")
     args = parser.parse_args()
 
+    global PRE_MATCH, SIM_CALIBRATION
+    PRE_MATCH = not args.hindsight_bowlers
+    if args.sim_calibration:
+        SIM_CALIBRATION = json.loads(args.sim_calibration.read_text())
     raw = pd.read_csv(args.data, low_memory=False)
     frame = prepare_deliveries(raw)
     holdout = frame[frame["date"].dt.year == args.season].copy()
@@ -243,23 +300,27 @@ def main() -> None:
 
     full_meta, _, full_models = load_artifacts("modern", root=args.full)
     noera_meta, _, noera_models = load_artifacts("modern", root=args.noera)
-    full_meta = apply_strengths(full_meta, full_strengths, reference, full_bias)
-    noera_meta = apply_strengths(noera_meta, noera_strengths, reference, noera_bias)
+    full_meta = add_season_tables(apply_strengths(full_meta, full_strengths, reference, full_bias), frame, args.season)
+    noera_meta = add_season_tables(apply_strengths(noera_meta, noera_strengths, reference, noera_bias), frame, args.season)
     era_now = default_era(full_meta, args.season)
     era_old = default_era(full_meta, 2022)
 
-    balls, _ = ball_level(holdout, args.full, frame, args.season, full_strengths, "full", full_bias)
+    balls = []
+    if not args.skip_full:
+        balls, _ = ball_level(holdout, args.full, frame, args.season, full_strengths, "full", full_bias)
     noera_balls, _ = ball_level(holdout, args.noera, frame, args.season, noera_strengths, "no_era_model", noera_bias)
     balls += noera_balls
 
-    tables = [
+    tables = [] if args.skip_full else [
         match_level(holdout, rosters, full_models, full_meta, args.model, era_now, args.sims, "full"),
         match_level(holdout, rosters, full_models, full_meta, args.model, era_old, args.sims, "era_blind"),
+    ]
+    tables += [
         match_level(holdout, rosters, noera_models, noera_meta, args.model, era_now, args.sims, "no_era_model"),
     ]
     matches = pd.concat(tables, ignore_index=True)
     summary = {label: summarise(group) for label, group in matches.groupby("variant")}
-    settled = matches[matches["variant"] == "full"].dropna(subset=["first_won"])
+    settled = matches[matches["variant"] == "no_era_model"].dropna(subset=["first_won"])
     summary["baselines"] = {
         "coin_flip_brier": 0.25,
         "batting_first_rate": float(settled["first_won"].mean()),
@@ -276,6 +337,7 @@ def main() -> None:
         "match_level": summary,
         "win_model": full_meta.get("win_model_report", {}),
         "strengths": {"full": full_strengths, "no_era_model": noera_strengths},
+        "note": args.note,
     }
     (args.out / f"holdout_{args.season}.json").write_text(json.dumps(payload, indent=1), encoding="utf-8")
     matches.to_csv(args.out / f"holdout_{args.season}_matches.csv", index=False)

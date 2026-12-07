@@ -9,9 +9,10 @@
  "reference_rpo": 8.55416023303148,
  "deliveries": 17275,
  "log_loss_layers_off": 1.6573038453567375,
- "log_loss_layers_default": 1.6633849079954113,
+ "log_loss_layers_default": 1.6700016997750244,
  "log_loss_tuned": 1.6569638777009899,
  "log_loss_single_layer": {
+  "season_shape": 1.6614446059789223,
   "matchup": 1.6606061413614777,
   "position": 1.6584629442136725,
   "chase": 1.657786974502916,
@@ -20,6 +21,7 @@
   "environment": 1.6581850891713756
  },
  "strengths": {
+  "season_shape": 0.0,
   "matchup": 0.0,
   "position": 0.0,
   "chase": 0.0,

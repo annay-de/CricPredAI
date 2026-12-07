@@ -1,0 +1,164 @@
+{
+ "season": 2024,
+ "trained_through": "2025-06-03",
+ "deliveries": 17103,
+ "sims_per_match": 200,
+ "model": "xgboost",
+ "era": {
+  "full": {
+   "impact_era": 1,
+   "env_rpo": 8.9939
+  },
+  "era_blind": {
+   "impact_era": 0,
+   "env_rpo": 8.0522
+  }
+ },
+ "ball_level": [
+  {
+   "variant": "no_era_model",
+   "model": "calibrated_blend",
+   "layers": "model",
+   "log_loss": 1.6739080022973631
+  },
+  {
+   "variant": "no_era_model",
+   "model": "calibrated_blend",
+   "layers": "all_layers",
+   "log_loss": 1.6773703174579329
+  },
+  {
+   "variant": "no_era_model",
+   "model": "calibrated_blend",
+   "layers": "tuned_layers",
+   "log_loss": 1.6732514836277357
+  },
+  {
+   "variant": "no_era_model",
+   "model": "calibrated_blend",
+   "layers": "tuned_calibrated",
+   "log_loss": 1.6760989411563767
+  },
+  {
+   "variant": "no_era_model",
+   "model": "xgboost",
+   "layers": "model",
+   "log_loss": 1.6707465835254465
+  },
+  {
+   "variant": "no_era_model",
+   "model": "xgboost",
+   "layers": "all_layers",
+   "log_loss": 1.6739612624135864
+  },
+  {
+   "variant": "no_era_model",
+   "model": "xgboost",
+   "layers": "tuned_layers",
+   "log_loss": 1.670109369696844
+  },
+  {
+   "variant": "no_era_model",
+   "model": "sgd_logistic",
+   "layers": "model",
+   "log_loss": 1.6881363054107246
+  },
+  {
+   "variant": "no_era_model",
+   "model": "sgd_logistic",
+   "layers": "all_layers",
+   "log_loss": 1.6885523483502018
+  },
+  {
+   "variant": "no_era_model",
+   "model": "sgd_logistic",
+   "layers": "tuned_layers",
+   "log_loss": 1.6871949134275652
+  },
+  {
+   "variant": "no_era_model",
+   "model": "baseline_prior",
+   "layers": "model",
+   "log_loss": 1.7082201483432236
+  },
+  {
+   "variant": "no_era_model",
+   "model": "baseline_prior",
+   "layers": "all_layers",
+   "log_loss": 1.7045439047395525
+  },
+  {
+   "variant": "no_era_model",
+   "model": "baseline_prior",
+   "layers": "tuned_layers",
+   "log_loss": 1.7069868969497333
+  }
+ ],
+ "match_level": {
+  "no_era_model": {
+   "matches": 71,
+   "mean_actual_first": 189.59154929577466,
+   "mean_predicted_first": 176.8483802816901,
+   "bias_first": -12.74316901408451,
+   "mae_first": 30.384859154929575,
+   "coverage_80": 0.7323943661971831,
+   "crps_first": 22.367158802816896,
+   "win_brier": 0.2682901408450703,
+   "win_log_loss": 0.7331299877039782,
+   "win_accuracy": 0.4507042253521127,
+   "first_innings_shape": {
+    "wkts": {
+     "predicted": 5.662605633802817,
+     "actual": 6.408450704225352
+    },
+    "fours": {
+     "predicted": 14.724225352112674,
+     "actual": 15.408450704225352
+    },
+    "sixes": {
+     "predicted": 7.828450704225353,
+     "actual": 9.211267605633802
+    }
+   },
+   "settled_matches": 71
+  },
+  "baselines": {
+   "coin_flip_brier": 0.25,
+   "batting_first_rate": 0.49295774647887325
+  }
+ },
+ "win_model": {
+  "brier": 0.20414808686395505,
+  "log_loss": 0.6397641206781018,
+  "test_matches": 170
+ },
+ "strengths": {
+  "full": {},
+  "no_era_model": {
+   "season_shape": 0.0,
+   "matchup": 0.0,
+   "position": 0.0,
+   "chase": 0.0,
+   "style": 0.25,
+   "head_to_head": 0.25,
+   "environment": 0.25
+  }
+ },
+ "note": "unseen",
+ "players": {
+  "bat": {
+   "players": 129,
+   "correlation": 0.9069553637951057,
+   "mae_per_match": 4.355001322912659,
+   "total_predicted": 21827.93,
+   "total_actual": 23661.0
+  },
+  "bowl": {
+   "players": 69,
+   "correlation": 0.5620351928570966,
+   "mae_per_match": 0.3972141659668834,
+   "total_predicted": 673.625,
+   "total_actual": 700.0
+  }
+ }
+}

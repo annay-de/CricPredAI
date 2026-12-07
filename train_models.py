@@ -873,6 +873,13 @@ def train_win_model(df: pd.DataFrame, seed: int):
     return model, report
 
 
+def run_out_non_striker_share(df: pd.DataFrame) -> float:
+    run_outs = df[df["wicket_kind"].astype(str).str.lower().eq("run out")]
+    if run_outs.empty or "non_striker" not in run_outs:
+        return 0.475
+    return float((run_outs["player_out"] == run_outs["non_striker"]).mean())
+
+
 def chronological_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     matches = (
         df[["match_id", "date"]]
@@ -1052,6 +1059,8 @@ def train_profile(
         player: styles[player] for player in metadata["players"] if player in styles
     }
     metadata["form"] = data_pipeline.latest_form(df) if "batter_form_sr" in FEATURES else {}
+    metadata["season_freq"], metadata["reference_freq"] = data_pipeline.season_outcome_tables(df, full_weights)
+    metadata["run_out_non_striker_share"] = run_out_non_striker_share(df)
     metadata["reference_rpo"] = float(
         6.0 * (full_weights * df["runs_total"].to_numpy()).sum()
         / max(1.0, (full_weights * df["valid_ball"].to_numpy()).sum())

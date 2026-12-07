@@ -105,9 +105,18 @@ def apply_bias_score(base, tensor, strengths, bias: dict, truth) -> float:
     return score(base * vector, tensor, strengths, truth)
 
 
+PROFILE = "modern"
+
+
 def prepare(artifacts: Path, frame: pd.DataFrame, holdout: pd.DataFrame, season: int, model: str, overrides: dict | None = None):
-    meta, _, models = load_artifacts("modern", root=artifacts)
+    meta, _, models = load_artifacts(PROFILE, root=artifacts)
     meta.update(overrides or {})
+    if not meta.get("season_freq"):
+        from data_pipeline import season_outcome_tables
+        history = frame[frame["date"] < pd.Timestamp(f"{season}-01-01")]
+        age = (history["date"].max() - history["date"]).dt.days.clip(lower=0) / 365.25
+        weights = np.clip(np.power(0.5, age / 5.0), 0.15, 1.0)
+        meta["season_freq"], meta["reference_freq"] = season_outcome_tables(history, weights)
     if not meta.get("reference_rpo"):
         meta["reference_rpo"] = reference_rpo(frame, pd.Timestamp(f"{season}-01-01"))
     era = default_era(meta, season)
@@ -125,7 +134,10 @@ def main() -> None:
     parser.add_argument("--season", type=int, required=True)
     parser.add_argument("--model", default="calibrated_blend")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--profile", default="modern")
     args = parser.parse_args()
+    global PROFILE
+    PROFILE = args.profile
 
     frame, holdout = season_frame(args.data, args.season)
     meta, ctx, base, era = prepare(args.artifacts, frame, holdout, args.season, args.model)
