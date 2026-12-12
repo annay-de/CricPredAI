@@ -128,6 +128,23 @@ effect in player matchups was inverted.
 - The Lab opens on a night stadium that zooms and fades as you scroll, using CSS scroll-driven animation. The image is rendered by `render_stadium.py` into `static/stadium.jpg` and `static/stadium_tall.jpg`; run `python render_stadium.py` to regenerate it.
 - All styling lives in `theme.py`. Static files need `server.enableStaticServing = true` in `.streamlit/config.toml`.
 
+## Venue
+
+Venue is a model input, but the model shrinks it heavily. A separate layer
+(`venue_effects.py`) adds the part it misses. For each ground, it measures how
+far outcomes sat from the model's own predictions over the last four seasons,
+so a home side's strength is not credited to the ground. Each ground's effect
+is pulled towards zero when it has few balls. Training attaches the layer to
+new models automatically.
+
+The strength is 0.25. Tuning on 2025 chose 0.5. On 2026, which the tuning
+never saw, 0.5 made per-ball log loss and first-innings error slightly worse,
+while 0.25 improved first-innings CRPS (20.735 to 20.710). Effects beyond the
+model barely repeat from season to season (correlation of -0.2 between 2025
+and 2026), so a stronger setting would trade accuracy for drama. With the
+layer on, the same two teams score about 10 runs apart across grounds:
+Chepauk and Ekana are lowest, Chinnaswamy and Eden Gardens highest.
+
 ## Deploying
 
 ### Streamlit Cloud
@@ -163,7 +180,9 @@ See `Data/README.md` to rebuild the data. Then:
 # 1. tune layer strengths on 2025 with models that never saw it
 python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_noera --profiles modern \
     --cutoff 2025-01-01 --drop-features impact_era env_rpo --skip-win-model --extra-data Data/world_dataset.csv
-python tune_layers.py --artifacts work/tune_noera --season 2025 --out work/strengths_noera.json
+python venue_effects.py --artifacts work/tune_noera --cutoff 2025-01-01 --out work/venue_2025.json
+python tune_layers.py --artifacts work/tune_noera --season 2025 --out work/strengths_noera.json \
+    --venue-effects work/venue_2025.json
 
 # 2. judge on 2026 (era-feature variant for comparison)
 python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_full --profiles modern \

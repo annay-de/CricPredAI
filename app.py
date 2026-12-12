@@ -1581,6 +1581,7 @@ def render_model_notes() -> None:
             "head_to_head": "Head to head",
             "style": "Style matchups",
             "environment": "Scoring environment",
+            "venue": "Venue",
             "matchup": "Player matchup",
             "position": "Batting position",
             "chase": "Chase calibration",

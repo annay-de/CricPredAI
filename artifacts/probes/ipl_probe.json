@@ -53,6 +53,8 @@
     "test_rows",
     "train_rows",
     "training_cutoff",
+    "venue_effects",
+    "venue_effects_info",
     "venues",
     "version",
     "win_model_report"
