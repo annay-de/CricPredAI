@@ -1252,6 +1252,12 @@ def train_profile(
         shutil.copy2(profile_dir / "metadata.json", artifact_dir / "metadata.json")
         shutil.copy2(profile_dir / "model_report.csv", artifact_dir / "model_report.csv")
 
+    if profile in ("modern", "lifetime") and "xgboost" in metadata["model_calibration"]:
+        from venue_effects import attach_venue_effects
+
+        print("Fitting venue effects...", flush=True)
+        attach_venue_effects(artifact_dir, profile, df)
+
     print(
         f"Best {profile} test model: {metadata['best_model_by_log_loss']}",
         flush=True,

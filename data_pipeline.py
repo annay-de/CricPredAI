@@ -208,6 +208,7 @@ VENUE_ALIASES = {
     "brabourne stadium": "Brabourne Stadium",
     "dr dy patil sports academy": "Dr DY Patil Sports Academy",
     "dr d y patil sports academy": "Dr DY Patil Sports Academy",
+    "dr dy patil sports academy navi mumbai": "Dr DY Patil Sports Academy",
     "dr ys rajasekhara reddy aca vdca cricket stadium": "ACA-VDCA Cricket Stadium",
     "aca vdca cricket stadium": "ACA-VDCA Cricket Stadium",
     "dubai international cricket stadium": "Dubai International Cricket Stadium",

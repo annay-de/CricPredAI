@@ -45,9 +45,11 @@ def layer_tensor(ctx: Context, frame: pd.DataFrame) -> np.ndarray:
     tensor = np.zeros((len(frame), len(LAYERS), len(OUTCOMES)))
     cache: dict = {}
     for row_index, row in enumerate(frame.itertuples(index=False)):
-        key = (row.batter, row.bowler, int(row.bat_pos), int(row.innings))
+        venue = str(getattr(row, "venue", ctx.venue))
+        key = (row.batter, row.bowler, int(row.bat_pos), int(row.innings), venue)
         logs = cache.get(key)
         if logs is None:
+            ctx.venue = venue
             logs = ctx.layer_logs(row.batter, row.bowler, int(row.bat_pos), int(row.innings))
             cache[key] = logs
         for layer_index, layer in enumerate(LAYERS):
@@ -65,6 +67,7 @@ def score(base: np.ndarray, tensor: np.ndarray, strengths: dict, truth) -> float
 def defaults() -> dict:
     values = {layer: 1.0 for layer in LAYERS}
     values["environment"] = 0.0
+    values["venue"] = 0.0
     return values
 
 
@@ -135,12 +138,16 @@ def main() -> None:
     parser.add_argument("--model", default="calibrated_blend")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", default="modern")
+    parser.add_argument("--venue-effects", type=Path, default=None, help="JSON from venue_effects.py")
     args = parser.parse_args()
     global PROFILE
     PROFILE = args.profile
 
     frame, holdout = season_frame(args.data, args.season)
-    meta, ctx, base, era = prepare(args.artifacts, frame, holdout, args.season, args.model)
+    overrides = {}
+    if args.venue_effects:
+        overrides["venue_effects"] = json.loads(args.venue_effects.read_text())["effects"]
+    meta, ctx, base, era = prepare(args.artifacts, frame, holdout, args.season, args.model, overrides)
     tensor = layer_tensor(ctx, holdout)
     truth = holdout["outcome"]
     off = score(base, tensor, {layer: 0.0 if layer in TUNABLE_LAYERS else 1.0 for layer in LAYERS}, truth)

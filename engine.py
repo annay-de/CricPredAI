@@ -186,6 +186,7 @@ DEFAULT_STRENGTHS = {
     "style": 1.0,
     "head_to_head": 1.0,
     "environment": 0.0,
+    "venue": 0.0,
 }
 # Layers with fixed strength 1: not learnable from history.
 FIXED_LAYERS = ["unknown_player", "era_shift", "class_bias", "sim_calibration"]
@@ -341,6 +342,7 @@ class Context:
         else:
             logs["environment"] = np.zeros(N_OUT)
         logs["season_shape"] = season_shape_log(self.meta)
+        logs["venue"] = self.venue_log(self.venue)
         # Simulation-level calibration: multipliers set so simulated innings
         # match real fours, sixes and wickets on a held-out season.
         sim_cal = self.meta.get("sim_calibration") or {}
@@ -355,6 +357,14 @@ class Context:
         else:
             logs["era_shift"] = np.zeros(N_OUT)
         return logs
+
+    def venue_log(self, venue: str) -> np.ndarray:
+        """How the ground plays beyond the model: observed v predicted outcome
+        rates there over recent seasons, shrunk (venue_effects.py)."""
+        effect = (self.meta.get("venue_effects") or {}).get(venue)
+        if not effect:
+            return np.zeros(N_OUT)
+        return np.array([float(effect.get(o, 0.0)) for o in OUTCOMES])
 
     def form(self, name: str, key: str) -> float:
         return float(self.meta.get("form", {}).get(name, {}).get(key, np.nan))

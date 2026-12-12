@@ -276,6 +276,7 @@ def main() -> None:
     parser.add_argument("--skip-full", action="store_true", help="Only evaluate the shipped variant.")
     parser.add_argument("--note", default="", help="Short note stored with the results.")
     parser.add_argument("--sim-calibration", type=Path, default=None, help="JSON of outcome multipliers.")
+    parser.add_argument("--venue-effects", type=Path, default=None, help="JSON from venue_effects.py")
     parser.add_argument("--hindsight-bowlers", action="store_true", help="Use the bowlers who actually bowled.")
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts" / "evaluation")
     args = parser.parse_args()
@@ -302,6 +303,10 @@ def main() -> None:
     noera_meta, _, noera_models = load_artifacts("modern", root=args.noera)
     full_meta = add_season_tables(apply_strengths(full_meta, full_strengths, reference, full_bias), frame, args.season)
     noera_meta = add_season_tables(apply_strengths(noera_meta, noera_strengths, reference, noera_bias), frame, args.season)
+    if args.venue_effects:
+        effects = json.loads(args.venue_effects.read_text())["effects"]
+        full_meta["venue_effects"] = effects
+        noera_meta["venue_effects"] = effects
     era_now = default_era(full_meta, args.season)
     era_old = default_era(full_meta, 2022)
 
