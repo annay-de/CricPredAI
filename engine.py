@@ -85,6 +85,8 @@ class Conditions:
     super_over: bool = True
     # Optional chase situation: {"target", "runs", "wickets", "balls"}.
     situation: Optional[dict] = None
+    # Ground effect chosen by the user; None keeps the tuned strength.
+    venue_strength: Optional[float] = None
 
 
 @dataclass
@@ -255,6 +257,8 @@ class Context:
             batting_position_adjustment_strength=1.0,
         )
         self.strengths = layer_strengths(meta)
+        if conditions.venue_strength is not None:
+            self.strengths["venue"] = float(conditions.venue_strength)
         self.non_striker_run_out = float(meta.get("run_out_non_striker_share", 0.475))
         self.known_players = known_players(models, meta)
         self._factor: Dict[tuple, np.ndarray] = {}

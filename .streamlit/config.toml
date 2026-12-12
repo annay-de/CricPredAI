@@ -11,10 +11,10 @@ gatherUsageStats = false
 
 [theme]
 base = "dark"
-primaryColor = "#D39858"
-backgroundColor = "#150C0C"
-secondaryBackgroundColor = "#34150F"
-textColor = "#EACEAA"
+primaryColor = "#BD1B1F"
+backgroundColor = "#0B0B0D"
+secondaryBackgroundColor = "#15161C"
+textColor = "#DAD2C8"
 font = "Work Sans, sans-serif"
 codeFont = "JetBrains Mono, monospace"
 
@@ -31,17 +31,17 @@ weight = "300 400"
 # One look only. Pin the same palette for both variants so system light mode
 # cannot flip widgets to white.
 [theme.light]
-primaryColor = "#D39858"
-backgroundColor = "#150C0C"
-secondaryBackgroundColor = "#34150F"
-textColor = "#EACEAA"
+primaryColor = "#BD1B1F"
+backgroundColor = "#0B0B0D"
+secondaryBackgroundColor = "#15161C"
+textColor = "#DAD2C8"
 font = "Work Sans, sans-serif"
 codeFont = "JetBrains Mono, monospace"
 
 [theme.dark]
-primaryColor = "#D39858"
-backgroundColor = "#150C0C"
-secondaryBackgroundColor = "#34150F"
-textColor = "#EACEAA"
+primaryColor = "#BD1B1F"
+backgroundColor = "#0B0B0D"
+secondaryBackgroundColor = "#15161C"
+textColor = "#DAD2C8"
 font = "Work Sans, sans-serif"
 codeFont = "JetBrains Mono, monospace"

@@ -34,17 +34,17 @@ const cv = document.getElementById("cv");
 const ctx = cv.getContext("2d");
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- spectrum: violet dominant ---------- */
+/* ---------- spectrum: livery colours ---------- */
 const SPECTRUM = [
-  ["#D39858", 0.46],
-  ["#EACEAA", 0.26],
-  ["#85431E", 0.18],
-  ["#b9773e", 0.10],
+  ["#BD1B1F", 0.36],
+  ["#DAD2C8", 0.26],
+  ["#F6BB02", 0.20],
+  ["#5E80D6", 0.18],
 ];
 function pickColor(){
   let r = Math.random(), acc = 0;
   for (const [c, w] of SPECTRUM){ acc += w; if (r <= acc) return c; }
-  return "#D39858";
+  return "#BD1B1F";
 }
 
 /* ---------- silhouettes ---------- */

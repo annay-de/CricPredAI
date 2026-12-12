@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from html import escape
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
-from data_pipeline import OUTCOMES, load_player_styles
+from data_pipeline import OUTCOMES, canonicalize_venue, load_player_styles
 from engine import (
     BOUNDARIES,
     PITCHES,
@@ -81,6 +82,27 @@ PITCH_LABELS = {
     "slow": "Slow",
 }
 BOUNDARY_LABELS = {"normal": "Normal", "short": "Short", "long": "Long"}
+GROUND_LEVELS = [0.0, 0.25, 0.5, 1.0, 1.5]
+GROUND_LABELS = {0.0: "Off", 0.25: "Tested", 0.5: "Strong", 1.0: "Full", 1.5: "Extra"}
+GROUND_NOTES = {
+    0.0: "The ground counts only through the model.",
+    0.25: "Most accurate on unseen matches.",
+    0.5: "Exaggerates the ground. Less accurate, more contrast.",
+    1.0: "Exaggerates the ground. Less accurate, more contrast.",
+    1.5: "Exaggerates the ground. Less accurate, more contrast.",
+}
+
+
+def ground_shift(meta: dict, venue: str, strength: float) -> str:
+    """Brief summary of what the ground effect does at this venue."""
+    effect = (meta.get("venue_effects") or {}).get(canonicalize_venue(venue))
+    if not effect:
+        return "No recent record for this ground, so the setting has no effect here."
+    parts = []
+    for outcome, label in (("6", "sixes"), ("4", "fours"), ("W", "wickets")):
+        change = round(100 * (math.exp(strength * float(effect.get(outcome, 0.0))) - 1.0))
+        parts.append(f"{label} no change" if change == 0 else f"{label} {change:+d}%".replace("-", "−"))
+    return f"{venue}: " + " · ".join(parts)
 KIND_LABELS = {
     "unknown": "None",
     "right_pace": "Right-arm pace",
@@ -254,7 +276,7 @@ def chart_layout(figure: go.Figure, height: int = 420) -> go.Figure:
         font={"color": PALETTE["muted"], "family": MONO_FONT, "size": 11},
         legend={"orientation": "h", "y": 1.1, "x": 0, "font": {"color": PALETTE["ink"]}},
         hoverlabel={
-            "bgcolor": PALETTE["coffee"],
+            "bgcolor": PALETTE["surface"],
             "bordercolor": PALETTE["line"],
             "font": {"color": PALETTE["ink"], "family": MONO_FONT},
         },
@@ -512,6 +534,7 @@ def record_history(run: dict) -> None:
             "Avg 2nd": f"{distribution['second_runs'].mean():.0f}",
             "Era": f"{conditions.env_rpo:.1f} rpo",
             "Pitch": PITCH_LABELS.get(conditions.pitch, conditions.pitch),
+            "Ground": GROUND_LABELS.get(conditions.venue_strength, "Tested") if conditions.venue_strength is not None else "Tested",
             "Overs": conditions.overs,
             "Impact": "on" if conditions.impact_rule else "off",
             "Sims": len(distribution),
@@ -551,7 +574,7 @@ def manhattan_figure(result: dict) -> go.Figure:
                     x=wicket_overs["over"] + offsets[index],
                     y=wicket_overs["runs"] + 1.5,
                     mode="markers",
-                    marker={"color": PALETTE["wicket"], "size": 8, "line": {"color": PALETTE["champagne"], "width": 1}},
+                    marker={"color": PALETTE["wicket"], "size": 8, "line": {"color": PALETTE["ink"], "width": 1}},
                     showlegend=False,
                     hoverinfo="skip",
                 )
@@ -564,7 +587,7 @@ def manhattan_figure(result: dict) -> go.Figure:
 
 def probability_figure(distribution: pd.DataFrame, first: str, second: str) -> go.Figure:
     figure = go.Figure()
-    palette = {first: PALETTE["team_a"], second: PALETTE["team_b"], "Tie": PALETTE["honey"]}
+    palette = {first: PALETTE["team_a"], second: PALETTE["team_b"], "Tie": PALETTE["yellow"]}
     for winner, group in distribution.groupby("winner", sort=False):
         figure.add_trace(
             go.Scattergl(
@@ -573,7 +596,7 @@ def probability_figure(distribution: pd.DataFrame, first: str, second: str) -> g
                 mode="markers",
                 name=str(winner),
                 marker={"color": palette.get(str(winner), PALETTE["muted"]), "size": 7, "opacity": 0.8,
-                        "line": {"color": PALETTE["balsamico"], "width": 1}},
+                        "line": {"color": PALETTE["bg"], "width": 1}},
                 customdata=np.column_stack([group["sim"], group["margin"]]),
                 hovertemplate=f"Simulation %{{customdata[0]}}<br>{first}: %{{x}}<br>{second}: %{{y}}<br>%{{customdata[1]}}<extra>%{{fullData.name}}</extra>",
             )
@@ -581,7 +604,7 @@ def probability_figure(distribution: pd.DataFrame, first: str, second: str) -> g
     low = int(min(distribution["first_runs"].min(), distribution["second_runs"].min())) - 5
     high = int(max(distribution["first_runs"].max(), distribution["second_runs"].max())) + 5
     figure.add_trace(go.Scatter(x=[low, high], y=[low, high], mode="lines", name="Level",
-                                line={"color": PALETTE["honey"], "width": 1, "dash": "dash"}, hoverinfo="skip"))
+                                line={"color": PALETTE["yellow"], "width": 1, "dash": "dash"}, hoverinfo="skip"))
     figure.update_xaxes(title=first, range=[low, high])
     figure.update_yaxes(title=second, range=[low, high])
     return chart_layout(figure, height=440)
@@ -601,7 +624,7 @@ def totals_figure(distribution: pd.DataFrame, first: str, second: str) -> go.Fig
 def fan_figure(progression: dict, overs: int) -> go.Figure:
     figure = go.Figure()
     colors = [PALETTE["team_a"], PALETTE["team_b"]]
-    fills = ["rgba(211,152,88,0.16)", "rgba(234,206,170,0.12)"]
+    fills = ["rgba(189,27,31,0.18)", "rgba(94,128,214,0.16)"]
     x = list(range(1, overs + 1))
     for index, (team, bands) in enumerate(progression.items()):
         p10, p25, p50, p75, p90 = (np.asarray(b) for b in bands)
@@ -670,7 +693,7 @@ def worm_figure(curve: pd.DataFrame, first: str, second: str) -> go.Figure:
     figure = go.Figure()
     figure.add_trace(go.Scatter(x=curve["x"], y=100 * curve["p_first"], mode="lines", name=first,
                                 line={"color": PALETTE["team_a"], "width": 2}, fill="tozeroy",
-                                fillcolor="rgba(211,152,88,0.10)", customdata=curve["ball"],
+                                fillcolor="rgba(189,27,31,0.12)", customdata=curve["ball"],
                                 hovertemplate="%{customdata}: %{y:.0f}%<extra></extra>"))
     split = curve[curve["innings"] == 2]["x"].min()
     if pd.notna(split):
@@ -728,8 +751,9 @@ def render_navbar() -> None:
 
 def render_landing() -> None:
     st.markdown(
-        '<section class="landing"><div class="bgimg"></div><div class="shade"></div>'
-        '<div class="title">CricpredAI</div>'
+        '<section class="landing"><div class="bgimg"></div><div class="frost"></div><div class="shade"></div><div class="streaks"></div>'
+        '<div class="hero"><div class="lights"><i></i><i></i><i></i><i></i><i></i></div>'
+        '<div class="title">CricpredAI</div><div class="stripe"></div></div>'
         '<svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><defs>'
         '<path id="ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>'
         '<text><textPath href="#ring" textLength="236" lengthAdjust="spacing">scroll · scroll · scroll · scroll · </textPath></text></svg>'
@@ -920,6 +944,14 @@ def render_match_lab() -> None:
                                   key=f"bound_{scope}")
         with cols[2]:
             dew = st.toggle("Dew", value=False, key=f"dew_{scope}")
+        tuned = float((meta.get("layer_strengths") or {}).get("venue", 0.25))
+        default_level = min(GROUND_LEVELS, key=lambda level: abs(level - tuned))
+        ground = st.select_slider(
+            "Ground effect", GROUND_LEVELS, value=default_level,
+            format_func=lambda v: GROUND_LABELS[v], key=f"ground_{scope}",
+        )
+        st.caption("How strongly the ground's recent scoring shapes each ball. " + GROUND_NOTES[ground])
+        st.caption(ground_shift(meta, venue, ground))
 
     with st.expander("Batting intent"):
         intents = {}
@@ -1022,6 +1054,7 @@ def render_match_lab() -> None:
             boundaries=boundaries,
             super_over=bool(super_over),
             situation=situation,
+            venue_strength=float(ground),
         )
         return built, built_conditions
 
@@ -1351,7 +1384,7 @@ def render_matchups() -> None:
     metric_cols[4].metric("Dot", pct(summary["dot"], 0))
 
     figure = go.Figure(go.Bar(
-        x=OUTCOMES, y=100 * p, marker={"color": [PALETTE["wicket"] if o == "W" else PALETTE["whiskey"] for o in OUTCOMES]},
+        x=OUTCOMES, y=100 * p, marker={"color": [PALETTE["wicket"] if o == "W" else PALETTE["red"] for o in OUTCOMES]},
         hovertemplate="%{x}: %{y:.1f}%<extra></extra>",
     ))
     figure.update_yaxes(title="%")
@@ -1489,11 +1522,11 @@ def render_model_notes() -> None:
         matches = cached_evaluation_matches()
         if matches is not None and not matches.empty:
             figure = go.Figure()
-            for variant, color in (("no_era_model", PALETTE["whiskey"]), ("full", PALETTE["honey"])):
+            for variant, color in (("no_era_model", PALETTE["yellow"]), ("full", PALETTE["blue_light"])):
                 group = matches[matches["variant"] == variant]
                 figure.add_trace(go.Scatter(
                     x=group["actual_first"], y=group["pred_mean"], mode="markers", name=variant_labels[variant],
-                    marker={"color": color, "size": 8, "line": {"color": PALETTE["balsamico"], "width": 1}},
+                    marker={"color": color, "size": 8, "line": {"color": PALETTE["bg"], "width": 1}},
                     customdata=np.column_stack([group["first"], group["second"], group["date"]]),
                     hovertemplate="%{customdata[0]} v %{customdata[1]}, %{customdata[2]}<br>actual %{x} · predicted %{y:.0f}<extra></extra>",
                 ))
@@ -1553,7 +1586,7 @@ def render_model_notes() -> None:
                     st.caption(f"{info['players']} players · correlation {info['correlation']:.2f}")
                 figure = go.Figure(go.Scatter(
                     x=group["actual"], y=group["predicted"], mode="markers",
-                    marker={"color": PALETTE["whiskey"], "size": 7, "opacity": 0.85, "line": {"color": PALETTE["balsamico"], "width": 1}},
+                    marker={"color": PALETTE["yellow"], "size": 7, "opacity": 0.85, "line": {"color": PALETTE["bg"], "width": 1}},
                     customdata=np.column_stack([group["player"], group["matches"]]),
                     hovertemplate="%{customdata[0]} · %{customdata[1]} matches<br>actual %{x:.0f} · predicted %{y:.0f}<extra></extra>",
                     showlegend=False,
@@ -1614,7 +1647,7 @@ def render_model_notes() -> None:
         seasons = sorted(environment, key=int)
         figure = go.Figure(go.Bar(
             x=seasons, y=[environment[s]["rpo"] for s in seasons],
-            marker={"color": [PALETTE["whiskey"] if environment[s]["impact_era"] else PALETTE["honey"] for s in seasons]},
+            marker={"color": [PALETTE["red"] if environment[s]["impact_era"] else PALETTE["blue_light"] for s in seasons]},
             customdata=[environment[s]["first_innings_avg"] for s in seasons],
             hovertemplate="%{x}: %{y:.2f} per over · first innings %{customdata:.0f}<extra></extra>",
         ))
@@ -1850,7 +1883,7 @@ x_logo = logo_data_uri(str(ROOT / "assets" / "x_small.png"))
 
 st.markdown(
     '<div class="footer"><span>Annay De</span>'
-    f'<a class="applogo" href="{SITE_URL}" target="_blank" rel="noopener noreferrer" aria-label="Website"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EACEAA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>'
+    f'<a class="applogo" href="{SITE_URL}" target="_blank" rel="noopener noreferrer" aria-label="Website"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DAD2C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>'
     f'<a class="applogo" href="https://www.linkedin.com/in/annayde/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><img src="{linkedin_logo}" alt="LinkedIn"></a>'
     f'<a class="applogo" href="https://x.com/AnnayDe_" target="_blank" rel="noopener noreferrer" aria-label="X"><img src="{x_logo}" alt="X"></a>'
     "</div>",

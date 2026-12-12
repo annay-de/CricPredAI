@@ -121,11 +121,11 @@ effect in player matchups was inverted.
 
 ## Design
 
-- Dark theme on the existing palette: Champagne, Honey Garlic, Whiskey Sour, Burnt Coffee, Balsamico.
+- Dark asphalt base with the race palette: Ballroom Belle #DAD2C8 (text), Red Inferno #BD1B1F (team A, active states), Blue Sail #2A4C9E (team B; #5E80D6 for lines), Decor Yellow #F6BB02 (numbers, highlights, wickets), Barbera #8B011A (stands, depth).
+- Race-broadcast details: a livery stripe across the top, numbered slanted section tags, skewed headings, a skewed win-probability bar and a carbon weave behind everything.
 - Type is Work Sans for words and JetBrains Mono for numbers. Both are served from `static/fonts`, with weights 300–400 only.
 - Cards and inputs have square corners. Buttons and tags are pills. Motion uses `cubic-bezier(0.19,1,0.22,1)`.
-- The background is a slow blurred gradient with grain. Panels are frosted glass (`backdrop-filter`).
-- The Lab opens on a night stadium that zooms and fades as you scroll, using CSS scroll-driven animation. The image is rendered by `render_stadium.py` into `static/stadium.jpg` and `static/stadium_tall.jpg`; run `python render_stadium.py` to regenerate it.
+- The Lab opens on a night stadium seen through frosted, fluted glass. Five start lights go on and off, then the livery stripe sweeps in. Scrolling zooms and fades the stadium (CSS scroll-driven animation). `render_stadium.py` renders `static/stadium.jpg` and `static/stadium_tall.jpg`.
 - All styling lives in `theme.py`. Static files need `server.enableStaticServing = true` in `.streamlit/config.toml`.
 
 ## Venue
@@ -144,6 +144,11 @@ model barely repeat from season to season (correlation of -0.2 between 2025
 and 2026), so a stronger setting would trade accuracy for drama. With the
 layer on, the same two teams score about 10 runs apart across grounds:
 Chepauk and Ekana are lowest, Chinnaswamy and Eden Gardens highest.
+
+In the Lab, Conditions has a Ground effect slider: Off, Tested (0.25, the
+default), Strong, Full and Extra. Below it, a line shows what the current
+setting does to sixes, fours and wickets at the chosen ground. At Chepauk,
+the same two teams average 206 with it Off, 204 at Tested and 193 at Extra.
 
 ## Deploying
 
