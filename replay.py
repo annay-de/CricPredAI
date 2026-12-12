@@ -74,15 +74,15 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root{
   --void:#150C0C; --bone:#EACEAA; --silver:#EACEAA; --ash:rgba(234,206,170,.62); --dim:rgba(234,206,170,.38); --honey:#85431E; --coffee:#34150F;
   --iris:#D39858; --saffron:#D39858; --verdant:#D39858; --magenta:#EACEAA;
   --ctrl:rgba(234,206,170,0.16);
-  --mono:"Inter",system-ui,sans-serif;
-  --disp:"Cormorant Garamond",Georgia,serif;
-  --sans:"Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --disp:"Work Sans",system-ui,sans-serif;
+  --sans:"Work Sans",system-ui,sans-serif;
   --t:150ms ease-out;
   --t-slide:250ms cubic-bezier(0.4,0,0.2,1);
 }
@@ -91,7 +91,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .stage{
   position:relative;height:100%;min-height:640px;display:flex;flex-direction:column;
   background:var(--void);
-  border-radius:14px;
+  border-radius:0;
   overflow:hidden;
 }
 
@@ -415,7 +415,7 @@ function drawWorm(cursor){
   const Y=r=>h-padB-(r/maxRuns)*(h-padT-padB);
   /* grid */
   ctx.strokeStyle="rgba(234,206,170,0.08)";ctx.lineWidth=1;ctx.setLineDash([]);
-  ctx.font="400 10px 'Inter',sans-serif";ctx.fillStyle=DIM;ctx.textAlign="center";
+  ctx.font="400 10px 'JetBrains Mono',monospace";ctx.fillStyle=DIM;ctx.textAlign="center";
   for(let ov=0;ov<=20;ov+=5){const x=X(ov*6);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,h-padB);ctx.stroke();ctx.fillText(ov+" ov",x,h-9);}
   ctx.textAlign="right";
   for(let r=50;r<maxRuns;r+=50){const y=Y(r);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(String(r),padL-6,y+3);}
@@ -451,7 +451,7 @@ function drawWorm(cursor){
   line(ptsA,na,snapA,TEAMC[0],mode===1);
   if(mode===1) line(ptsB,nb,snapB,TEAMC[1],false);
   /* legend */
-  ctx.textAlign="left";ctx.font="400 10px 'Inter',sans-serif";
+  ctx.textAlign="left";ctx.font="400 10px 'JetBrains Mono',monospace";
   ctx.fillStyle=TEAMC[0];ctx.fillRect(padL,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[0].team,padL+13,13);
   const w1=ctx.measureText(M.innings[0].team).width;
   ctx.fillStyle=TEAMC[1];ctx.fillRect(padL+24+w1,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[1].team,padL+36+w1,13);

@@ -2,7 +2,7 @@
 
 A canvas-2D constellation of ~2,000 particles in the Dala spectrum that
 morphs between three silhouettes: a seamed cricket ball (the seam is a
-dense double-stitched band), a bat, and a batsman in follow-through.
+dense double-stitched band), a bat, and a set of stumps with bails.
 Continuous simplex-style drift, breathing scale, cursor repulsion, a
 sparse ambient layer, reduced-motion and offscreen handling. No
 dependencies; rendered via components.html.
@@ -65,27 +65,14 @@ const BAT_D =
   "L136 127 L139 138 L139 350 Q139 388 100 388 Q61 388 61 350 L61 138 L64 127 L90.5 122 Z";
 const BAT_SPLICE_D = "M86 130 L114 130 L100 196 Z";
 
-/* batsman: side-on lofted-drive follow-through, built as a limb skeleton —
-   torso leaning into the shot, front leg striding, both arms extended
-   up and through, bat finishing high */
-const MAN_SEGS = [
-  [172,  84, 181, 148, 36],   /* upper torso */
-  [181, 148, 189, 206, 32],   /* lower torso */
-  [193, 206, 250, 268, 25],   /* front thigh */
-  [250, 268, 269, 348, 18],   /* front shin */
-  [266, 350, 302, 360, 13],   /* front foot */
-  [173, 208, 142, 282, 24],   /* back thigh */
-  [142, 282, 128, 356, 17],   /* back shin */
-  [130, 358,  94, 368, 12],   /* back foot */
-  [180, 102, 240,  74, 17],   /* lead upper arm */
-  [240,  74, 294,  46, 14],   /* lead forearm */
-  [166, 112, 224,  96, 15],   /* trail upper arm */
-  [224,  96, 286,  60, 13],   /* trail forearm */
-  [294,  44, 320,  18, 10],   /* bat handle */
-  [320,  18, 374, -34, 26],   /* bat blade, finishing high */
-];
-const MAN_D =
-  MAN_SEGS.map(s => quad(...s)).join(" ") + " " + circlePath(174, 56, 21);
+/* stumps: three stumps and two bails, seen square on */
+const STUMP_D = [
+  quad(140, 70, 140, 380, 20),
+  quad(200, 70, 200, 380, 20),
+  quad(260, 70, 260, 380, 20),
+  quad(138, 58, 198, 58, 9),
+  quad(202, 58, 262, 58, 9),
+].join(" ");
 
 function sampleSvgPath(d, vw, vh, n, edgeFrac, holeD, yMin){
   yMin = yMin === undefined ? 0 : yMin;
@@ -232,7 +219,7 @@ function build(){
 
   const ball = fit(sampleBall(N), W, H, 0.74);
   const bat  = fit(rotated(sampleSvgPath(BAT_D, 200, 400, N, 0.36, BAT_SPLICE_D), 0.16), W, H, 0.8);
-  const man  = fit(sampleSvgPath(MAN_D, 400, 440, N, 0.30, null, -60), W, H, 0.86);
+  const man  = fit(sampleSvgPath(STUMP_D, 400, 440, N, 0, null, 0), W, H, 0.80);
   /* shuffle assignment per shape so morphs cross-fade organically */
   shapes = [ball, shuffled(bat), shuffled(man)];
 

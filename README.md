@@ -119,6 +119,15 @@ had always dismissed the striker); the Impact Player can now play the whole matc
 outcome column order; all metrics now use `probability.outcome_log_loss`. The bowler economy
 effect in player matchups was inverted.
 
+## Design
+
+- Dark theme on the existing palette: Champagne, Honey Garlic, Whiskey Sour, Burnt Coffee, Balsamico.
+- Type is Work Sans for words and JetBrains Mono for numbers. Both are served from `static/fonts`, with weights 300–400 only.
+- Cards and inputs have square corners. Buttons and tags are pills. Motion uses `cubic-bezier(0.19,1,0.22,1)`.
+- The background is a slow blurred gradient with grain. Panels are frosted glass (`backdrop-filter`).
+- The Lab opens on a night stadium that zooms and fades as you scroll, using CSS scroll-driven animation. The image is rendered by `render_stadium.py` into `static/stadium.jpg` and `static/stadium_tall.jpg`; run `python render_stadium.py` to regenerate it.
+- All styling lives in `theme.py`. Static files need `server.enableStaticServing = true` in `.streamlit/config.toml`.
+
 ## Deploying
 
 ### Streamlit Cloud

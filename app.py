@@ -57,7 +57,7 @@ st.set_page_config(
 st.markdown(APP_CSS, unsafe_allow_html=True)
 
 ROOT = Path(__file__).resolve().parent
-MONO_FONT = "Inter, ui-sans-serif, sans-serif"
+MONO_FONT = "JetBrains Mono, ui-monospace, monospace"
 MAX_SIMULATIONS = 1000
 
 PROFILE_LABELS = {
@@ -388,12 +388,8 @@ def load_saved_team(scope: str, side: str, team_name: str) -> None:
 
 
 def lineup_summary(xi: list[str], meta: dict, bowling: list[str]) -> str:
-    roles = meta.get("roles", {})
-    counts = {"batter": 0, "all-rounder": 0, "bowler": 0}
     lefties = 0
     kinds = {"pace": 0, "spin": 0}
-    for player in xi:
-        counts[roles.get(player, {}).get("role", "batter")] = counts.get(roles.get(player, {}).get("role", "batter"), 0) + 1
     for player in xi[:7]:
         if style_of(player, meta)["hand"] == "left":
             lefties += 1
@@ -404,9 +400,7 @@ def lineup_summary(xi: list[str], meta: dict, bowling: list[str]) -> str:
         elif kind in {"off_spin", "wrist_spin", "left_spin"}:
             kinds["spin"] += 1
     return (
-        f"{len(xi)}/11 · {counts['batter']} bat · {counts['all-rounder']} AR · {counts['bowler']} bowl"
-        f" · {len(bowling)} bowlers ({kinds['pace']} pace, {kinds['spin']} spin)"
-        f" · {lefties} left-handers in the top 7"
+        f"{len(xi)}/11 · {kinds['pace']} pace · {kinds['spin']} spin · {lefties} left-handed in top 7"
     )
 
 
@@ -694,11 +688,64 @@ def worm_figure(curve: pd.DataFrame, first: str, second: str) -> go.Figure:
 SITE_URL = "https://annay-de.github.io/"
 
 
-def render_masthead() -> None:
-    name = "" if st.session_state.get("primary_nav", "Lab") == "Lab" else "CricpredAI"
+INTRO = (
+    "CricpredAI plays T20 cricket one ball at a time. Each delivery is drawn from a model "
+    "trained on 2.1 million balls from the IPL and thirteen other leagues, given the batter, "
+    "the bowler, the ground and the state of the match. Pick two elevens and the match is "
+    "played hundreds of times; what comes back is a range of outcomes and how likely each one is."
+)
+
+HOWTO = [
+    ("Pick two teams.", "Load a 2026 side, or choose eleven players in batting order."),
+    ("Set bowlers, venue and toss.", ""),
+    ("Adjust the optional settings.", "Era, rules, conditions, intent, bowling plan, a mid-match situation."),
+    ("Press Simulate.", "Results shows the typical match, the win probability and every simulation. Any one can be replayed."),
+    ("Matchups, Scout and Model.", "Batter against bowler, adding unlisted players, and how the model works."),
+]
+
+NAV_PAGES = ["Lab", "Results", "Matchups", "Scout", "Model"]
+
+
+def render_navbar() -> None:
+    if "pending_nav" in st.session_state:
+        st.session_state["primary_nav"] = st.session_state.pop("pending_nav")
+    with st.container(key="navbar"):
+        cols = st.columns([1, 3, 1], vertical_alignment="center")
+        with cols[0]:
+            st.markdown('<div class="brand">CricpredAI</div>', unsafe_allow_html=True)
+        with cols[1]:
+            st.radio(
+                "Primary navigation", NAV_PAGES, horizontal=True,
+                label_visibility="collapsed", key="primary_nav",
+            )
+        with cols[2]:
+            st.markdown(
+                f'<div class="navlink"><a class="sitelink" href="{SITE_URL}" target="_blank" '
+                'rel="noopener noreferrer">annay-de.github.io</a></div>',
+                unsafe_allow_html=True,
+            )
+
+
+def render_landing() -> None:
     st.markdown(
-        f'<div class="masthead"><span>{name}</span>'
-        f'<a class="sitelink" href="{SITE_URL}" target="_blank" rel="noopener noreferrer">annay-de.github.io</a></div>',
+        '<section class="landing"><div class="bgimg"></div><div class="shade"></div>'
+        '<div class="title">CricpredAI</div>'
+        '<svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><defs>'
+        '<path id="ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>'
+        '<text><textPath href="#ring" textLength="236" lengthAdjust="spacing">scroll · scroll · scroll · scroll · </textPath></text></svg>'
+        '</section>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_intro() -> None:
+    steps = "".join(
+        f"<li>{escape(head)}" + (f" <span>{escape(note)}</span>" if note else "") + "</li>"
+        for head, note in HOWTO
+    )
+    st.markdown(
+        f'<div class="intro"><p>{escape(INTRO)}</p>'
+        f'<details class="howto"><summary>How to use</summary><ol>{steps}</ol></details></div>',
         unsafe_allow_html=True,
     )
 
@@ -753,21 +800,12 @@ def team_inputs(side: str, scope: str, label: str, players: list[str], meta: dic
 
 
 def render_match_lab() -> None:
-    hero_cols = st.columns([1.02, 0.98])
-    with hero_cols[0]:
-        st.markdown(
-            '<div class="hero"><div class="h1">CricpredAI</div>'
-            '<div class="lines">'
-            '<div class="ln">Every ball, simulated.</div>'
-            '<div class="ln">288,051 deliveries of evidence.</div>'
-            '<div class="ln">Any eleven, any era.</div>'
-            '<div class="ln">Players who never met, meeting.</div>'
-            '<div class="ln">Fifty matches before the toss.</div>'
-            '</div></div>',
-            unsafe_allow_html=True,
-        )
-    with hero_cols[1]:
-        components.html(particles_html(), height=620, scrolling=False)
+    render_landing()
+    intro_cols = st.columns([1.1, 0.9], vertical_alignment="center")
+    with intro_cols[0]:
+        render_intro()
+    with intro_cols[1]:
+        components.html(particles_html(), height=560, scrolling=False)
 
     section("Data")
     profiles = [p for p in available_profiles() if p in PROFILE_LABELS]
@@ -1030,7 +1068,7 @@ def render_match_lab() -> None:
                     st.session_state.pop(f"opt_result_{scope}", None)
                     st.rerun()
             else:
-                st.caption("No change held up on fresh simulations")
+                st.caption("No change held up")
 
     if st.button("Simulate", type="primary", width="stretch", disabled=bool(problems)):
         plans, conditions = build()
@@ -1121,8 +1159,7 @@ def render_run(run: dict, key_prefix: str = "") -> None:
     if record:
         seasons = cached_backtest()["season"]
         st.caption(
-            f"In {seasons.min()}–{seasons.max()} backtests, favourites at this level won {pct(record[1])}"
-            f" of {record[0]} matches"
+            f"Favourites this strong won {pct(record[1])} of {record[0]} backtested matches"
         )
     metric_cols = st.columns(5)
     metric_cols[0].metric(f"{first_team} avg", f"{distribution['first_runs'].mean():.0f}")
@@ -1160,7 +1197,7 @@ def render_run(run: dict, key_prefix: str = "") -> None:
     with tabs[1]:
         curve = win_curve(result, models, conditions)
         if curve is None:
-            st.caption("No win-probability model in these artifacts.")
+            st.caption("No win-probability model.")
         else:
             plot(worm_figure(curve, result["first"]["team"], result["second"]["team"]))
 
@@ -1378,7 +1415,7 @@ def render_model_notes() -> None:
 
     evaluation = cached_evaluation()
     if evaluation:
-        section(f"Unseen season: {evaluation['season']}")
+        section(f"{evaluation['season']} holdout")
         variant_labels = {
             "no_era_model": "Environment layer",
             "full": "Era features",
@@ -1404,7 +1441,7 @@ def render_model_notes() -> None:
             })
         seasons = cached_all_seasons()
         if len(seasons) > 1:
-            st.markdown("#### Every backtested season")
+            st.markdown("#### By season")
             table = []
             for row in seasons:
                 shape = row.get("first_innings_shape", {})
@@ -1421,8 +1458,8 @@ def render_model_notes() -> None:
                     "Note": row.get("note", ""),
                 })
             render_sheet(pd.DataFrame(table))
-            st.caption("Predicted v actual, first innings averages")
-        st.markdown("#### First-innings totals and results")
+            st.caption("Predicted v actual, first innings")
+        st.markdown("#### First innings")
         render_sheet(pd.DataFrame(rows))
         baselines = match_level.get("baselines", {})
         if baselines:
@@ -1469,7 +1506,7 @@ def render_model_notes() -> None:
 
             shipped = matches[matches["variant"] == "no_era_model"].sort_values("date")
             if not shipped.empty:
-                st.markdown("#### Every 2026 match")
+                st.markdown("#### 2026 matches")
                 hits = ((shipped["p_first"] > 0.5) == (shipped["first_won"] == 1)).mean()
                 inside = ((shipped["actual_first"] >= shipped["pred_p10"]) & (shipped["actual_first"] <= shipped["pred_p90"])).mean()
                 st.caption(f"Favourite won {pct(hits)} · first innings inside the 80% range {pct(inside)}")
@@ -1497,13 +1534,12 @@ def render_model_notes() -> None:
                 })
         render_sheet(pd.DataFrame(rows))
         st.caption(
-            f"{len(backtest)} matches, {backtest['season'].min()}–{backtest['season'].max()}, each simulated before it was played"
-            f" · favourites won {pct(backtest['fav_won'].mean())}"
+            f"{len(backtest)} matches, {backtest['season'].min()}–{backtest['season'].max()} · favourites won {pct(backtest['fav_won'].mean())}"
         )
 
     season_players = cached_evaluation_players()
     if evaluation and season_players is not None and not season_players.empty:
-        section(f"Players: {evaluation['season']}")
+        section("Players")
         summary = evaluation.get("players", {})
         cols = st.columns(2)
         for column, kind, unit in ((cols[0], "bat", "runs"), (cols[1], "bowl", "wickets")):
@@ -1683,7 +1719,7 @@ def render_scout() -> None:
             kind_default = known.get("kind") or (inferred[0] if inferred else "unknown")
             position, hand, kind = style_controls(f"wd_{key}", known.get("hand", "right"), kind_default)
             if inferred and not known.get("kind"):
-                st.caption(f"Bowling type inferred from the record ({pct(inferred[1])} confident)")
+                st.caption(f"Bowling type inferred · {pct(inferred[1])}")
             name = str(person["label"])
             if name in meta.get("players", []):
                 # Keep the IPL identity separate: the outcome model already knows
@@ -1775,25 +1811,17 @@ def render_scout() -> None:
                 roster.pop(player_name, None)
                 save_roster(roster)
                 st.rerun()
-        st.caption("Signed players are in the Lab player list.")
+        st.caption("Signed players appear in the Lab.")
 
 
 # ---------------------------------------------------------------------------
 # shell
 # ---------------------------------------------------------------------------
 
-render_masthead()
-
-if "pending_nav" in st.session_state:
-    st.session_state["primary_nav"] = st.session_state.pop("pending_nav")
-
-navigation = st.radio(
-    "Primary navigation",
-    ["Lab", "Results", "Matchups", "Scout", "Model"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key="primary_nav",
-)
+render_navbar()
+navigation = st.session_state.get("primary_nav", "Lab")
+if navigation != "Lab":
+    st.markdown('<div class="page-top"></div>', unsafe_allow_html=True)
 
 if navigation == "Lab":
     render_match_lab()
