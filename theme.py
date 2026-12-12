@@ -179,6 +179,7 @@ h1, h2, h3, h4 {{ color: var(--ink); letter-spacing: 0; }}
 }}
 .st-key-navbar div[data-testid="stRadio"] {{ display: flex; justify-content: center; }}
 .st-key-navbar div[data-testid="stRadio"] > div[role="radiogroup"] {{ border: none; background: transparent; padding: 2px; }}
+.st-key-navbar div[data-testid="stRadio"] [role="radiogroup"]::before {{ background: var(--red); }}
 .st-key-navbar .navlink {{ display: flex; justify-content: flex-end; }}
 a.sitelink {{
     display: inline-flex; align-items: center; height: 36px; padding: 0 18px;
@@ -189,12 +190,41 @@ a.sitelink {{
 a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(--yel); }}
 
 /* ---------- landing: stadium at night that opens into the site ---------- */
+/* hero block: tall, so the stadium can stay pinned while the sheet slides over */
+[data-testid="stLayoutWrapper"]:has(> .st-key-hero) {{
+    height: 240vh; min-height: 240vh; flex-shrink: 0; margin-top: -32px; display: block;
+}}
+.st-key-hero {{
+    height: 240vh !important; min-height: 240vh; gap: 0 !important; display: block !important;
+    view-timeline: --hero block;
+}}
+.st-key-hero > [data-testid="stElementContainer"] {{ position: sticky; top: 0; z-index: 0; }}
 .landing {{
     position: relative; width: 100vw; height: 100vh; min-height: 560px;
-    margin: -32px 0 0 calc(50% - 50vw);
-    overflow: clip;
-    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 72%, transparent 100%); display: flex; align-items: center; justify-content: center;
+    margin: 0 0 0 calc(50% - 50vw);
+    overflow: clip; display: flex; align-items: center; justify-content: center;
+}}
+/* the sheet: the site itself, rising over the stadium with rounded top corners */
+[data-testid="stLayoutWrapper"]:has(> .st-key-sheet) {{
+    margin-top: -100vh; position: relative; z-index: 2;
+}}
+.st-key-sheet {{
+    position: relative; z-index: 2; isolation: isolate;
+    padding-top: var(--spacing-48);
+    view-timeline: --sheet block;
+}}
+.st-key-sheet::before {{
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+    left: calc(50% - 50vw); width: 100vw;
+    background:
+        radial-gradient(60vw 50vh at 85% 0%, rgba(42,76,158,0.30), transparent 70%),
+        radial-gradient(50vw 40vh at 0% 30vh, rgba(189,27,31,0.14), transparent 70%),
+        radial-gradient(60vw 60vh at 20% 100%, rgba(42,76,158,0.18), transparent 70%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 7px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 7px),
+        var(--bg);
+    border-top: 1px solid rgba(218,210,200,0.10);
+    clip-path: inset(0 0 0 0 round 0);
 }}
 .landing .bgimg {{
     position: absolute; inset: 0;
@@ -203,20 +233,20 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
 }}
 .landing .frost {{
     position: absolute; inset: 0;
-    -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-backdrop-filter: blur(6px) saturate(1.25); backdrop-filter: blur(6px) saturate(1.25);
     background:
         repeating-linear-gradient(90deg,
-            rgba(218,210,200,0.07) 0, rgba(218,210,200,0.0) 6px,
-            rgba(11,11,13,0.0) 20px, rgba(11,11,13,0.22) 31px, rgba(218,210,200,0.07) 32px),
-        rgba(11,11,13,0.16);
+            rgba(218,210,200,0.05) 0, rgba(218,210,200,0.0) 6px,
+            rgba(11,11,13,0.0) 22px, rgba(11,11,13,0.12) 31px, rgba(218,210,200,0.05) 32px),
+        rgba(11,11,13,0.06);
 }}
 .landing .shade {{
     position: absolute; inset: 0;
     background: linear-gradient(180deg, rgba(11,11,13,0.55) 0%, rgba(11,11,13,0.10) 42%, rgba(11,11,13,0.62) 100%);
 }}
 .landing .streaks {{
-    position: absolute; inset: 0; pointer-events: none; opacity: .9;
-    background: repeating-linear-gradient(100deg, transparent 0 180px, rgba(218,210,200,0.045) 180px 181px, transparent 181px 260px, rgba(246,187,2,0.05) 260px 261px);
+    position: absolute; inset: 0; pointer-events: none; opacity: 1;
+    background: repeating-linear-gradient(100deg, transparent 0 180px, rgba(218,210,200,0.10) 180px 181px, transparent 181px 260px, rgba(94,128,214,0.16) 260px 262px, transparent 262px 400px, rgba(246,187,2,0.09) 400px 401px);
     background-size: 520px 100%;
     animation: streak 2.4s linear infinite;
     -webkit-mask-image: linear-gradient(180deg, transparent 10%, #000 45%, #000 70%, transparent 95%);
@@ -278,7 +308,7 @@ details.howto summary:hover {{ border-color: var(--yel); }}
 details.howto ol {{
     margin: var(--spacing-28) 0 0; padding: var(--card-padding) var(--card-padding) var(--card-padding) 64px;
     background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-    border: 1px solid var(--line); border-left: 3px solid var(--red); max-width: 760px;
+    border: 1px solid var(--line); border-left: 3px solid var(--blu); max-width: 760px;
     animation: unfold 800ms var(--ease) both;
 }}
 details.howto li {{
@@ -313,7 +343,7 @@ div[data-testid="stRadio"] [role="radiogroup"]::before {{
     content: ""; position: absolute;
     top: 4px; bottom: 4px; left: 4px;
     width: calc((100% - 8px) / var(--segs));
-    background: var(--red); border-radius: var(--radius-full);
+    background: var(--blu); border-radius: var(--radius-full);
     transform: translateX(calc(var(--seg-i) * 100%));
     transition: transform var(--slide);
 }}
@@ -352,7 +382,7 @@ div[data-testid="stTabs"] [role="tab"] {{
 }}
 div[data-testid="stTabs"] [role="tab"] p {{ font: inherit !important; color: inherit !important; }}
 div[data-testid="stTabs"] [role="tab"]:hover {{ color: var(--ink); }}
-div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: var(--red); color: var(--ink); }}
+div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: var(--blu); color: var(--ink); }}
 div[data-testid="stTabs"] [data-baseweb="tab-highlight"],
 div[data-testid="stTabs"] [data-baseweb="tab-border"] {{ display: none; }}
 
@@ -418,7 +448,7 @@ div[data-testid="stButton"] button:disabled {{
 }}
 
 /* ---------- metrics: numbers in mono ---------- */
-div[data-testid="stMetric"] {{ background: transparent; padding: var(--spacing-8) 0 var(--spacing-8) 14px; border-left: 2px solid var(--red); }}
+div[data-testid="stMetric"] {{ background: transparent; padding: var(--spacing-8) 0 var(--spacing-8) 14px; border-left: 2px solid var(--blu-l); }}
 div[data-testid="stMetric"] [data-testid="stMetricLabel"] p {{
     font: 400 var(--text-caption)/1.4 var(--font) !important; color: var(--mut) !important;
 }}
@@ -454,7 +484,7 @@ div[data-testid="stSlider"] [data-testid="stSliderTickBarMin"],
 div[data-testid="stSlider"] [data-testid="stSliderTickBarMax"] {{ color: var(--dim) !important; font-family: var(--mono) !important; }}
 div[data-testid="stAlert"] {{
     background: var(--glass) !important; border: none;
-    border-left: 2px solid var(--red); border-radius: 0;
+    border-left: 2px solid var(--blu-l); border-radius: 0;
 }}
 div[data-testid="stAlert"] p {{ color: var(--ink) !important; font-size: 14px; }}
 div[data-testid="stCaptionContainer"] p {{ color: var(--mut) !important; font-size: 13px !important; }}
@@ -484,7 +514,7 @@ iframe {{ border-radius: 0 !important; }}
 .sect h2::before {{
     content: counter(sect, decimal-leading-zero);
     font: 300 14px/1 var(--mono); font-style: normal; color: var(--ink); letter-spacing: 0;
-    padding: 8px 14px 8px 12px; background: var(--red);
+    padding: 8px 14px 8px 16px; background: linear-gradient(100deg, var(--red) 0 12px, var(--bg) 12px 14px, var(--blu) 14px);
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }}
 .sect h2::after {{
@@ -507,7 +537,7 @@ table.sheet th {{
     background: rgba(17,18,24,0.97); color: var(--mut);
     font: 400 var(--text-caption)/1.5 var(--font);
     text-align: left; padding: 12px 16px;
-    border-bottom: 2px solid var(--red); white-space: nowrap;
+    border-bottom: 2px solid var(--blu); white-space: nowrap;
 }}
 table.sheet td {{
     font: 300 13.5px/1.5 var(--mono); letter-spacing: -0.01em;
@@ -540,7 +570,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
 /* ---------- model page: frosted square cards ---------- */
 .mcard {{
     background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-    border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 0;
+    border: 1px solid var(--line); border-top: 3px solid var(--blu); border-radius: 0;
     padding: var(--card-padding); margin-top: var(--spacing-40);
 }}
 .mcard h3 {{ display: inline-block; transform: skewX(-8deg); transform-origin: left bottom; margin: 0 0 var(--spacing-28); font: 300 30px/1.15 var(--font);  color: var(--ink); }}
@@ -569,18 +599,25 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
 /* ---------- motion: slow, gliding; off for reduced motion ---------- */
 @supports (animation-timeline: view()) {{
     .landing .bgimg {{
-        animation: open-up linear both; animation-timeline: view(); animation-range: exit 0% exit 100%;
+        animation: open-up linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
     }}
     .landing .hero {{
-        animation: lift-away linear both; animation-timeline: view(); animation-range: exit 0% exit 80%;
+        animation: lift-away linear both; animation-timeline: --hero; animation-range: contain 0% contain 45%;
+    }}
+    .st-key-sheet::before {{
+        animation: sheet-open linear both; animation-timeline: --sheet; animation-range: entry 0% entry 100%;
     }}
     .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{
         animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
     }}
 }}
 @keyframes open-up {{
-    from {{ transform: scale(1); opacity: 1; filter: blur(0); }}
-    to   {{ transform: scale(1.35); opacity: 0; filter: blur(6px); }}
+    from {{ transform: scale(1); filter: brightness(1); }}
+    to   {{ transform: scale(1.3); filter: brightness(0.55); }}
+}}
+@keyframes sheet-open {{
+    from {{ clip-path: inset(0 5vw 0 5vw round 56px 56px 0 0); }}
+    to   {{ clip-path: inset(0 0 0 0 round 0); }}
 }}
 @keyframes lift-away {{
     from {{ transform: none; opacity: 1; }}
@@ -591,7 +628,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     to   {{ opacity: 1; transform: none; }}
 }}
 @media (prefers-reduced-motion: reduce) {{
-    .stApp::before, .landing .badge, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .lights i,
+    .stApp::before, .landing .badge, .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .lights i,
     .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{ animation: none !important; }}
 }}
 

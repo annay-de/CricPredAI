@@ -824,7 +824,14 @@ def team_inputs(side: str, scope: str, label: str, players: list[str], meta: dic
 
 
 def render_match_lab() -> None:
-    render_landing()
+    # After Alt Carbon: the stadium stays pinned while the page slides up over it.
+    with st.container(key="hero"):
+        render_landing()
+    with st.container(key="sheet"):
+        render_lab_body()
+
+
+def render_lab_body() -> None:
     intro_cols = st.columns([1.1, 0.9], vertical_alignment="center")
     with intro_cols[0]:
         render_intro()
