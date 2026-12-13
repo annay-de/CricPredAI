@@ -125,11 +125,6 @@ APP_CSS = f"""
     filter: blur(40px);
     animation: liquid 38s ease-in-out infinite alternate;
 }}
-/* livery stripe along the top edge */
-body::before {{
-    content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000000;
-    background: var(--livery); pointer-events: none;
-}}
 .stApp::after {{
     content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .07;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.9'/></svg>");
@@ -308,7 +303,7 @@ details.howto summary:hover {{ border-color: var(--yel); }}
 details.howto ol {{
     margin: var(--spacing-28) 0 0; padding: var(--card-padding) var(--card-padding) var(--card-padding) 64px;
     background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-    border: 1px solid var(--line); border-left: 3px solid var(--blu); max-width: 760px;
+    border: 1px solid var(--line); max-width: 760px;
     animation: unfold 800ms var(--ease) both;
 }}
 details.howto li {{
@@ -418,7 +413,7 @@ li[role="option"], div[role="option"] {{ color: var(--ink) !important; backgroun
 li[role="option"]:hover, div[role="option"]:hover, li[aria-selected="true"] {{ background: rgba(42,76,158,0.30) !important; }}
 [data-baseweb="tag"] {{
     background: transparent !important;
-    border: 1px solid var(--blu-l) !important; border-radius: var(--radius-full) !important;
+    border: 1px solid var(--line) !important; border-radius: var(--radius-full) !important;
 }}
 [data-baseweb="tag"] span, [data-baseweb="tag"] div {{ color: var(--ink) !important; font-size: 13px; }}
 [data-baseweb="tag"] svg {{ fill: var(--mut) !important; }}
@@ -448,7 +443,7 @@ div[data-testid="stButton"] button:disabled {{
 }}
 
 /* ---------- metrics: numbers in mono ---------- */
-div[data-testid="stMetric"] {{ background: transparent; padding: var(--spacing-8) 0 var(--spacing-8) 14px; border-left: 2px solid var(--blu-l); }}
+div[data-testid="stMetric"] {{ background: transparent; padding: var(--spacing-8) 0; }}
 div[data-testid="stMetric"] [data-testid="stMetricLabel"] p {{
     font: 400 var(--text-caption)/1.4 var(--font) !important; color: var(--mut) !important;
 }}
@@ -484,7 +479,7 @@ div[data-testid="stSlider"] [data-testid="stSliderTickBarMin"],
 div[data-testid="stSlider"] [data-testid="stSliderTickBarMax"] {{ color: var(--dim) !important; font-family: var(--mono) !important; }}
 div[data-testid="stAlert"] {{
     background: var(--glass) !important; border: none;
-    border-left: 2px solid var(--blu-l); border-radius: 0;
+    border-radius: 0;
 }}
 div[data-testid="stAlert"] p {{ color: var(--ink) !important; font-size: 14px; }}
 div[data-testid="stCaptionContainer"] p {{ color: var(--mut) !important; font-size: 13px !important; }}
@@ -514,7 +509,7 @@ iframe {{ border-radius: 0 !important; }}
 .sect h2::before {{
     content: counter(sect, decimal-leading-zero);
     font: 300 14px/1 var(--mono); font-style: normal; color: var(--ink); letter-spacing: 0;
-    padding: 8px 14px 8px 16px; background: linear-gradient(100deg, var(--red) 0 12px, var(--bg) 12px 14px, var(--blu) 14px);
+    padding: 8px 14px 8px 12px; background: var(--blu);
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }}
 .sect h2::after {{
@@ -537,7 +532,7 @@ table.sheet th {{
     background: rgba(17,18,24,0.97); color: var(--mut);
     font: 400 var(--text-caption)/1.5 var(--font);
     text-align: left; padding: 12px 16px;
-    border-bottom: 2px solid var(--blu); white-space: nowrap;
+    border-bottom: 1px solid var(--line); white-space: nowrap;
 }}
 table.sheet td {{
     font: 300 13.5px/1.5 var(--mono); letter-spacing: -0.01em;
@@ -570,7 +565,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
 /* ---------- model page: frosted square cards ---------- */
 .mcard {{
     background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-    border: 1px solid var(--line); border-top: 3px solid var(--blu); border-radius: 0;
+    border: 1px solid var(--line); border-radius: 0;
     padding: var(--card-padding); margin-top: var(--spacing-40);
 }}
 .mcard h3 {{ display: inline-block; transform: skewX(-8deg); transform-origin: left bottom; margin: 0 0 var(--spacing-28); font: 300 30px/1.15 var(--font);  color: var(--ink); }}
