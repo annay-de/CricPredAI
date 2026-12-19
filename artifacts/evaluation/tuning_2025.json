@@ -9,38 +9,32 @@
  "reference_rpo": 8.55416023303148,
  "deliveries": 17275,
  "log_loss_layers_off": 1.6573038453567375,
- "log_loss_layers_default": 1.6700016997750244,
- "log_loss_tuned": 1.6569638777009899,
+ "log_loss_layers_default": 1.658552240941968,
+ "log_loss_tuned": 1.6568086141696192,
  "log_loss_single_layer": {
-  "season_shape": 1.6614446059789223,
-  "matchup": 1.6606061413614777,
-  "position": 1.6584629442136725,
-  "chase": 1.657786974502916,
-  "style": 1.6575120101273446,
-  "head_to_head": 1.6573151775882322,
-  "environment": 1.6581850891713756
+  "style": 1.6581635332009672,
+  "head_to_head": 1.6574449347928946,
+  "environment": 1.6612791597182497,
+  "venue": 1.6573902748407778
  },
  "strengths": {
-  "season_shape": 0.0,
-  "matchup": 0.0,
-  "position": 0.0,
-  "chase": 0.0,
   "style": 0.25,
-  "head_to_head": 0.25,
-  "environment": 0.25
+  "head_to_head": 0.0,
+  "environment": 0.25,
+  "venue": 0.25
  },
  "class_bias": {
   "0": 1.0,
-  "1": 1.05464,
-  "2": 0.90292,
-  "3": 0.64879,
-  "4": 1.02523,
-  "6": 1.00111,
-  "W": 0.91173,
-  "WD": 1.03665,
-  "NB": 0.75511,
-  "LB": 0.90904,
-  "B": 0.68905
+  "1": 1.05225,
+  "2": 0.91793,
+  "3": 0.71123,
+  "4": 1.02481,
+  "6": 0.94836,
+  "W": 0.906,
+  "WD": 1.04105,
+  "NB": 0.76817,
+  "LB": 0.89173,
+  "B": 0.68906
  },
- "log_loss_tuned_with_bias": 1.6553947231289665
+ "log_loss_tuned_with_bias": 1.655273034320854
 }

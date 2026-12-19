@@ -97,16 +97,23 @@ log loss by 0.0002 but pushed big hitters further below their real sixes, so it
 was left out. Big hitters are, if anything, slightly under-predicted (the top
 quarter hit 10% more sixes than predicted in 2026).
 
-**2026 holdout, first innings** (73 matches, models trained before 2026):
+**Accuracy, version 8 v version 9.** Each season is judged by models trained
+only on earlier seasons (2025 also set the layer strengths and calibration, so
+it is not independent). First innings:
 
-| | Version 8 | Version 9 |
-| --- | --- | --- |
-| Bias | +2.0 | +0.3 |
-| MAE | 30.0 | 30.1 |
-| 80% band hit | 79.5% | 79.5% |
-| CRPS | 20.71 | 20.76 |
-| Win Brier | 0.240 | 0.238 |
-| Win log loss | 0.674 | 0.668 |
+| Season | Predicted (actual) | 80% band hit | CRPS | Win Brier |
+| --- | --- | --- | --- | --- |
+| 2024 | 176.8 v 174.7 (189.6) | 73% v 69% | 22.37 v 22.90 | 0.268 v 0.268 |
+| 2025 | 190.4 v 189.5 (190.5) | 79% v 76% | 20.81 v 20.79 | 0.274 v 0.275 |
+| 2026 | 197.3 v 195.6 (195.3) | 79.5% v 79.5% | 20.71 v 20.76 | 0.240 v 0.238 |
+
+Totals and win probabilities are about as accurate as before; spreads are a
+little narrower (2024 and 2025 coverage fell 3-4 points). Swapping the learned
+bowling changes back to the old rules changed none of this (2024 CRPS 22.97,
+2025 20.77), so it comes from the fitted shapes and recalibration. Version 8's
+slightly wider spread rested on hand-set numbers, which version 9 removes by
+design. Across the 216 backtested matches (2024 to 2026) the simulated favourite
+won 54.0% (version 8: 50.7%).
 
 Big totals in 2026, expected from the simulations v actual: 240+ 8.0 v 10,
 260+ 3.0 v 1, 280+ 0.85 v 0, 300+ 0.19 v 0.

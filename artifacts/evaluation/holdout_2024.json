@@ -25,19 +25,19 @@
    "variant": "no_era_model",
    "model": "calibrated_blend",
    "layers": "all_layers",
-   "log_loss": 1.6773703174579329
+   "log_loss": 1.6741503967058404
   },
   {
    "variant": "no_era_model",
    "model": "calibrated_blend",
    "layers": "tuned_layers",
-   "log_loss": 1.6732514836277357
+   "log_loss": 1.6731140420856312
   },
   {
    "variant": "no_era_model",
    "model": "calibrated_blend",
    "layers": "tuned_calibrated",
-   "log_loss": 1.6760989411563767
+   "log_loss": 1.6763786515389458
   },
   {
    "variant": "no_era_model",
@@ -49,13 +49,13 @@
    "variant": "no_era_model",
    "model": "xgboost",
    "layers": "all_layers",
-   "log_loss": 1.6739612624135864
+   "log_loss": 1.6709121782713177
   },
   {
    "variant": "no_era_model",
    "model": "xgboost",
    "layers": "tuned_layers",
-   "log_loss": 1.670109369696844
+   "log_loss": 1.6697190634483803
   },
   {
    "variant": "no_era_model",
@@ -67,13 +67,13 @@
    "variant": "no_era_model",
    "model": "sgd_logistic",
    "layers": "all_layers",
-   "log_loss": 1.6885523483502018
+   "log_loss": 1.6879825050888888
   },
   {
    "variant": "no_era_model",
    "model": "sgd_logistic",
    "layers": "tuned_layers",
-   "log_loss": 1.6871949134275652
+   "log_loss": 1.6869329864880713
   },
   {
    "variant": "no_era_model",
@@ -85,42 +85,64 @@
    "variant": "no_era_model",
    "model": "baseline_prior",
    "layers": "all_layers",
-   "log_loss": 1.7045439047395525
+   "log_loss": 1.707314019357537
   },
   {
    "variant": "no_era_model",
    "model": "baseline_prior",
    "layers": "tuned_layers",
-   "log_loss": 1.7069868969497333
+   "log_loss": 1.7059400233210529
   }
  ],
  "match_level": {
   "no_era_model": {
    "matches": 71,
    "mean_actual_first": 189.59154929577466,
-   "mean_predicted_first": 176.8483802816901,
-   "bias_first": -12.74316901408451,
-   "mae_first": 30.384859154929575,
-   "coverage_80": 0.7323943661971831,
-   "crps_first": 22.367158802816896,
-   "win_brier": 0.2682901408450703,
-   "win_log_loss": 0.7331299877039782,
-   "win_accuracy": 0.4507042253521127,
+   "mean_predicted_first": 174.7262676056338,
+   "bias_first": -14.865281690140847,
+   "mae_first": 31.080492957746483,
+   "coverage_80": 0.6901408450704225,
+   "crps_first": 22.901531338028168,
+   "win_brier": 0.26825704225352104,
+   "win_log_loss": 0.7337766048185597,
+   "win_accuracy": 0.5070422535211268,
    "first_innings_shape": {
     "wkts": {
-     "predicted": 5.662605633802817,
+     "predicted": 5.6721126760563365,
      "actual": 6.408450704225352
     },
     "fours": {
-     "predicted": 14.724225352112674,
+     "predicted": 14.53169014084507,
      "actual": 15.408450704225352
     },
     "sixes": {
-     "predicted": 7.828450704225353,
+     "predicted": 7.562887323943662,
      "actual": 9.211267605633802
     }
    },
-   "settled_matches": 71
+   "settled_matches": 71,
+   "extremes": {
+    "220": {
+     "expected": 6.09,
+     "actual": 14
+    },
+    "240": {
+     "expected": 1.65,
+     "actual": 7
+    },
+    "260": {
+     "expected": 0.36,
+     "actual": 5
+    },
+    "280": {
+     "expected": 0.08,
+     "actual": 1
+    },
+    "300": {
+     "expected": 0.03,
+     "actual": 0
+    }
+   }
   },
   "baselines": {
    "coin_flip_brier": 0.25,
@@ -135,30 +157,34 @@
  "strengths": {
   "full": {},
   "no_era_model": {
-   "season_shape": 0.0,
-   "matchup": 0.0,
-   "position": 0.0,
-   "chase": 0.0,
    "style": 0.25,
-   "head_to_head": 0.25,
-   "environment": 0.25
+   "head_to_head": 0.0,
+   "environment": 0.25,
+   "venue": 0.25
   }
  },
- "note": "unseen",
+ "note": "model trained before 2024",
  "players": {
   "bat": {
    "players": 129,
-   "correlation": 0.9069553637951057,
-   "mae_per_match": 4.355001322912659,
-   "total_predicted": 21827.93,
+   "correlation": 0.9060428146403967,
+   "mae_per_match": 4.3811303928091725,
+   "total_predicted": 21562.54,
    "total_actual": 23661.0
   },
   "bowl": {
    "players": 69,
-   "correlation": 0.5620351928570966,
-   "mae_per_match": 0.3972141659668834,
-   "total_predicted": 673.625,
-   "total_actual": 700.0
+   "correlation": 0.5944734078492059,
+   "mae_per_match": 0.373876322449692,
+   "total_predicted": 671.1450000000001,
+   "total_actual": 707.0
+  },
+  "six": {
+   "players": 129,
+   "correlation": 0.7926088393498897,
+   "mae_per_match": 0.3405510241266055,
+   "total_predicted": 973.69,
+   "total_actual": 1220.0
   }
  }
 }
