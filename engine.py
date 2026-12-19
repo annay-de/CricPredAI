@@ -9,11 +9,13 @@ running seed s alone reproduces simulation s of a batch.
 The engine also carries everything the user can control:
 
 - rules: match length, Impact Player substitution, super over
-- era: scoring environment and Impact Player era fed to the model
-- conditions: pitch, dew, boundary size
-- tactics: batting intent per phase, manual bowling plans
-- players: form per player, batting order, bowling pool
+- era: the scoring environment of a season, an era or all time
+- ground: how the venue plays beyond the model (learned, tested)
+- tactics: manual bowling plans
+- players: batting order and bowling pool
 - situations: start the chase from any score, wickets and balls
+
+Only effects learned from data and tested on unseen seasons are applied.
 """
 from __future__ import annotations
 
@@ -26,19 +28,15 @@ import pandas as pd
 
 from data_pipeline import (
     OUTCOMES,
-    PACE_KINDS,
-    SPIN_KINDS,
     canonicalize_team,
     canonicalize_venue,
     load_player_styles,
 )
+from elasticity import shape_vector
 from probability import calibrated_blend, empirical_array, normalize_array
+from bowling_model import LearnedAllocator
 from simulator import (
     DEFAULT_DISMISSAL_PROBABILITIES,
-    BowlingAllocator,
-    apply_batting_position,
-    apply_player_matchup,
-    apply_simulation_calibration,
     bowling_quota,
     phase_for_over,
 )
@@ -46,11 +44,7 @@ from simulator import (
 IDX = {outcome: index for index, outcome in enumerate(OUTCOMES)}
 N_OUT = len(OUTCOMES)
 LEGAL = np.array([o not in {"WD", "NB"} for o in OUTCOMES])
-RUN_SHAPE = {"0": -0.65, "1": 0.35, "2": 0.75, "3": 0.75, "4": 1.15, "6": 1.40}
 PHASES = ["powerplay", "middle", "death"]
-
-PITCHES = ["balanced", "flat", "green", "dry", "slow"]
-BOUNDARIES = ["normal", "short", "long"]
 
 
 @dataclass
@@ -65,8 +59,7 @@ class TeamPlan:
     # match in place of the replaced player (covers a mid-innings batting swap).
     impact_when: str = "break"
     impact_bowls: bool = False
-    form: Dict[str, float] = field(default_factory=dict)
-    intent: tuple = (0.0, 0.0, 0.0)
+    captain: Optional[str] = None
     bowling_plan: Dict[int, str] = field(default_factory=dict)
 
 
@@ -79,14 +72,14 @@ class Conditions:
     impact_rule: bool = True
     impact_era: int = 1
     env_rpo: float = 9.6
-    pitch: str = "balanced"
-    dew: bool = False
-    boundaries: str = "normal"
     super_over: bool = True
     # Optional chase situation: {"target", "runs", "wickets", "balls"}.
     situation: Optional[dict] = None
     # Ground effect chosen by the user; None keeps the tuned strength.
     venue_strength: Optional[float] = None
+    # Legends: every player at their peak (legends.py), grounds as they have
+    # played across all eras.
+    legends: bool = False
 
 
 @dataclass
@@ -97,9 +90,8 @@ class Side:
     order: List[str]
     pool: List[str]
     fielders: List[str]
-    form: Dict[str, float]
-    intent: tuple
     plan: Dict[int, str]
+    captain: Optional[str] = None
 
 
 def lineups(team: TeamPlan, bats_first: bool, impact_rule: bool) -> tuple[Side, Side]:
@@ -119,8 +111,8 @@ def lineups(team: TeamPlan, bats_first: bool, impact_rule: bool) -> tuple[Side, 
         and team.impact_out in team.xi
         and team.impact_in not in team.xi
     )
-    batting = Side(team.name, order, pool, fielders, team.form, team.intent, team.bowling_plan)
-    bowling = Side(team.name, order, pool, fielders, team.form, team.intent, team.bowling_plan)
+    batting = Side(team.name, order, pool, fielders, team.bowling_plan, team.captain)
+    bowling = Side(team.name, order, pool, fielders, team.bowling_plan, team.captain)
     if not swap:
         return batting, bowling
     sub, out = team.impact_in, team.impact_out
@@ -133,42 +125,22 @@ def lineups(team: TeamPlan, bats_first: bool, impact_rule: bool) -> tuple[Side, 
         new_pool = [p for p in pool if p != out]
         if (team.impact_bowls or sub in team.bowlers) and sub not in new_pool:
             new_pool.append(sub)
-        side = Side(team.name, new_order, new_pool, swapped_fielders, team.form, team.intent, team.bowling_plan)
+        side = Side(team.name, new_order, new_pool, swapped_fielders, team.bowling_plan, team.captain)
         return side, side
     if bats_first:
         # Team bowls second: the substitute joins the attack.
         swapped_pool = [p for p in pool if p != out]
         if sub not in swapped_pool:
             swapped_pool.append(sub)
-        bowling = Side(team.name, order, swapped_pool, swapped_fielders, team.form, team.intent, team.bowling_plan)
+        bowling = Side(team.name, order, swapped_pool, swapped_fielders, team.bowling_plan, team.captain)
     else:
         # Team bats second: the substitute takes a place in the order.
         slot = team.impact_bat_at or (order.index(out) + 1)
         remaining = [p for p in order if p != out]
         slot = int(np.clip(slot, 1, len(remaining) + 1))
         new_order = remaining[: slot - 1] + [sub] + remaining[slot - 1:]
-        batting = Side(team.name, new_order, pool, swapped_fielders, team.form, team.intent, team.bowling_plan)
+        batting = Side(team.name, new_order, pool, swapped_fielders, team.bowling_plan, team.captain)
     return batting, bowling
-
-
-def known_players(models: dict, meta: dict) -> set:
-    """Players whose identity the outcome model learned (it may have been trained
-    on other leagues too). Falls back to the IPL player list."""
-    known: set = set()
-    for model in models.values():
-        maps = getattr(model, "category_maps", None)
-        features = getattr(model, "categorical_features", None)
-        if not maps or not features:
-            continue
-        for feature in ("batter", "bowler"):
-            if feature in features:
-                known.update(maps[features.index(feature)][0].keys())
-        break
-    # IPL players are always known: their identity also enters through the
-    # empirical priors, even when too rare for the model's own encoder.
-    roles = meta.get("roles", {})
-    known |= {p for p in meta.get("players", []) if not roles.get(p, {}).get("scouted")}
-    return known
 
 
 def player_style(name: str, meta: dict) -> dict:
@@ -180,37 +152,25 @@ def player_style(name: str, meta: dict) -> dict:
     return {"hand": hand, "kind": kind}
 
 
+# Strengths are tuned on a season the models never saw (tune_layers.py).
 DEFAULT_STRENGTHS = {
-    "season_shape": 0.0,
-    "matchup": 1.0,
-    "position": 1.0,
-    "chase": 1.0,
     "style": 1.0,
     "head_to_head": 1.0,
     "environment": 0.0,
     "venue": 0.0,
 }
-# Layers with fixed strength 1: not learnable from history.
-FIXED_LAYERS = ["unknown_player", "era_shift", "class_bias", "sim_calibration"]
+# Layers with fixed strength 1: the chosen era, and calibrations fitted to data.
+FIXED_LAYERS = ["era_shift", "class_bias", "sim_calibration", "legend"]
 TUNABLE_LAYERS = list(DEFAULT_STRENGTHS)
-# Exponent on the run-shape multiplier that makes expected runs scale
-# roughly in proportion to the run-rate ratio (calibrated numerically).
-ERA_SHIFT_EXPONENT = 1.25
 
 
-def season_shape_log(meta: dict) -> np.ndarray:
-    """Log ratio of the latest season's outcome mix to the profile's mix.
-
-    Captures shifts the run rate alone misses (more sixes, fewer twos)."""
-    seasons = meta.get("season_freq") or {}
-    reference = meta.get("reference_freq") or {}
-    if not seasons or not reference:
-        return np.zeros(N_OUT)
-    latest = seasons[max(seasons, key=int)]
-    values = np.log(
-        np.array([max(1e-5, float(latest.get(o, 0.0))) / max(1e-5, float(reference.get(o, 0.0))) for o in OUTCOMES])
-    )
-    return values - values.mean()
+def elasticity(meta: dict, kind: str) -> dict:
+    """How a scoring change spreads over outcomes, fitted from data
+    (elasticity.py): "season", "batter" or "bowler"."""
+    table = (meta.get("outcome_elasticity") or {}).get(kind)
+    if not table:
+        raise ValueError(f"metadata has no fitted outcome elasticity for {kind!r}; retrain the artifacts")
+    return table
 
 
 def forecast_rpo(meta: dict) -> float:
@@ -224,20 +184,10 @@ def forecast_rpo(meta: dict) -> float:
 
 def layer_strengths(meta: dict) -> Dict[str, float]:
     strengths = dict(DEFAULT_STRENGTHS)
-    strengths["matchup"] = float(meta.get("matchup_adjustment_strength", 1.0))
-    strengths["position"] = float(meta.get("batting_position_adjustment_strength", 1.0))
-    strengths.update({k: float(v) for k, v in (meta.get("layer_strengths") or {}).items()})
+    strengths.update({k: float(v) for k, v in (meta.get("layer_strengths") or {}).items() if k in DEFAULT_STRENGTHS})
     for layer in FIXED_LAYERS:
         strengths[layer] = 1.0
     return strengths
-
-
-def _shape(run_multiplier: float, wicket_multiplier: float) -> np.ndarray:
-    factor = np.ones(N_OUT)
-    for outcome, power in RUN_SHAPE.items():
-        factor[IDX[outcome]] = run_multiplier ** power
-    factor[IDX["W"]] = wicket_multiplier
-    return factor
 
 
 class Context:
@@ -251,16 +201,10 @@ class Context:
         self.priors = models.get("baseline_prior", {})
         self.venue = canonicalize_venue(conditions.venue)
         self._styles: Dict[str, dict] = {}
-        self._unit_meta = dict(
-            meta,
-            matchup_adjustment_strength=1.0,
-            batting_position_adjustment_strength=1.0,
-        )
         self.strengths = layer_strengths(meta)
         if conditions.venue_strength is not None:
             self.strengths["venue"] = float(conditions.venue_strength)
         self.non_striker_run_out = float(meta.get("run_out_non_striker_share", 0.475))
-        self.known_players = known_players(models, meta)
         self._factor: Dict[tuple, np.ndarray] = {}
         self._empirical: Dict[tuple, np.ndarray] = {}
         self.extra_tables = {}
@@ -304,49 +248,39 @@ class Context:
         strength s contributes s times its log multiplier. Strengths are tuned
         on a season the models did not see (tune_layers.py).
         """
-        unit = self._unit_meta
-        uniform = {o: 1.0 / N_OUT for o in OUTCOMES}
-
-        def as_log(probabilities: dict) -> np.ndarray:
-            values = np.log(np.array([probabilities[o] for o in OUTCOMES]) * N_OUT)
-            return values - values.mean()
-
-        batter_part = as_log(apply_player_matchup(uniform, batter, "\u2205", unit))
-        bowler_part = as_log(apply_player_matchup(uniform, "\u2205", bowler, unit))
-        batter_known = batter in self.known_players
-        bowler_known = bowler in self.known_players
-        logs = {
-            # Players the outcome model knows: tuned (their identity is
-            # already in the model, so this mostly double-counts).
-            "matchup": batter_part * batter_known + bowler_part * bowler_known,
-            # Players the model has never seen (scouted, world, manual): their
-            # role profile is the only source of skill, so always applied.
-            "unknown_player": batter_part * (not batter_known) + bowler_part * (not bowler_known),
-            "position": as_log(apply_batting_position(uniform, batter, position, unit)),
-            "chase": as_log(apply_simulation_calibration(uniform, innings, unit)),
-        }
+        bat_shape, bowl_shape = elasticity(self.meta, "batter"), elasticity(self.meta, "bowler")
+        season_shape = elasticity(self.meta, "season")
+        logs: Dict[str, np.ndarray] = {}
         kind = self.style(bowler)["kind"]
         hand = self.style(batter)["hand"]
         matchups = self.meta.get("style_matchups", {})
         style = np.zeros(N_OUT)
         batter_vs = matchups.get("batters", {}).get(batter, {}).get(kind)
         if batter_vs:
-            style += np.log(_shape(float(batter_vs[0]), float(batter_vs[1])))
+            style += shape_vector(bat_shape, float(batter_vs[0]), float(batter_vs[1]))
         bowler_vs = matchups.get("bowlers", {}).get(bowler, {}).get(hand)
         if bowler_vs:
-            style += np.log(_shape(float(bowler_vs[0]), float(bowler_vs[1])))
+            style += shape_vector(bowl_shape, float(bowler_vs[0]), float(bowler_vs[1]))
         logs["style"] = style
         pair = self.meta.get("head_to_head", {}).get(f"{batter}||{bowler}")
-        logs["head_to_head"] = np.log(_shape(float(pair[0]), float(pair[1]))) if pair else np.zeros(N_OUT)
+        logs["head_to_head"] = shape_vector(bat_shape, float(pair[0]), float(pair[1])) if pair else np.zeros(N_OUT)
         reference = float(self.meta.get("reference_rpo", 0.0) or 0.0)
         forecast = forecast_rpo(self.meta)
         if reference > 0 and forecast > 0:
             # Tuned: how far next season's environment sits from the profile's.
-            logs["environment"] = np.log(_shape(forecast / reference, 1.0))
+            logs["environment"] = shape_vector(season_shape, forecast / reference, 1.0)
         else:
             logs["environment"] = np.zeros(N_OUT)
-        logs["season_shape"] = season_shape_log(self.meta)
         logs["venue"] = self.venue_log(self.venue)
+        logs["legend"] = np.zeros(N_OUT)
+        if self.cond.legends:
+            peaks = self.meta.get("legends") or {}
+            bat = peaks.get("batters", {}).get(batter)
+            bowl = peaks.get("bowlers", {}).get(bowler)
+            if bat:
+                logs["legend"] += shape_vector(bat_shape, float(bat["run"]), float(bat["out"]))
+            if bowl:
+                logs["legend"] += shape_vector(bowl_shape, float(bowl["run"]), float(bowl["out"]))
         # Simulation-level calibration: multipliers set so simulated innings
         # match real fours, sixes and wickets on a held-out season.
         sim_cal = self.meta.get("sim_calibration") or {}
@@ -354,10 +288,11 @@ class Context:
         bias = self.meta.get("class_bias") or {}
         logs["class_bias"] = np.log(np.array([float(bias.get(o, 1.0)) for o in OUTCOMES]))
         if forecast > 0:
-            # User's era choice relative to the forecast, at full strength:
-            # a run rate 10% higher yields about 10% more runs.
-            ratio = float(self.cond.env_rpo) / forecast
-            logs["era_shift"] = np.log(_shape(ratio ** ERA_SHIFT_EXPONENT, 1.0))
+            # The chosen era relative to the forecast, spread over outcomes the
+            # way real seasons moved between low and high scoring.
+            # era_shift_scale: fitted so simulated totals track real season averages.
+            scale = float(self.meta.get("era_shift_scale", 1.0))
+            logs["era_shift"] = scale * shape_vector(season_shape, float(self.cond.env_rpo) / forecast, 1.0)
         else:
             logs["era_shift"] = np.zeros(N_OUT)
         return logs
@@ -365,12 +300,16 @@ class Context:
     def venue_log(self, venue: str) -> np.ndarray:
         """How the ground plays beyond the model: observed v predicted outcome
         rates there over recent seasons, shrunk (venue_effects.py)."""
-        effect = (self.meta.get("venue_effects") or {}).get(venue)
+        key = "venue_effects_all" if self.cond.legends and self.meta.get("venue_effects_all") else "venue_effects"
+        effect = (self.meta.get(key) or {}).get(venue)
         if not effect:
             return np.zeros(N_OUT)
         return np.array([float(effect.get(o, 0.0)) for o in OUTCOMES])
 
     def form(self, name: str, key: str) -> float:
+        if self.cond.legends:
+            # Legends play at their peak, not at their latest form.
+            return np.nan
         return float(self.meta.get("form", {}).get(name, {}).get(key, np.nan))
 
     def style(self, name: str) -> dict:
@@ -437,47 +376,6 @@ class Context:
         for name, values in logs.items():
             total += self.strengths.get(name, 1.0) * values
         factor = np.exp(total)
-        kind = self.style(bowler)["kind"]
-
-        # Form: one value per player, -3 (poor) to +3 (hot).
-        bat_form = float(batting.form.get(batter, 0.0))
-        bowl_form = float(bowling.form.get(bowler, 0.0))
-        if bat_form:
-            factor *= _shape(1.0 + 0.045 * bat_form, max(0.5, 1.0 - 0.06 * bat_form))
-        if bowl_form:
-            factor *= _shape(max(0.5, 1.0 - 0.04 * bowl_form), 1.0 + 0.06 * bowl_form)
-
-        # Conditions.
-        cond = self.cond
-        pace = kind in PACE_KINDS
-        spin = kind in SPIN_KINDS
-        if cond.pitch == "flat":
-            factor *= _shape(1.07, 0.92)
-        elif cond.pitch == "green":
-            factor *= _shape(0.94, 1.16) if pace else _shape(1.01, 0.96) if spin else _shape(0.97, 1.06)
-        elif cond.pitch == "dry":
-            factor *= _shape(0.92, 1.16) if spin else _shape(1.02, 0.97) if pace else _shape(0.97, 1.06)
-        elif cond.pitch == "slow":
-            factor *= _shape(0.94, 1.03)
-        if cond.dew and innings == 2:
-            factor *= _shape(1.06, 0.90) if spin else _shape(1.03, 0.97)
-            factor[IDX["WD"]] *= 1.15
-        if cond.boundaries == "short":
-            factor[IDX["4"]] *= 1.06
-            factor[IDX["6"]] *= 1.25
-        elif cond.boundaries == "long":
-            factor[IDX["4"]] *= 0.97
-            factor[IDX["6"]] *= 0.78
-            factor[IDX["2"]] *= 1.10
-
-        # Batting intent for the phase, -2 (watchful) to +2 (all-out attack).
-        intent = float(batting.intent[PHASES.index(phase)]) if batting.intent else 0.0
-        if intent:
-            factor[IDX["4"]] *= 1.0 + 0.07 * intent
-            factor[IDX["6"]] *= 1.0 + 0.13 * intent
-            factor[IDX["0"]] *= 1.0 - 0.04 * intent
-            factor[IDX["1"]] *= 1.0 - 0.01 * intent
-            factor[IDX["W"]] *= 1.0 + 0.09 * intent
         factor = np.clip(factor, 1e-6, None)
         self._factor[key] = factor
         return factor
@@ -531,17 +429,21 @@ def simulate_innings_batch(
     B = len(order)
     total_balls = int(overs) * 6
     max_wickets = min(max_wickets, B - 1)
-    allocator = BowlingAllocator(pool, ctx.meta, overs=overs)
     quota = bowling_quota(overs)
+    allocator = LearnedAllocator(pool, ctx.meta, overs=overs, captain=bowling.captain, quota=quota, plan=bowling.plan)
     pool_index = {name: i for i, name in enumerate(pool)}
 
     max_steps = total_balls * 3 + 30
     uniforms = np.empty((n, max_steps))
     extras = np.empty((n, max_steps, 3))
+    choice_u = np.empty((n, int(overs) + 1))
     for i, seed in enumerate(seeds):
         rng = np.random.default_rng([int(seed), int(innings), int(stream)])
         uniforms[i] = rng.random(max_steps)
         extras[i] = rng.random((max_steps, 3))
+        choice_u[i] = np.random.default_rng([int(seed), int(innings), int(stream), 7]).random(int(overs) + 1)
+    sequences: List[List[str]] = [[] for _ in range(n)]
+    openers: List[set] = [set() for _ in range(n)]
 
     runs = np.zeros(n, dtype=int)
     wickets = np.zeros(n, dtype=int)
@@ -582,18 +484,22 @@ def simulate_innings_batch(
             bat_out[:, b_index] = True
         legal_in_over[:] = start_balls % 6
         used: Dict[str, int] = {}
-        prev = None
+        sequence: List[str] = []
         for over_number in range(start_balls // 6):
-            chosen = allocator.choose(over_number, used, prev, bowling.plan.get(over_number))
+            chosen = allocator.choose(over_number, used, sequence, planned=bowling.plan.get(over_number))
             used[chosen] = used.get(chosen, 0) + 1
-            prev = chosen
+            sequence.append(chosen)
             bowl_balls[:, pool_index[chosen]] += 6
         if start_balls % 6:
-            chosen = allocator.choose(start_balls // 6, used, prev, bowling.plan.get(start_balls // 6))
+            chosen = allocator.choose(start_balls // 6, used, sequence, planned=bowling.plan.get(start_balls // 6))
             bowler[:] = pool_index[chosen]
             bowl_balls[:, pool_index[chosen]] += start_balls % 6
-            prev = chosen
+            sequence.append(chosen)
+        prev = sequence[-1] if sequence else None
         prev_bowler[:] = pool_index[prev] if prev else -1
+        for i in range(n):
+            sequences[i] = list(sequence)
+            openers[i] = set(sequence[:2])
         for over_number in range(start_balls // 6):
             progression[:, over_number] = int(round(start_runs * (over_number + 1) / max(1, start_balls // 6)))
 
@@ -623,10 +529,17 @@ def simulate_innings_batch(
         # Pick a bowler for sims starting a new over.
         for i in active:
             if bowler[i] < 0:
-                over_number = balls[i] // 6
+                over_number = int(balls[i] // 6)
                 used = {pool[j]: int(bowl_balls[i, j] // 6) for j in range(P)}
-                prev = pool[prev_bowler[i]] if prev_bowler[i] >= 0 else None
-                chosen = allocator.choose(over_number, used, prev, bowling.plan.get(int(over_number)))
+                runs_by = {pool[j]: int(bowl_runs[i, j]) for j in range(P)}
+                wkts_by = {pool[j]: int(bowl_wkts[i, j]) for j in range(P)}
+                at_crease = (order[striker[i]], order[non_striker[i]] if non_striker[i] < B else order[striker[i]])
+                lefties = sum(ctx.style(p)["hand"] == "left" for p in at_crease)
+                chosen = allocator.choose(over_number, used, sequences[i], runs_by, wkts_by, openers[i], lefties,
+                                          planned=bowling.plan.get(over_number), u=float(choice_u[i, min(over_number, int(overs))]))
+                sequences[i].append(chosen)
+                if over_number < 2:
+                    openers[i].add(chosen)
                 bowler[i] = pool_index[chosen]
                 over_runs[i] = 0
                 over_wkts[i] = 0
@@ -1018,13 +931,13 @@ def _super_over_side(side: Side, ctx: Context, batting: bool) -> Side:
     roles = ctx.meta.get("roles", {})
     if batting:
         ranked = sorted(side.order, key=lambda p: float(roles.get(p, {}).get("batting_score", -9)), reverse=True)
-        return Side(side.name, ranked[:3], side.pool, side.fielders, side.form, (1.5, 1.5, 1.5), {})
+        return Side(side.name, ranked[:3], side.pool, side.fielders, {}, side.captain)
     ranked = sorted(
         side.pool,
         key=lambda p: float(roles.get(p, {}).get("bowling_phases", {}).get("death", {}).get("selection_score", -9)),
         reverse=True,
     )
-    return Side(side.name, side.order, ranked[:1], side.fielders, side.form, side.intent, {})
+    return Side(side.name, side.order, ranked[:1], side.fielders, {}, side.captain)
 
 
 def simulate_match_batch(

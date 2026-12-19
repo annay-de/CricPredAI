@@ -45,7 +45,7 @@ except Exception:
     HAS_XGB = False
 
 ROOT = Path(__file__).resolve().parent
-PREPARED_CACHE_SCHEMA = 5
+PREPARED_CACHE_SCHEMA = 6
 DEFAULT_DATA_CANDIDATES = [
     ROOT / "Data" / "ipl_dataset",
     ROOT / "Data" / "IPL.csv",
@@ -1068,6 +1068,24 @@ def train_profile(
     metadata["season_environment"] = {
         str(season): values for season, values in season_environment(df).items()
     }
+    from elasticity import fit_all
+
+    metadata["outcome_elasticity"] = fit_all(df, metadata["season_freq"], metadata["season_environment"])
+    # Everything the simulator needs beyond the outcome model, built only from
+    # the data this profile was trained on (df stops at --cutoff).
+    import legends
+    from bowling_model import build_production
+
+    metadata["legends"] = legends.build(df)
+    # fitted with era_calibration.py: simulated totals follow real season averages
+    metadata["era_shift_scale"] = 0.75
+    captains_path = Path(__file__).resolve().parent / "Data" / "match_captains.csv"
+    captains = pd.read_csv(captains_path, dtype=str).fillna("") if captains_path.exists() else None
+    raw_ipl = load_dataset_source(data_path)
+    if cutoff:
+        raw_ipl = raw_ipl[pd.to_datetime(raw_ipl["date"]) < pd.Timestamp(cutoff)]
+    print("Fitting the bowling-change model...", flush=True)
+    metadata["bowling_choice"] = build_production(raw_ipl, captains)
     empirical_calibration = empirical_matrix(priors, calibration[FEATURES])
     empirical_test = empirical_matrix(priors, test[FEATURES])
     report = [metrics("baseline_prior", test["outcome"], empirical_test)]
@@ -1214,14 +1232,7 @@ def train_profile(
             "recency_weight_half_life_years": HALF_LIFE_YEARS if profile == "modern" else None,
             "extra_training_rows": int(len(extra)) if extra is not None else 0,
             "equal_weight_lifetime_data": profile in ("lifetime", "world"),
-            "matchup_adjustment_strength": 1.0,
-            "batting_position_adjustment_strength": 1.0,
             "bowling_phase_selection_strength": 1.0,
-            "simulation_calibration": {
-                "target_chase_win_rate": 0.5454,
-                "chase_scoring_multiplier": 0.976,
-                "chase_wicket_multiplier": 1.05,
-            },
         }
     )
     (staging_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")

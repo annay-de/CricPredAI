@@ -93,7 +93,22 @@ def team_from_match(frame: pd.DataFrame, team: str, roster: list[str], meta: dic
 
         squad = list(dict.fromkeys(order + [p for p in roster if p not in order]))
         pool = resolve_bowling_options(squad, None, meta)
-    return TeamPlan(team, order, pool)
+    return TeamPlan(team, order, pool, captain=match_captain(str(frame["match_id"].iloc[0]), team))
+
+
+_CAPTAINS: dict | None = None
+
+
+def match_captain(match_id: str, team: str) -> str | None:
+    """The side's captain in that match (known before it starts)."""
+    global _CAPTAINS
+    if _CAPTAINS is None:
+        path = ROOT / "Data" / "match_captains.csv"
+        _CAPTAINS = {}
+        if path.exists():
+            frame = pd.read_csv(path, dtype=str).fillna("")
+            _CAPTAINS = {(r.match_id, r.team): r.captain for r in frame.itertuples(index=False) if r.captain}
+    return _CAPTAINS.get((match_id, team))
 
 
 def ball_level(frame, artifacts: Path, full_frame, season, strengths: dict, label: str, bias: dict | None = None) -> tuple[list[dict], dict]:
@@ -202,6 +217,13 @@ def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> p
             projected = player_projections(batch)
             actual_runs = match.groupby("batter")["runs_batter"].sum()
             actual_wkts = match.groupby("bowler")["_bowler_wicket"].sum()
+            actual_six = match[match["runs_batter"] == 6].groupby("batter").size()
+            actual_balls = match.groupby("batter")["_ball_faced"].sum()
+            for inn in (batch.first, batch.second):
+                for k, name in enumerate(inn.order):
+                    PLAYER_ROWS.append({"match_id": match_id, "player": name, "kind": "six",
+                                        "predicted": float(inn.bat_6s[:, k].mean()), "actual": float(actual_six.get(name, 0)),
+                                        "pred_balls": float(inn.bat_balls[:, k].mean()), "balls": float(actual_balls.get(name, 0))})
             for row in projected.itertuples(index=False):
                 if row.kind == "bat":
                     PLAYER_ROWS.append({"match_id": match_id, "player": row.Player, "kind": "bat",
@@ -231,6 +253,7 @@ def match_level(frame, rosters, models, meta, model_name, era, sims, label) -> p
                 "pred_second": float(batch.second.runs.mean()),
                 "actual_second": int(second["runs_total"].sum()),
                 "crps": crps(totals, actual_first),
+                **{f"p_ge_{t}": float(np.mean(totals >= t)) for t in (220, 240, 260, 280, 300)},
                 "p_first": p_first,
                 "first_won": outcome,
             }
@@ -259,6 +282,10 @@ def summarise(table: pd.DataFrame) -> dict:
             for key in ("wkts", "fours", "sixes")
         },
         "settled_matches": int(len(settled)),
+        "extremes": {
+            str(t): {"expected": round(float(table[f"p_ge_{t}"].sum()), 2), "actual": int((table["actual_first"] >= t).sum())}
+            for t in (220, 240, 260, 280, 300) if f"p_ge_{t}" in table
+        },
     }
 
 

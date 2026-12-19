@@ -39,12 +39,90 @@ The resource-allocation problem: a franchise has a squad of ~20 players and must
 
 ---
 
+## What changed in version 9
+
+**Only data-based effects.** Every adjustment to a ball is learned from data and
+tested on a season the models never saw. Everything else was removed:
+
+- Removed hand-set settings: batting intent, pitch, dew, boundary size and the
+  manual form column. None can be learned from scorecards, and each moved
+  results as much as the model itself (intent took the same match from 189 to
+  232 runs). The model's own recent form, learned from real matches, stays.
+- Removed the Scout (ESPNcricinfo search, world lookup, signed players). Only
+  IPL players can be picked. Other leagues still train the model.
+- Removed dead code: the old one-ball-at-a-time simulator, and the
+  batting-position, matchup and chase adjustments that tuning had set to zero.
+
+**Fitted instead of assumed** (`elasticity.py`). When scoring moves (an era, the
+scoring environment, a style matchup), how the change spreads over dots, ones,
+twos, fours and sixes is now measured from real seasons and players. Higher-
+scoring eras and faster batters get there almost entirely through sixes, with
+fewer singles and twos; the old hand-set shape had singles and twos rising.
+
+**Bowling changes learned from real captaincy** (`bowling_model.py`). A choice
+model fitted on every IPL over picks who bowls next from the overs used,
+spells, phase records, type, matchups with the batters in, how the bowler has
+gone in the match, and the captain's own habits. On 2026 it names the actual
+bowler 48% of the time (the old rules: 40%). Captain habits improve it further
+(log loss 1.226 to 1.216) and are learned for 63 captains, e.g. Gambhir's
+spin in the powerplay (Narine) and Dhoni's spin at the death. Each Lab side
+has a captain.
+
+**Legends** (`legends.py`). Every IPL player at their peak: their three best
+seasons, judged against the league in those seasons, with dismissals charged
+at the measured cost of a wicket (7.0 runs). Short records are pulled towards
+the career by an amount fitted to how well one season predicts the next, so a
+player with one six in one over barely moves. Legends play at the all-time
+scoring level (8.45 an over), grounds play as they have across all eras, and
+Impact Player is on with a switch.
+
+**Eras.** Next season, Legends, Pre-Impact era (2008-22), Impact Player era
+(2023-26), or any single season at its own run rate (the selector used to apply
+the previous season's rate). The era shift is scaled so simulated totals follow
+real season averages (`era_calibration.py`; ratio drift against run rate 0.0005).
+
+**Ground slider within the tested range.** On 2026, ground strengths from 0 to
+0.25 were statistically tied and 0.5 or more were measurably worse (bootstrap by
+match), so the slider runs from Off to 0.25.
+
+**New data** (sources and links in `Data/README.md`): birth dates (Wikidata),
+weather during every innings (Meteostat), and match captains (Wikipedia).
+
+**Tested and rejected.** Age, IPL experience and weather were screened as model
+inputs (`feature_screen.py`): none lowered log loss on both unseen seasons, and
+all three together made both worse. An innings-level check (`weather_check.py`)
+found no weather effect either: evening chases do not score more when the air
+is close to dew point (t = 0.03). A per-ball spread for six chances improved
+log loss by 0.0002 but pushed big hitters further below their real sixes, so it
+was left out. Big hitters are, if anything, slightly under-predicted (the top
+quarter hit 10% more sixes than predicted in 2026).
+
+**2026 holdout, first innings** (73 matches, models trained before 2026):
+
+| | Version 8 | Version 9 |
+| --- | --- | --- |
+| Bias | +2.0 | +0.3 |
+| MAE | 30.0 | 30.1 |
+| 80% band hit | 79.5% | 79.5% |
+| CRPS | 20.71 | 20.76 |
+| Win Brier | 0.240 | 0.238 |
+| Win log loss | 0.674 | 0.668 |
+
+Big totals in 2026, expected from the simulations v actual: 240+ 8.0 v 10,
+260+ 3.0 v 1, 280+ 0.85 v 0, 300+ 0.19 v 0.
+
+**Speed.** The page no longer redraws while idle (fixed full-screen layers, a
+live SVG noise filter and live blur were replaced by a static background, a
+texture image and a pre-blurred stadium). Idle CPU in a test browser fell from
+a full core to under 1%, scrolling from 70-95 ms to 33 ms a frame, and Simulate
+to results from 21 s to 8 s. Python reruns take 0.1-0.3 s.
+
 ## What changed in version 8
 
 ### Data
 - IPL deliveries now come from Cricsheet: 2008 to the 2026 final (1,243 matches, 295,557 deliveries)
 - Batting hand and bowling style for 800 IPL players from the Kaggle dataset (`Data/player_styles.csv`)
-- A world index of 8,074 players across 14 competitions (2.38 million deliveries), translated to IPL terms by league factors estimated from players who appear in more than one league (`world_index.py`)
+- Deliveries from 13 other competitions (2.38 million) train the outcome model
 
 ### Model
 - New features: batting position, batting hand, bowling kind (right-arm pace, left-arm pace, off-spin, wrist spin, left-arm spin), league, and each batter's and bowler's recent form (exponentially weighted over previous matches only)
@@ -58,10 +136,9 @@ The resource-allocation problem: a franchise has a squad of ~20 players and must
 - All simulations advance ball by ball together with one batched model call per ball: about 30x faster
 - Each simulation has its own random stream, so any of them can be replayed exactly
 - Impact Player substitution at the innings break, shortened matches with scaled over quotas and phases, super overs
-- Era (scoring environment), pitch, dew and boundary size; batting intent by phase; form per player; manual bowling plans; start from any chase situation
+- Era (scoring environment), manual bowling plans, start from any chase situation (version 8 also had pitch, dew, boundaries, intent and form dials; removed in version 9)
 - Optimiser: hill-climbs a team's batting order or bowling options for win probability, scoring every candidate on the same random streams
 - Latest 2026 XI of every franchise loads in one click (`build_teams.py`)
-- Bowling type inferred for 2,287 non-IPL bowlers from their records (`infer_styles.py`): pace or spin right 92% of the time on held-out IPL bowlers, exact type 62%; batting hand cannot be read from scorecards and stays a manual choice
 
 ### Evaluation (`evaluate_holdout.py`)
 Every candidate was trained on data before 2025 and scored on 2025; the winner was then
@@ -125,7 +202,7 @@ effect in player matchups was inverted.
 - Race-broadcast details: numbered slanted section tags, skewed headings, a skewed win-probability bar and a carbon weave behind everything. No coloured accent borders or call-out stripes.
 - Type is Work Sans for words and JetBrains Mono for numbers. Both are served from `static/fonts`, with weights 300–400 only.
 - Cards and inputs have square corners. Buttons and tags are pills. Motion uses `cubic-bezier(0.19,1,0.22,1)`.
-- The Lab opens on a night stadium behind lightly frosted, fluted glass. Five start lights go on and off, then the livery stripe sweeps in. As in Alt Carbon, the stadium stays pinned while the title lifts away, and the rest of the page rises over it as a sheet with rounded top corners that widens to full width (CSS scroll-driven animation). `render_stadium.py` renders `static/stadium.jpg` and `static/stadium_tall.jpg`.
+- The Lab opens on a night stadium behind lightly frosted, fluted glass (the blur is baked into `static/stadium_frost.jpg`). Five start lights turn red one by one, then blue, and the livery stripe sweeps in. The speed streaks and the scroll badge move with scrolling. As in Alt Carbon, the stadium stays pinned while the title lifts away, and the rest of the page rises over it as a sheet with rounded top corners that widens to full width (CSS scroll-driven animation). `render_stadium.py` renders `static/stadium.jpg` and `static/stadium_tall.jpg`.
 - All styling lives in `theme.py`. Static files need `server.enableStaticServing = true` in `.streamlit/config.toml`.
 
 ## Venue
@@ -145,10 +222,11 @@ and 2026), so a stronger setting would trade accuracy for drama. With the
 layer on, the same two teams score about 10 runs apart across grounds:
 Chepauk and Ekana are lowest, Chinnaswamy and Eden Gardens highest.
 
-In the Lab, Conditions has a Ground effect slider: Off, Tested (0.25, the
-default), Strong, Full and Extra. Below it, a line shows what the current
-setting does to sixes, fours and wickets at the chosen ground. At Chepauk,
-the same two teams average 206 with it Off, 204 at Tested and 193 at Extra.
+In the Lab, the Ground panel has a slider from Off to 0.25 (the default), the
+range the 2026 check supports; stronger settings were measurably less accurate
+and are not offered. Below it, a line shows what the setting does to sixes,
+fours and wickets at the chosen ground. In Legends the ground effects are
+measured across all eras instead of the last four seasons.
 
 ## Deploying
 
@@ -182,45 +260,47 @@ web: streamlit run app.py --server.port=$PORT --server.address=0.0.0.0
 See `Data/README.md` to rebuild the data. Then:
 
 ```bash
-# 1. tune layer strengths on 2025 with models that never saw it
-python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_noera --profiles modern \
-    --cutoff 2025-01-01 --drop-features impact_era env_rpo --skip-win-model --extra-data Data/world_dataset.csv
-python venue_effects.py --artifacts work/tune_noera --cutoff 2025-01-01 --out work/venue_2025.json
-python tune_layers.py --artifacts work/tune_noera --season 2025 --out work/strengths_noera.json \
-    --venue-effects work/venue_2025.json
+# 1. outcome models: one trained before 2025 (tuning), one before 2026 (judging), production
+W="--extra-data Data/world_dataset.csv --drop-features impact_era env_rpo"
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_wf --profiles modern --cutoff 2025-01-01 $W --skip-win-model
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/holdout_wf --profiles modern --cutoff 2026-01-01 $W --skip-win-model
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles modern $W
+python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles lifetime --drop-features impact_era env_rpo
+# training also builds the fitted shapes, bowling-change model (with captains),
+# Legends peaks and venue effects; refresh_metadata.py rebuilds just those:
+python refresh_metadata.py --artifacts work/tune_wf --cutoff 2025-01-01
 
-# 2. judge on 2026 (era-feature variant for comparison)
-python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/tune_full --profiles modern \
-    --cutoff 2025-01-01 --skip-win-model
-python tune_layers.py --artifacts work/tune_full --season 2025 --out work/strengths_full.json
-python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/holdout_full --profiles modern --cutoff 2026-01-01
-python train_models.py --data Data/ipl_cricsheet.csv --artifacts work/holdout_noera --profiles modern \
-    --cutoff 2026-01-01 --drop-features impact_era env_rpo --skip-win-model
-python evaluate_holdout.py --zip <cricsheet ipl_json.zip> \
-    --full-strengths work/strengths_full.json --noera-strengths work/strengths_noera.json
+# 2. tune layer strengths and the simulation calibration on 2025
+python venue_effects.py --artifacts work/tune_wf --cutoff 2025-01-01 --out work/venue_2025.json
+python tune_layers.py --artifacts work/tune_wf --season 2025 --model xgboost \
+    --venue-effects work/venue_2025.json --out work/s_new.json
+python fit_sim_calibration.py --artifacts work/tune_wf --season 2025 --strengths work/s_new.json \
+    --zip <ipl_json.zip> --out work/sim_calibration_new.json
 
-# 3. production models on everything
-python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles modern \
-    --drop-features impact_era env_rpo --strengths work/strengths_noera.json \
-    --extra-data Data/world_dataset.csv
-python train_models.py --data Data/ipl_cricsheet.csv --artifacts artifacts --profiles lifetime \
-    --drop-features impact_era env_rpo --strengths work/strengths_noera.json
-python build_teams.py --zip <cricsheet ipl_json.zip>
-python validate_simulator.py --data Data/ipl_dataset --profile modern --simulations 800
+# 3. judge on 2026 (and earlier seasons with their own cutoff models)
+python evaluate_holdout.py --zip <ipl_json.zip> --skip-full --noera work/holdout_wf --model xgboost \
+    --noera-strengths work/s_final.json --sim-calibration work/sim_calibration_new.json --out artifacts/evaluation
+
+# 4. checks that shaped the shipped settings
+python feature_screen.py          # age, experience, weather as model inputs
+python weather_check.py           # weather against innings-level errors
+python six_spread.py              # spread of six chances
+python era_calibration.py 1.0 0.8 0.75 0.7
+python build_teams.py --zip <ipl_json.zip>
 ```
 
 Simulations never load raw data; they use the compact files under `artifacts/`.
 `modern` applies a five-year recency half-life; `lifetime` weights every IPL
 delivery equally and suits legends and cross-era matches.
 
-## World players
+## Auction (planned)
 
-`artifacts/world/` holds every player Cricsheet covers in 14 T20 competitions,
-with league factors that translate their records into IPL terms. The Scout
-searches it offline and signs players with a delivery-based profile; signed
-players appear in the Lab player list.
+`docs/auction_spec.md` is the build prompt for a multiplayer auction and season
+mode: rooms, a live host-controlled auction for IPL players, squads, fixtures at
+the franchises' own home grounds, playoffs and IPL-style awards, all simulated
+by this engine.
 
 ## Data
 
-See `Data/README.md` for the exact Kaggle source, current date coverage, and
-future-season update workflow.
+See `Data/README.md` for every source with links, coverage, and how to rebuild
+the data, including birth dates, weather and captains (`context_data.py`).

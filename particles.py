@@ -293,8 +293,12 @@ function drawStatic(){
 }
 
 let last = performance.now();
+let lastDraw = 0;
 function frame(now){
   if (!running) return;
+  /* 30 frames a second is smooth for drifting particles and halves the work */
+  if (now - lastDraw < 32){ requestAnimationFrame(frame); return; }
+  lastDraw = now;
   const t = now / 1000;
   last = now;
 

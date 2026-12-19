@@ -38,6 +38,17 @@ NUM_FEATURES = [
     "bowler_form_wkt",
 ]
 FORM_FEATURES = ["batter_form_sr", "batter_form_out", "bowler_form_econ", "bowler_form_wkt"]
+# Match context from outside the scorecards (Data/README.md lists the sources):
+# player ages (Wikidata birth dates), IPL experience before the match, and the
+# weather at the ground during the innings (Meteostat station records). Tested
+# as model inputs and rejected: none lowered log loss on both unseen seasons,
+# and innings-level errors show no weather effect (feature_screen.py,
+# weather_check.py). Built only when prepare_deliveries(context=True).
+CONTEXT_FEATURES = [
+    "batter_age", "bowler_age", "batter_exp", "bowler_exp",
+    "temp", "dew_point", "humidity", "wind", "dew_spread", "day_game",
+]
+DATA_DIR = Path(__file__).resolve().parent / "Data"
 FORM_HALF_LIFE_MATCHES = 8.0
 CAT_FEATURES = [
     "phase",
@@ -492,7 +503,7 @@ def _standardize_schema(raw: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def prepare_deliveries(raw: pd.DataFrame) -> pd.DataFrame:
+def prepare_deliveries(raw: pd.DataFrame, context: bool = False) -> pd.DataFrame:
     """Return one row per delivery with strictly pre-delivery model features."""
     df = _standardize_schema(raw)
     df["_row_order"] = np.arange(len(df), dtype=np.int64)
@@ -695,8 +706,12 @@ def prepare_deliveries(raw: pd.DataFrame) -> pd.DataFrame:
         on=["match_id", "bowler"], how="left", validate="many_to_one",
     )
 
+    if context:
+        # Tested candidates (feature_screen.py, weather_check.py); not model inputs.
+        df = add_context_features(df)
+
     for col in NUM_FEATURES:
-        if col in FORM_FEATURES:
+        if col in FORM_FEATURES or col in CONTEXT_FEATURES:
             # Unknown form stays missing; the model imputes the training median.
             df[col] = pd.to_numeric(df[col], errors="coerce").replace([np.inf, -np.inf], np.nan)
             continue
@@ -704,6 +719,52 @@ def prepare_deliveries(raw: pd.DataFrame) -> pd.DataFrame:
     for col in CAT_FEATURES:
         df[col] = df[col].fillna("Unknown").astype(str)
     return df.dropna(subset=["date", "batter", "bowler"]).reset_index(drop=True)
+
+
+def load_birth_dates() -> dict:
+    path = DATA_DIR / "player_dob.csv"
+    if not path.exists():
+        return {}
+    frame = pd.read_csv(path, dtype=str).dropna(subset=["dob"])
+    return dict(zip(frame["player_id"], pd.to_datetime(frame["dob"], errors="coerce")))
+
+
+def load_match_weather() -> pd.DataFrame:
+    path = DATA_DIR / "match_weather.csv"
+    columns = ["match_id", "innings", "temp", "dew_point", "humidity", "wind", "dew_spread", "day_game"]
+    if not path.exists():
+        return pd.DataFrame(columns=columns)
+    return pd.read_csv(path)[columns]
+
+
+def experience_tables(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """IPL balls faced and bowled by each player before each match (log1p)."""
+    ipl = df[df["league"] == "ipl"]
+    out = []
+    for role, balls_col in (("batter", "_ball_faced"), ("bowler", "valid_ball")):
+        per_match = ipl.groupby([role, "match_id"], sort=False).agg(date=("date", "first"), balls=(balls_col, "sum")).reset_index()
+        per_match = per_match.sort_values(["date", "match_id"], kind="stable")
+        per_match[f"{role}_exp"] = np.log1p(per_match.groupby(role)["balls"].cumsum() - per_match["balls"])
+        out.append(per_match[[role, "match_id", f"{role}_exp"]])
+    return out[0], out[1]
+
+
+
+
+def add_context_features(df: pd.DataFrame) -> pd.DataFrame:
+    births = load_birth_dates()
+    for role in ("batter", "bowler"):
+        ids = df.get(f"{role}_id")
+        born = ids.map(births) if ids is not None else pd.Series(pd.NaT, index=df.index)
+        df[f"{role}_age"] = (df["date"] - pd.to_datetime(born)).dt.days / 365.25
+    bat_exp, bowl_exp = experience_tables(df)
+    df = df.merge(bat_exp, on=["batter", "match_id"], how="left", validate="many_to_one")
+    df = df.merge(bowl_exp, on=["bowler", "match_id"], how="left", validate="many_to_one")
+    weather = load_match_weather().rename(columns={"match_id": "_weather_key"})
+    weather["_weather_key"] = weather["_weather_key"].astype(str)
+    df["_weather_key"] = df["match_id"].astype(str)
+    df = df.merge(weather, on=["_weather_key", "innings"], how="left", validate="many_to_one").drop(columns="_weather_key")
+    return df
 
 
 def data_fingerprint(path: Path) -> str:

@@ -9,12 +9,9 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-import streamlit.components.v1 as components
 
 from data_pipeline import OUTCOMES, canonicalize_venue, load_player_styles
 from engine import (
-    BOUNDARIES,
-    PITCHES,
     Conditions,
     Context,
     Side,
@@ -27,18 +24,6 @@ from engine import (
 )
 from particles import particles_html
 from replay import build_payload, build_replay_html
-from scout import (
-    ScoutError,
-    career_summary,
-    fetch_t20_career,
-    load_roster,
-    merge_into_meta,
-    profile_from_career,
-    profile_from_statsguru,
-    profile_from_world,
-    save_roster,
-    search_players,
-)
 from simulator import (
     available_profiles,
     bowling_quota,
@@ -47,7 +32,6 @@ from simulator import (
     representative_seed,
 )
 from theme import APP_CSS, PALETTE
-from world_index import directory, ipl_equivalent, load_index
 
 st.set_page_config(
     page_title="CricpredAI",
@@ -64,7 +48,6 @@ MAX_SIMULATIONS = 1000
 PROFILE_LABELS = {
     "modern": "Modern",
     "lifetime": "All-time",
-    "world": "World",
 }
 
 MODEL_LABELS = {
@@ -74,23 +57,13 @@ MODEL_LABELS = {
     "baseline_prior": "Baseline",
 }
 
-PITCH_LABELS = {
-    "balanced": "Balanced",
-    "flat": "Flat",
-    "green": "Green",
-    "dry": "Dry",
-    "slow": "Slow",
-}
-BOUNDARY_LABELS = {"normal": "Normal", "short": "Short", "long": "Long"}
-GROUND_LEVELS = [0.0, 0.25, 0.5, 1.0, 1.5]
-GROUND_LABELS = {0.0: "Off", 0.25: "Tested", 0.5: "Strong", 1.0: "Full", 1.5: "Extra"}
-GROUND_NOTES = {
-    0.0: "The ground counts only through the model.",
-    0.25: "Most accurate on unseen matches.",
-    0.5: "Exaggerates the ground. Less accurate, more contrast.",
-    1.0: "Exaggerates the ground. Less accurate, more contrast.",
-    1.5: "Exaggerates the ground. Less accurate, more contrast.",
-}
+# Strengths no worse than the best on the unseen 2026 season (bootstrap by
+# match); stronger settings were measurably less accurate, so they are not offered.
+GROUND_LEVELS = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25]
+
+
+def ground_label(level: float) -> str:
+    return "Off" if level == 0 else f"{level:.2f}"
 
 
 def ground_shift(meta: dict, venue: str, strength: float) -> str:
@@ -137,23 +110,6 @@ def cached_artifacts(profile: str):
     return load_artifacts(profile)
 
 
-@st.cache_data(show_spinner=False)
-def cached_inferred_kinds() -> dict:
-    path = ROOT / "artifacts" / "world" / "inferred_kinds.csv"
-    if not path.exists():
-        return {}
-    frame = pd.read_csv(path)
-    return {str(r.key): (str(r.kind), float(r.confidence)) for r in frame.itertuples(index=False)}
-
-
-@st.cache_resource(show_spinner=False)
-def cached_world():
-    table, leagues = load_index()
-    if table is None:
-        return None, None, None
-    return table, leagues, directory(table, leagues)
-
-
 SHORT_NAMES = {
     "Chennai Super Kings": "Chennai",
     "Delhi Capitals": "Delhi",
@@ -186,7 +142,7 @@ def franchise_team(franchise: str, players: list[str]) -> dict | None:
         "name": SHORT_NAMES.get(franchise, franchise),
         "xi": xi,
         "bowlers": [p for p in entry["bowlers"] if p in xi],
-        "form": {},
+        "franchise": franchise,
         "substitute": entry.get("substitute") if entry.get("substitute") in pool else None,
     }
 
@@ -326,19 +282,13 @@ def model_choices(meta: dict, models: dict) -> list[str]:
     ]
 
 
-def ordered_lineup_editor(
-    players: list[str],
-    defaults: list[str],
-    form_defaults: dict[str, float],
-    key: str,
-) -> tuple[list[str], dict[str, float]]:
+def ordered_lineup_editor(players: list[str], defaults: list[str], key: str) -> list[str]:
     default_players = (defaults + [""] * 11)[:11]
     lineup = st.data_editor(
         pd.DataFrame(
             {
                 "No.": [str(position) for position in range(1, 12)],
                 "Player": default_players,
-                "Form": [float(form_defaults.get(p, 0.0)) for p in default_players],
             }
         ),
         key=key,
@@ -349,19 +299,15 @@ def ordered_lineup_editor(
         disabled=["No."],
         column_config={
             "No.": st.column_config.TextColumn(width="small"),
-            "Player": st.column_config.SelectboxColumn("Player", options=players, required=True, width="medium"),
-            "Form": st.column_config.NumberColumn("Form", min_value=-3, max_value=3, step=1, width="small"),
+            "Player": st.column_config.SelectboxColumn("Player", options=players, required=True, width="large"),
         },
     )
-    xi, form = [], {}
+    xi = []
     for row in lineup.itertuples(index=False):
         player = row.Player
         if pd.notna(player) and str(player).strip():
             xi.append(str(player).strip())
-            value = 0.0 if pd.isna(row.Form) else float(row.Form)
-            if value:
-                form[xi[-1]] = float(np.clip(value, -3, 3))
-    return xi, form
+    return xi
 
 
 def recommended_bowlers(xi: list[str], meta: dict, count: int = 6) -> list[str]:
@@ -409,6 +355,35 @@ def load_saved_team(scope: str, side: str, team_name: str) -> None:
     st.rerun()
 
 
+@st.cache_data(show_spinner=False)
+def captain_history() -> tuple[dict, dict]:
+    """Matches captained per player, and each franchise's latest captain."""
+    path = ROOT / "Data" / "match_captains.csv"
+    if not path.exists():
+        return {}, {}
+    frame = pd.read_csv(path, dtype=str).fillna("")
+    frame = frame[frame["captain"] != ""].sort_values("date")
+    counts = frame["captain"].value_counts().to_dict()
+    latest = frame.groupby("team")["captain"].last().to_dict()
+    return counts, latest
+
+
+def captain_input(side: str, scope: str, xi: list[str], meta: dict, franchise: str | None) -> str | None:
+    if not xi:
+        return None
+    counts, latest = captain_history()
+    guess = latest.get(franchise or "", "")
+    if guess not in xi:
+        guess = max(xi, key=lambda p: counts.get(p, 0))
+    options = list(dict.fromkeys(xi))
+    captain = st.selectbox("Captain", options, index=options.index(guess) if guess in options else 0,
+                           key=f"captain_{side}_{scope}_{'_'.join(sorted(options))[:60]}")
+    habits = (meta.get("bowling_choice") or {}).get("captains", {})
+    if captain not in habits:
+        st.caption("No captaincy record: bowling changes follow the league's habits.")
+    return captain
+
+
 def lineup_summary(xi: list[str], meta: dict, bowling: list[str]) -> str:
     lefties = 0
     kinds = {"pace": 0, "spin": 0}
@@ -446,19 +421,46 @@ def wilson_interval(successes: int, total: int) -> tuple[float, float]:
     return max(0.0, center - half_width), min(1.0, center + half_width)
 
 
+ERA_GROUPS = {"pre_impact": (2008, 2022), "impact": (2023, 2100)}
+
+
 def era_options(meta: dict) -> list[str]:
     seasons = sorted((int(s) for s in meta.get("season_environment", {})), reverse=True)
-    return ["next"] + [str(s) for s in seasons]
+    return ["next", "legends", "pre_impact", "impact"] + [str(s) for s in seasons]
 
 
 def era_label(value: str, meta: dict) -> str:
+    seasons = sorted(int(s) for s in meta.get("season_environment", {}))
     if value == "next":
         return "Next season"
+    if value == "legends":
+        return "Legends"
+    if value in ERA_GROUPS:
+        first, last = ERA_GROUPS[value]
+        span = [s for s in seasons if first <= s <= last]
+        name = "Pre-Impact era" if value == "pre_impact" else "Impact Player era"
+        return f"{name} ({span[0]}–{str(span[-1])[2:]})" if span else name
     return value
 
 
 def era_settings(value: str, meta: dict) -> dict:
-    return default_era(meta, None if value == "next" else int(value))
+    """Scoring level of the chosen era, from the real seasons. A single season
+    uses its own run rate; eras and Legends use the average of their seasons."""
+    environment = meta.get("season_environment", {})
+    seasons = sorted(environment, key=int)
+    if value == "next":
+        settings = default_era(meta)
+        return {**settings, "legends": False, "season": None}
+    if value == "legends":
+        rpo = float(np.mean([environment[s]["rpo"] for s in seasons]))
+        return {"impact_era": 1, "env_rpo": rpo, "legends": True, "season": None}
+    if value in ERA_GROUPS:
+        first, last = ERA_GROUPS[value]
+        chosen = [s for s in seasons if first <= int(s) <= last]
+        rpo = float(np.mean([environment[s]["rpo"] for s in chosen]))
+        return {"impact_era": int(value == "impact"), "env_rpo": rpo, "legends": False, "season": int(chosen[-1])}
+    record = environment[value]
+    return {"impact_era": int(record["impact_era"]), "env_rpo": float(record["rpo"]), "legends": False, "season": int(value)}
 
 
 # ---------------------------------------------------------------------------
@@ -533,8 +535,7 @@ def record_history(run: dict) -> None:
             "Avg 1st": f"{distribution['first_runs'].mean():.0f}",
             "Avg 2nd": f"{distribution['second_runs'].mean():.0f}",
             "Era": f"{conditions.env_rpo:.1f} rpo",
-            "Pitch": PITCH_LABELS.get(conditions.pitch, conditions.pitch),
-            "Ground": GROUND_LABELS.get(conditions.venue_strength, "Tested") if conditions.venue_strength is not None else "Tested",
+            "Ground": ground_label(conditions.venue_strength) if conditions.venue_strength is not None else "0.25",
             "Overs": conditions.overs,
             "Impact": "on" if conditions.impact_rule else "off",
             "Sims": len(distribution),
@@ -721,12 +722,12 @@ INTRO = (
 HOWTO = [
     ("Pick two teams.", "Load a 2026 side, or choose eleven players in batting order."),
     ("Set bowlers, venue and toss.", ""),
-    ("Adjust the optional settings.", "Era, rules, conditions, intent, bowling plan, a mid-match situation."),
+    ("Adjust the optional settings.", "Era, rules, ground, bowling plan, a mid-match situation."),
     ("Press Simulate.", "Results shows the typical match, the win probability and every simulation. Any one can be replayed."),
-    ("Matchups, Scout and Model.", "Batter against bowler, adding unlisted players, and how the model works."),
+    ("Matchups and Model.", "Batter against bowler, and how the model works."),
 ]
 
-NAV_PAGES = ["Lab", "Results", "Matchups", "Scout", "Model"]
+NAV_PAGES = ["Lab", "Results", "Matchups", "Model"]
 
 
 def render_navbar() -> None:
@@ -751,7 +752,7 @@ def render_navbar() -> None:
 
 def render_landing() -> None:
     st.markdown(
-        '<section class="landing"><div class="bgimg"></div><div class="frost"></div><div class="shade"></div><div class="streaks"></div>'
+        '<section class="landing"><div class="bgimg"></div><div class="frost"></div><div class="dim"></div><div class="shade"></div><div class="streaks"></div>'
         '<div class="hero"><div class="lights"><i></i><i></i><i></i><i></i><i></i></div>'
         '<div class="title">CricpredAI</div><div class="stripe"></div></div>'
         '<svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><defs>'
@@ -773,11 +774,6 @@ def render_intro() -> None:
         unsafe_allow_html=True,
     )
 
-
-def scout_roster() -> dict:
-    if "scout_roster" not in st.session_state:
-        st.session_state["scout_roster"] = load_roster()
-    return st.session_state["scout_roster"]
 
 
 # ---------------------------------------------------------------------------
@@ -804,8 +800,8 @@ def team_inputs(side: str, scope: str, label: str, players: list[str], meta: dic
                 st.rerun()
     default = st.session_state.get(f"default_{side}_{scope}", {})
     name = st.text_input(f"Team {side.upper()}", default.get("name", label), key=versioned("name", side, scope)).strip()
-    xi, form = ordered_lineup_editor(
-        players, default.get("xi", preset), default.get("form", {}), key=versioned("xi", side, scope)
+    xi = ordered_lineup_editor(
+        players, default.get("xi", preset), key=versioned("xi", side, scope)
     )
     saved_bowlers = [p for p in default.get("bowlers", []) if p in xi]
     bowlers = st.multiselect(
@@ -815,7 +811,8 @@ def team_inputs(side: str, scope: str, label: str, players: list[str], meta: dic
         key=versioned("bowl", side, scope),
     )
     st.markdown(f'<div class="lineup-meta">{escape(lineup_summary(xi, meta, bowlers))}</div>', unsafe_allow_html=True)
-    team = {"name": name or f"Team {side.upper()}", "xi": xi, "form": form, "bowlers": bowlers}
+    captain = captain_input(side, scope, xi, meta, default.get("franchise"))
+    team = {"name": name or f"Team {side.upper()}", "xi": xi, "bowlers": bowlers, "captain": captain}
     can_save = len(xi) == 11 and len(set(xi)) == 11
     if st.button(f"Save {team['name']}", disabled=not can_save, key=f"save_{side}_{scope}", width="stretch"):
         saved_team_store(scope)[team["name"]] = dict(team)
@@ -836,7 +833,7 @@ def render_lab_body() -> None:
     with intro_cols[0]:
         render_intro()
     with intro_cols[1]:
-        components.html(particles_html(), height=560, scrolling=False)
+        st.iframe(particles_html(), height=560)
 
     section("Data")
     profiles = [p for p in available_profiles() if p in PROFILE_LABELS]
@@ -845,9 +842,7 @@ def render_lab_body() -> None:
         format_func=lambda value: PROFILE_LABELS.get(value, value.title()),
         horizontal=True, label_visibility="collapsed", key="profile_selector",
     )
-    base_meta, report, models = cached_artifacts(profile)
-    roster = scout_roster()
-    meta = merge_into_meta(base_meta, roster)
+    meta, report, models = cached_artifacts(profile)
     players = meta.get("players", [])
     preset_a, preset_b = profile_presets(profile, players)
     scope = profile
@@ -905,9 +900,12 @@ def render_lab_body() -> None:
     with st.expander("Era and rules"):
         cols = st.columns([1.2, 1, 1, 1])
         with cols[0]:
-            era_value = st.selectbox("Era", era_options(meta), format_func=lambda v: era_label(v, meta), key=f"era_{scope}")
+            options = era_options(meta)
+            default_era_value = "legends" if profile == "lifetime" else "next"
+            era_value = st.selectbox("Era", options, index=options.index(default_era_value),
+                                     format_func=lambda v: era_label(v, meta), key=f"era_{scope}")
             era = era_settings(era_value, meta)
-            st.caption(f"{era['env_rpo']:.2f} runs per over")
+            st.caption(f"{era['env_rpo']:.2f} runs per over" + (" · everyone at their peak" if era["legends"] else ""))
         with cols[1]:
             overs = st.slider("Overs", 5, 20, 20, 1, key=f"overs_{scope}")
         with cols[2]:
@@ -942,34 +940,15 @@ def render_lab_body() -> None:
                         else:
                             st.caption("Bowls in the second innings" if not chasing else "Bats in the chase")
 
-    with st.expander("Conditions"):
-        cols = st.columns([1.6, 1.2, 0.8])
-        with cols[0]:
-            pitch = st.radio("Pitch", PITCHES, format_func=lambda v: PITCH_LABELS[v], horizontal=True, key=f"pitch_{scope}")
-        with cols[1]:
-            boundaries = st.radio("Boundaries", BOUNDARIES, format_func=lambda v: BOUNDARY_LABELS[v], horizontal=True,
-                                  key=f"bound_{scope}")
-        with cols[2]:
-            dew = st.toggle("Dew", value=False, key=f"dew_{scope}")
+    with st.expander("Ground"):
         tuned = float((meta.get("layer_strengths") or {}).get("venue", 0.25))
-        default_level = min(GROUND_LEVELS, key=lambda level: abs(level - tuned))
+        default_level = min(GROUND_LEVELS, key=lambda level: abs(level - min(tuned, GROUND_LEVELS[-1])))
         ground = st.select_slider(
             "Ground effect", GROUND_LEVELS, value=default_level,
-            format_func=lambda v: GROUND_LABELS[v], key=f"ground_{scope}",
+            format_func=ground_label, key=f"ground_{scope}",
         )
-        st.caption("How strongly the ground's recent scoring shapes each ball. " + GROUND_NOTES[ground])
+        st.caption("How strongly the ground's own scoring pattern shapes each ball. Higher settings were less accurate on unseen matches, so 0.25 is the top.")
         st.caption(ground_shift(meta, venue, ground))
-
-    with st.expander("Batting intent"):
-        intents = {}
-        cols = st.columns(2)
-        for column, side, team in ((cols[0], "a", team_a), (cols[1], "b", team_b)):
-            with column:
-                st.markdown(f"#### {escape(team['name'])}")
-                values = []
-                for phase in ["powerplay", "middle", "death"]:
-                    values.append(st.slider(PHASE_LABELS[phase], -2.0, 2.0, 0.0, 0.5, key=f"intent_{side}_{phase}_{scope}"))
-                intents[side] = tuple(values)
 
     plans_by_side = {"a": {}, "b": {}}
     with st.expander("Bowling plan"):
@@ -1043,8 +1022,7 @@ def render_lab_body() -> None:
                     impact_bat_at=impact[side].get("bat_at"),
                     impact_when=impact[side].get("when", "break"),
                     impact_bowls=bool(impact[side].get("bowls", False)),
-                    form=team["form"],
-                    intent=intents.get(side, (0.0, 0.0, 0.0)),
+                    captain=team.get("captain"),
                     bowling_plan=plans_by_side[side],
                 )
             )
@@ -1056,9 +1034,7 @@ def render_lab_body() -> None:
             impact_rule=bool(impact_rule),
             impact_era=int(era["impact_era"]),
             env_rpo=float(era["env_rpo"]),
-            pitch=pitch,
-            dew=bool(dew),
-            boundaries=boundaries,
+            legends=bool(era["legends"]),
             super_over=bool(super_over),
             situation=situation,
             venue_strength=float(ground),
@@ -1101,7 +1077,6 @@ def render_lab_body() -> None:
                         "name": current["name"],
                         "xi": list(plan.xi),
                         "bowlers": list(plan.bowlers),
-                        "form": current["form"],
                     }
                     for prefix in ["name", "xi", "bowl"]:
                         bump(prefix, side, scope)
@@ -1114,7 +1089,6 @@ def render_lab_body() -> None:
         plans, conditions = build()
         with st.spinner("Simulating..."):
             run = execute(plans, models, meta, model_name, conditions, simulations, seed, profile)
-        run["roster_snapshot"] = dict(roster)
         st.session_state["latest_run"] = run
         record_history(run)
         st.session_state["pending_nav"] = "Results"
@@ -1134,8 +1108,7 @@ def render_results() -> None:
 
 
 def run_context(run: dict):
-    base_meta, _, models = cached_artifacts(run["profile"])
-    meta = merge_into_meta(base_meta, run.get("roster_snapshot", {}))
+    meta, _, models = cached_artifacts(run["profile"])
     return meta, models
 
 
@@ -1167,7 +1140,7 @@ def render_run(run: dict, key_prefix: str = "") -> None:
     xi_map = {plan.name: plan.xi for plan in run["plans"]}
     if not conditions.situation:
         payload = build_payload(result, xi_map, conditions.venue)
-        components.html(build_replay_html(payload), height=680, scrolling=False)
+        st.iframe(build_replay_html(payload), height=680)
 
     section("Result")
     rates = distribution["winner"].value_counts(normalize=True)
@@ -1315,8 +1288,9 @@ def render_run(run: dict, key_prefix: str = "") -> None:
 # matchups
 # ---------------------------------------------------------------------------
 
-def matchup_distribution(meta, models, batter, bowler, phase, era, venue, pitch, dew, innings, model_name="xgboost"):
-    conditions = Conditions(venue=venue, impact_era=era["impact_era"], env_rpo=era["env_rpo"], pitch=pitch, dew=dew)
+def matchup_distribution(meta, models, batter, bowler, phase, era, venue, innings, model_name="xgboost"):
+    conditions = Conditions(venue=venue, impact_era=era["impact_era"], env_rpo=era["env_rpo"],
+                            legends=bool(era.get("legends")))
     ctx = Context(models, meta, model_name if model_name in models else "baseline_prior", conditions)
     over = {"powerplay": 2, "middle": 10, "death": 17}[phase]
     runs = {"powerplay": 18, "middle": 80, "death": 145}[phase]
@@ -1332,10 +1306,12 @@ def matchup_distribution(meta, models, batter, bowler, phase, era, venue, pitch,
         "rate_pressure": 0.0, "bat_pos": 3, "impact_era": era["impact_era"], "env_rpo": era["env_rpo"],
         "phase": phase, "batting_team": "Unknown", "bowling_team": "Unknown", "batter": batter, "bowler": bowler,
         "venue": ctx.venue, "toss_decision": "bat", "batter_hand": style_bat["hand"], "bowler_kind": style_bowl["kind"], "league": "ipl",
+        "batter_form_sr": ctx.form(batter, "batter_form_sr"), "batter_form_out": ctx.form(batter, "batter_form_out"),
+        "bowler_form_econ": ctx.form(bowler, "bowler_form_econ"), "bowler_form_wkt": ctx.form(bowler, "bowler_form_wkt"),
     }])
     empirical = ctx.empirical(batter, bowler, phase, innings, "Unknown", "Unknown").reshape(1, -1)
     probabilities = ctx.model_probabilities(frame, empirical)[0]
-    side = Side("x", [], [], [], {}, (0, 0, 0), {})
+    side = Side("x", [], [], [], {})
     factor = ctx.factor(batter, bowler, phase, 3, innings, side, side)
     adjusted = probabilities * factor
     return adjusted / adjusted.sum()
@@ -1357,28 +1333,24 @@ def render_matchups() -> None:
     profiles = [p for p in available_profiles() if p in PROFILE_LABELS]
     profile = st.radio("Data", profiles, format_func=lambda v: PROFILE_LABELS.get(v, v), horizontal=True,
                        label_visibility="collapsed", key="mu_profile")
-    base_meta, _, models = cached_artifacts(profile)
-    meta = merge_into_meta(base_meta, scout_roster())
+    meta, _, models = cached_artifacts(profile)
     roles = meta.get("roles", {})
-    batters = sorted(p for p, r in roles.items() if r.get("bat_balls", 0) >= 30 or r.get("scouted"))
-    bowlers = sorted(p for p, r in roles.items() if r.get("bowl_balls", 0) >= 30 or r.get("scouted"))
+    batters = sorted(p for p, r in roles.items() if r.get("bat_balls", 0) >= 30)
+    bowlers = sorted(p for p, r in roles.items() if r.get("bowl_balls", 0) >= 30)
 
     section("Matchup")
     cols = st.columns(2)
     batter = cols[0].selectbox("Batter", batters, index=batters.index("V Kohli") if "V Kohli" in batters else 0, key="mu_bat")
     bowler = cols[1].selectbox("Bowler", bowlers, index=bowlers.index("JJ Bumrah") if "JJ Bumrah" in bowlers else 0, key="mu_bowl")
-    cols = st.columns([1.4, 1, 1.2, 0.8])
+    cols = st.columns([1.4, 1, 1.2])
     phase = cols[0].radio("Phase", ["powerplay", "middle", "death"], format_func=lambda v: PHASE_LABELS[v], horizontal=True, key="mu_phase")
     innings = cols[1].radio("Innings", [1, 2], format_func=lambda v: "First" if v == 1 else "Chase", horizontal=True, key="mu_inn")
     era_value = cols[2].selectbox("Era", era_options(meta), format_func=lambda v: era_label(v, meta), key="mu_era")
-    dew = cols[3].toggle("Dew", value=False, key="mu_dew")
     venues = meta.get("venues", [])
-    cols = st.columns([1.4, 1.6])
-    venue = cols[0].selectbox("Venue", venues, index=venues.index("Wankhede Stadium") if "Wankhede Stadium" in venues else 0, key="mu_venue")
-    pitch = cols[1].radio("Pitch", PITCHES, format_func=lambda v: PITCH_LABELS[v], horizontal=True, key="mu_pitch")
+    venue = st.selectbox("Venue", venues, index=venues.index("Wankhede Stadium") if "Wankhede Stadium" in venues else 0, key="mu_venue")
     era = era_settings(era_value, meta)
 
-    p = matchup_distribution(meta, models, batter, bowler, phase, era, venue, pitch, dew, innings)
+    p = matchup_distribution(meta, models, batter, bowler, phase, era, venue, innings)
     summary = summarise_outcomes(p)
     record = meta.get("head_to_head_records", {}).get(f"{batter}||{bowler}")
     style_bat, style_bowl = style_of(batter, meta), style_of(bowler, meta)
@@ -1420,7 +1392,7 @@ def render_matchups() -> None:
     section("Phases")
     phase_rows = []
     for phase_name in ["powerplay", "middle", "death"]:
-        s = summarise_outcomes(matchup_distribution(meta, models, batter, bowler, phase_name, era, venue, pitch, dew, innings))
+        s = summarise_outcomes(matchup_distribution(meta, models, batter, bowler, phase_name, era, venue, innings))
         phase_rows.append({"Phase": PHASE_LABELS[phase_name], "SR": round(s["sr"]), "Out per ball": f"{100 * s['out']:.1f}%",
                            "Boundary": pct(s["boundary"], 1), "Dot": pct(s["dot"])})
     render_sheet(pd.DataFrame(phase_rows))
@@ -1457,7 +1429,7 @@ def render_model_notes() -> None:
     if evaluation:
         section(f"{evaluation['season']} holdout")
         variant_labels = {
-            "no_era_model": "Environment layer",
+            "no_era_model": "Shipped",
             "full": "Era features",
             "era_blind": "Era features, set to 2022",
         }
@@ -1504,6 +1476,14 @@ def render_model_notes() -> None:
         baselines = match_level.get("baselines", {})
         if baselines:
             st.caption(f"Coin flip Brier 0.250 · batting first won {pct(baselines['batting_first_rate'])} of settled matches")
+        extremes = (match_level.get("no_era_model") or {}).get("extremes")
+        if extremes:
+            st.markdown("#### Big totals")
+            render_sheet(pd.DataFrame([
+                {"First innings": f"{t}+", "Expected matches": f"{v['expected']:.1f}", "Actual matches": v["actual"]}
+                for t, v in extremes.items()
+            ]))
+            st.caption("Expected: the sum over matches of the simulated chance of reaching the total.")
         ball_rows = pd.DataFrame(evaluation["ball_level"])
         if not ball_rows.empty:
             layer_labels = {
@@ -1531,6 +1511,8 @@ def render_model_notes() -> None:
             figure = go.Figure()
             for variant, color in (("no_era_model", PALETTE["yellow"]), ("full", PALETTE["blue_light"])):
                 group = matches[matches["variant"] == variant]
+                if group.empty:
+                    continue
                 figure.add_trace(go.Scatter(
                     x=group["actual_first"], y=group["pred_mean"], mode="markers", name=variant_labels[variant],
                     marker={"color": color, "size": 8, "line": {"color": PALETTE["bg"], "width": 1}},
@@ -1661,24 +1643,6 @@ def render_model_notes() -> None:
         figure.update_yaxes(title="Runs per over", range=[7, 10.5])
         plot(chart_layout(figure, height=300))
 
-    _, leagues, _ = cached_world()
-    if leagues:
-        section("Leagues")
-        effects = leagues["effects"]
-        names = leagues["names"]
-        rows = []
-        for league in sorted(effects["bat_run"], key=lambda l: names.get(l, l)):
-            rows.append({
-                "League": names.get(league, league),
-                "Players": leagues["leagues"].get(league, {}).get("players", 0),
-                "Shared with others": effects["bat_run"][league]["shared_players"],
-                "Batting runs": f"×{np.exp(-effects['bat_run'][league]['effect']):.2f}",
-                "Dismissals": f"×{np.exp(-effects['bat_out'][league]['effect']):.2f}",
-                "Runs conceded": f"×{np.exp(-effects['bowl_run'][league]['effect']):.2f}",
-                "Wickets": f"×{np.exp(-effects['bowl_wkt'][league]['effect']):.2f}",
-            })
-        render_sheet(pd.DataFrame(rows))
-
     section("Validation")
     table = pd.concat(reports, ignore_index=True)
     table["model"] = table["model"].map(lambda v: MODEL_LABELS.get(str(v), str(v)))
@@ -1688,171 +1652,6 @@ def render_model_notes() -> None:
         if column in table:
             table[column] = table[column].map(lambda v, p=places: f"{float(v):.{p}f}")
     render_sheet(table)
-
-
-# ---------------------------------------------------------------------------
-# the scout
-# ---------------------------------------------------------------------------
-
-def sign_scout_player(name: str, profile: dict, career: dict | None, source: str) -> None:
-    roster = scout_roster()
-    roster[name] = {"profile": profile, "career": career or {}, "source": source}
-    save_roster(roster)
-    st.session_state["scout_signed_message"] = f"{name} signed."
-
-
-BOWLER_TYPE_LABELS = {"pace": "Pace", "spin": "Spin", "none": "No"}
-
-
-def style_controls(prefix: str, hand_default: str = "right", kind_default: str = "unknown") -> tuple[int, str, str]:
-    cols = st.columns([0.8, 1, 1.4])
-    position = cols[0].number_input("Position", 1, 11, 4, key=f"{prefix}_pos")
-    hands = ["right", "left"]
-    hand = cols[1].radio("Bats", hands, index=hands.index(hand_default) if hand_default in hands else 0,
-                         format_func=lambda v: HAND_LABELS[v], horizontal=True, key=f"{prefix}_hand")
-    kinds = list(KIND_LABELS)
-    kind = cols[2].selectbox("Bowls", kinds, index=kinds.index(kind_default) if kind_default in kinds else 0,
-                             format_func=lambda v: KIND_LABELS[v], key=f"{prefix}_kind")
-    return int(position), hand, kind
-
-
-def render_scout() -> None:
-    scout_profile = "modern"
-    meta, _, _ = cached_artifacts(scout_profile)
-    roster = scout_roster()
-
-    signed_message = st.session_state.pop("scout_signed_message", None)
-    if signed_message:
-        st.success(signed_message)
-
-    table, leagues, people = cached_world()
-    if people is not None:
-        section("World")
-        query = st.text_input("Player", key="wd_query", placeholder="Name")
-        matches = people
-        if query.strip():
-            matches = people[people["label"].str.contains(query.strip(), case=False, regex=False)]
-        matches = matches.head(60)
-        if matches.empty:
-            st.caption("No match.")
-        else:
-            labels = {f"{r.label} · {r.leagues} · {int(r.matches)} matches": r.key for r in matches.itertuples(index=False)}
-            choice = st.selectbox("Results", list(labels), key="wd_pick")
-            key = labels[choice]
-            person = people[people["key"] == key].iloc[0]
-            recent = st.radio("Weighting", ["recent", "career"], format_func=lambda v: "Recent" if v == "recent" else "Career",
-                              horizontal=True, key="wd_weight") == "recent"
-            record = ipl_equivalent(table, leagues, key, recent=recent)
-            render_sheet(pd.DataFrame(record["by_league"]).fillna("–"))
-            totals = record["totals"]
-            parts = []
-            if totals["bat_balls"] >= 1:
-                parts.append(f"SR {100 * totals['bat_runs'] / totals['bat_balls']:.0f}")
-                if totals["bat_outs"] > 0:
-                    parts.append(f"avg {totals['bat_runs'] / totals['bat_outs']:.1f}")
-            if totals["bowl_balls"] >= 1:
-                parts.append(f"econ {6 * totals['bowl_runs'] / totals['bowl_balls']:.2f}")
-                if totals["bowl_wkts"] > 0:
-                    parts.append(f"{totals['bowl_balls'] / totals['bowl_wkts']:.0f} balls per wicket")
-            st.caption("IPL equivalent: " + " · ".join(parts))
-            known = load_player_styles().get(person["name"], {})
-            inferred = cached_inferred_kinds().get(str(key))
-            kind_default = known.get("kind") or (inferred[0] if inferred else "unknown")
-            position, hand, kind = style_controls(f"wd_{key}", known.get("hand", "right"), kind_default)
-            if inferred and not known.get("kind"):
-                st.caption(f"Bowling type inferred · {pct(inferred[1])}")
-            name = str(person["label"])
-            if name in meta.get("players", []):
-                # Keep the IPL identity separate: the outcome model already knows
-                # the IPL name, so a world profile under it would count twice.
-                name = f"{name} (world)"
-            if st.button(f"Sign {name}", key="wd_sign"):
-                profile = profile_from_world(name=name, meta=meta, record=record, preferred_position=position,
-                                             batting_hand=hand, bowling_kind=kind)
-                sign_scout_player(name, profile, None, "cricsheet")
-                st.rerun()
-
-    with st.expander("ESPNcricinfo"):
-        search_columns = st.columns([2, 1])
-        with search_columns[0]:
-            query = st.text_input("Player", key="sc_query", placeholder="Name")
-        with search_columns[1]:
-            st.markdown("<div style='height:29px'></div>", unsafe_allow_html=True)
-            if st.button("Search", key="sc_search", width="stretch") and query:
-                try:
-                    st.session_state["sc_results"] = search_players(query)
-                    st.session_state.pop("sc_career", None)
-                except ScoutError as exc:
-                    st.session_state.pop("sc_results", None)
-                    st.warning(str(exc))
-        results = st.session_state.get("sc_results") or []
-        if results:
-            labels = {f"{r['name']}" + (f" · {r['country']}" if r.get("country") else ""): r for r in results}
-            pick_columns = st.columns([2, 1])
-            with pick_columns[0]:
-                chosen_label = st.selectbox("Results", list(labels), key="sc_pick")
-            with pick_columns[1]:
-                st.markdown("<div style='height:29px'></div>", unsafe_allow_html=True)
-                if st.button("Fetch", key="sc_fetch", width="stretch"):
-                    chosen = labels[chosen_label]
-                    try:
-                        with st.spinner("Fetching..."):
-                            st.session_state["sc_career"] = fetch_t20_career(chosen["id"])
-                        st.session_state["sc_career_name"] = chosen["name"]
-                    except ScoutError as exc:
-                        st.session_state.pop("sc_career", None)
-                        st.warning(str(exc))
-        career = st.session_state.get("sc_career")
-        if career:
-            career_name = st.session_state.get("sc_career_name", "Player")
-            st.caption(f"{career_name}: {career_summary(career)}")
-            position, hand, kind = style_controls("sc_fetched")
-            trust = st.slider("Trust", 0.1, 1.0, 0.5, 0.05, key="sc_trust")
-            if st.button(f"Sign {career_name}", key="sc_sign"):
-                profile = profile_from_statsguru(name=career_name, meta=meta, career=career, preferred_position=position,
-                                                 bowler_type="none", trust=trust, batting_hand=hand, bowling_kind=kind)
-                sign_scout_player(career_name, profile, career, "espncricinfo")
-                st.session_state.pop("sc_career", None)
-                st.rerun()
-
-    with st.expander("Add manually"):
-        manual_name = st.text_input("Name", key="scm_name")
-        stat_columns = st.columns(4)
-        m_innings = stat_columns[0].number_input("Bat innings", 0, 1000, 0, key="scm_inns")
-        m_runs = stat_columns[1].number_input("Runs", 0, 30000, 0, key="scm_runs")
-        m_balls = stat_columns[2].number_input("Balls faced", 0, 30000, 0, key="scm_bf")
-        m_outs = stat_columns[3].number_input("Dismissals", 0, 1000, 0, key="scm_outs")
-        bowl_columns = st.columns(3)
-        m_bballs = bowl_columns[0].number_input("Balls bowled", 0, 30000, 0, key="scm_bb")
-        m_bruns = bowl_columns[1].number_input("Runs conceded", 0, 40000, 0, key="scm_br")
-        m_wkts = bowl_columns[2].number_input("Wickets", 0, 1000, 0, key="scm_bw")
-        m_position, m_hand, m_kind = style_controls("sc_manual")
-        m_trust = st.slider("Trust", 0.1, 1.0, 0.5, 0.05, key="scm_trust")
-        can_sign = bool(manual_name.strip()) and (m_balls > 0 or m_bballs > 0)
-        if st.button("Sign", key="scm_sign", disabled=not can_sign):
-            profile = profile_from_career(
-                name=manual_name.strip(), meta=meta, bat_innings=m_innings, bat_runs=m_runs, bat_balls=m_balls,
-                bat_outs=m_outs, bowl_balls=m_bballs, bowl_runs=m_bruns, bowl_wickets=m_wkts,
-                preferred_position=m_position, trust=m_trust, batting_hand=m_hand, bowling_kind=m_kind, source="manual",
-            )
-            sign_scout_player(manual_name.strip(), profile, None, "manual")
-            st.rerun()
-
-    if roster:
-        section("Signed")
-        for player_name in sorted(roster):
-            profile = roster[player_name]["profile"]
-            row = st.columns([2.4, 3, 0.8])
-            row[0].markdown(f"#### {escape(player_name)}")
-            row[1].caption(
-                f"{profile['role']} · SR {100 * profile['bat_runs_per_ball']:.0f} · econ {6 * profile['bowl_runs_per_ball']:.2f}"
-                f" · {KIND_LABELS.get(profile.get('bowling_kind', 'unknown'), '')}"
-            )
-            if row[2].button("Remove", key=f"sc_rel_{player_name}"):
-                roster.pop(player_name, None)
-                save_roster(roster)
-                st.rerun()
-        st.caption("Signed players appear in the Lab.")
 
 
 # ---------------------------------------------------------------------------
@@ -1870,8 +1669,6 @@ elif navigation == "Results":
     render_results()
 elif navigation == "Matchups":
     render_matchups()
-elif navigation == "Scout":
-    render_scout()
 else:
     render_model_notes()
 

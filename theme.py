@@ -68,6 +68,7 @@ APP_CSS = f"""
     --line: rgba(218,210,200,0.14);
     --line-soft: rgba(218,210,200,0.06);
     --glass: rgba(21,22,30,0.46);
+    --panel: rgba(18,19,26,0.82);
     --glass-strong: rgba(11,11,13,0.72);
     --blur: blur(14px) saturate(1.2);
     --livery: linear-gradient(100deg, var(--red) 0 58%, var(--bg) 58% 59%, var(--yel) 59% 76%, var(--bg) 76% 77%, var(--blu) 77% 100%);
@@ -110,30 +111,14 @@ APP_CSS = f"""
 /* ---------- ground: asphalt, carbon weave, slow liquid glow in livery colours ---------- */
 .stApp {{
     color: var(--ink);
+    /* one static background: no fixed layers, nothing redrawn while idle */
     background:
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 7px),
-        repeating-linear-gradient(-45deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 7px),
+        url('app/static/texture.png'),
+        radial-gradient(60vw 50vh at 16% 12vh, rgba(189,27,31,0.16), transparent 70%),
+        radial-gradient(55vw 45vh at 84% 6vh, rgba(42,76,158,0.24), transparent 70%),
+        radial-gradient(70vw 60vh at 72% 85%, rgba(139,1,26,0.18), transparent 70%),
+        radial-gradient(50vw 40vh at 26% 60%, rgba(42,76,158,0.12), transparent 70%),
         var(--bg);
-}}
-.stApp::before {{
-    content: ""; position: fixed; inset: -20vmax; z-index: 0; pointer-events: none;
-    background:
-        radial-gradient(38vmax 30vmax at 16% 26%, rgba(189,27,31,0.20), transparent 62%),
-        radial-gradient(34vmax 28vmax at 84% 16%, rgba(42,76,158,0.30), transparent 60%),
-        radial-gradient(44vmax 32vmax at 72% 84%, rgba(139,1,26,0.26), transparent 64%),
-        radial-gradient(30vmax 24vmax at 26% 88%, rgba(246,187,2,0.06), transparent 60%);
-    filter: blur(40px);
-    animation: liquid 38s ease-in-out infinite alternate;
-}}
-.stApp::after {{
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .07;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.9'/></svg>");
-}}
-@keyframes liquid {{
-    0%   {{ transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }}
-    33%  {{ transform: translate3d(4vmax, -3vmax, 0) rotate(8deg) scale(1.06); }}
-    66%  {{ transform: translate3d(-3vmax, 4vmax, 0) rotate(-6deg) scale(0.97); }}
-    100% {{ transform: translate3d(2vmax, 2vmax, 0) rotate(4deg) scale(1.04); }}
 }}
 [data-testid="stAppViewContainer"], [data-testid="stMain"] {{ background: transparent; position: relative; z-index: 1; }}
 header[data-testid="stHeader"], [data-testid="stToolbar"] {{ display: none; }}
@@ -215,20 +200,21 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
         radial-gradient(60vw 50vh at 85% 0%, rgba(42,76,158,0.30), transparent 70%),
         radial-gradient(50vw 40vh at 0% 30vh, rgba(189,27,31,0.14), transparent 70%),
         radial-gradient(60vw 60vh at 20% 100%, rgba(42,76,158,0.18), transparent 70%),
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 7px),
-        repeating-linear-gradient(-45deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 7px),
+        url('app/static/texture.png'),
         var(--bg);
     border-top: 1px solid rgba(218,210,200,0.10);
-    clip-path: inset(0 0 0 0 round 0);
+    border-radius: 48px 48px 0 0;
+    transform-origin: 50% 0;
+    will-change: transform;
 }}
 .landing .bgimg {{
     position: absolute; inset: 0;
-    background: url('app/static/stadium.jpg') center 60% / cover no-repeat;
+    background: url('app/static/stadium_frost.jpg') center 60% / cover no-repeat;
     transform-origin: 50% 70%;
 }}
 .landing .frost {{
     position: absolute; inset: 0;
-    -webkit-backdrop-filter: blur(6px) saturate(1.25); backdrop-filter: blur(6px) saturate(1.25);
+    /* the blur is baked into stadium_frost.jpg; only the fluted ribs are drawn here */
     background:
         repeating-linear-gradient(90deg,
             rgba(218,210,200,0.05) 0, rgba(218,210,200,0.0) 6px,
@@ -243,11 +229,11 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
     position: absolute; inset: 0; pointer-events: none; opacity: 1;
     background: repeating-linear-gradient(100deg, transparent 0 180px, rgba(218,210,200,0.10) 180px 181px, transparent 181px 260px, rgba(94,128,214,0.16) 260px 262px, transparent 262px 400px, rgba(246,187,2,0.09) 400px 401px);
     background-size: 520px 100%;
-    animation: streak 2.4s linear infinite;
+    right: -520px;
     -webkit-mask-image: linear-gradient(180deg, transparent 10%, #000 45%, #000 70%, transparent 95%);
     mask-image: linear-gradient(180deg, transparent 10%, #000 45%, #000 70%, transparent 95%);
 }}
-@keyframes streak {{ to {{ background-position: -520px 0; }} }}
+@keyframes streak {{ to {{ transform: translateX(-1040px); }} }}
 .landing .hero {{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }}
 .landing .lights {{ display: flex; gap: 14px; }}
 .landing .lights i {{
@@ -262,7 +248,7 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
 @keyframes lamp {{
     0%, 0.1% {{ background: #1b1b20; box-shadow: none; }}
     1%, 99%  {{ background: var(--red); box-shadow: 0 0 18px 4px rgba(189,27,31,0.75); border-color: var(--red); }}
-    100%     {{ background: #1b1b20; box-shadow: none; }}
+    100%     {{ background: var(--blu-l); box-shadow: 0 0 18px 4px rgba(94,128,214,0.7); border-color: var(--blu-l); }}
 }}
 .landing .title {{
     position: relative; text-align: center;
@@ -278,7 +264,6 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
 @keyframes sweep {{ from {{ transform: skewX(-24deg) scaleX(0); }} to {{ transform: skewX(-24deg) scaleX(1); }} }}
 .landing .badge {{
     position: absolute; left: 34px; bottom: 34px; width: 104px; height: 104px;
-    animation: spin 18s linear infinite;
 }}
 .landing .badge text {{ font: 300 8.5px var(--mono); fill: var(--ink); }}
 @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
@@ -302,7 +287,7 @@ details.howto[open] summary::after {{ content: "–"; }}
 details.howto summary:hover {{ border-color: var(--yel); }}
 details.howto ol {{
     margin: var(--spacing-28) 0 0; padding: var(--card-padding) var(--card-padding) var(--card-padding) 64px;
-    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    background: var(--panel);
     border: 1px solid var(--line); max-width: 760px;
     animation: unfold 800ms var(--ease) both;
 }}
@@ -320,7 +305,7 @@ div[data-testid="stRadio"] > div[role="radiogroup"] {{
     display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
     gap: 0; padding: 4px;
     border: 1px solid var(--line); border-radius: var(--radius-full);
-    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    background: var(--panel);
     --segs: 3; --seg-i: 0;
 }}
 div[data-testid="stRadio"] [role="radiogroup"]:has(> :nth-child(2):last-child) {{ --segs: 2; }}
@@ -368,7 +353,7 @@ div[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) p {{ col
 div[data-testid="stTabs"] [role="tablist"] {{
     display: inline-flex; width: fit-content; gap: 0; padding: 4px;
     border: 1px solid var(--line) !important; border-radius: var(--radius-full);
-    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    background: var(--panel);
 }}
 div[data-testid="stTabs"] [role="tab"] {{
     padding: 9px 20px; border-radius: var(--radius-full); background: transparent;
@@ -389,7 +374,6 @@ div[data-testid="stTextInput"] input,
 div[data-testid="stNumberInput"] input,
 div[data-baseweb="select"] > div {{
     background: var(--glass) !important;
-    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
     border: 1px solid var(--line) !important;
     border-radius: var(--radius-inputs) !important;
     color: var(--ink) !important;
@@ -405,7 +389,6 @@ div[data-baseweb="select"] span, div[data-baseweb="select"] div {{ color: var(--
 input::placeholder {{ color: var(--dim) !important; }}
 div[data-baseweb="popover"], div[data-baseweb="menu"], ul[role="listbox"] {{
     background: rgba(13,13,17,0.94) !important;
-    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
     border: 1px solid var(--line) !important; border-radius: 0 !important;
     box-shadow: none !important;
 }}
@@ -455,7 +438,7 @@ div[data-testid="stMetric"] [data-testid="stMetricValue"] div {{
 
 /* ---------- expander, editor, slider, alerts: frosted, square ---------- */
 [data-testid="stExpander"] {{
-    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    background: var(--panel);
     border: 1px solid var(--line) !important; border-radius: var(--radius-cards) !important;
     overflow: hidden;
 }}
@@ -522,7 +505,7 @@ iframe {{ border-radius: 0 !important; }}
 .sheetwrap {{
     width: 100%; max-height: 520px; overflow: auto;
     margin: var(--spacing-8) 0 var(--spacing-28);
-    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    background: var(--panel);
     border: 1px solid var(--line); border-radius: 0;
     scrollbar-width: thin; scrollbar-color: var(--bar) transparent;
 }}
@@ -564,7 +547,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
 
 /* ---------- model page: frosted square cards ---------- */
 .mcard {{
-    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    background: var(--panel);
     border: 1px solid var(--line); border-radius: 0;
     padding: var(--card-padding); margin-top: var(--spacing-40);
 }}
@@ -594,10 +577,21 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
 /* ---------- motion: slow, gliding; off for reduced motion ---------- */
 @supports (animation-timeline: view()) {{
     .landing .bgimg {{
+        will-change: transform;
         animation: open-up linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
+    }}
+    .landing .dim {{
+        position: absolute; inset: 0; background: var(--bg); pointer-events: none;
+        animation: dim linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
     }}
     .landing .hero {{
         animation: lift-away linear both; animation-timeline: --hero; animation-range: contain 0% contain 45%;
+    }}
+    .landing .streaks {{
+        animation: streak linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
+    }}
+    .landing .badge {{
+        animation: spin linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
     }}
     .st-key-sheet::before {{
         animation: sheet-open linear both; animation-timeline: --sheet; animation-range: entry 0% entry 100%;
@@ -607,12 +601,16 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     }}
 }}
 @keyframes open-up {{
-    from {{ transform: scale(1); filter: brightness(1); }}
-    to   {{ transform: scale(1.3); filter: brightness(0.55); }}
+    from {{ transform: scale(1); }}
+    to   {{ transform: scale(1.3); }}
+}}
+@keyframes dim {{
+    from {{ opacity: 0; }}
+    to   {{ opacity: 0.45; }}
 }}
 @keyframes sheet-open {{
-    from {{ clip-path: inset(0 5vw 0 5vw round 56px 56px 0 0); }}
-    to   {{ clip-path: inset(0 0 0 0 round 0); }}
+    from {{ transform: scaleX(0.9); }}
+    to   {{ transform: scaleX(1); }}
 }}
 @keyframes lift-away {{
     from {{ transform: none; opacity: 1; }}
@@ -623,7 +621,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     to   {{ opacity: 1; transform: none; }}
 }}
 @media (prefers-reduced-motion: reduce) {{
-    .stApp::before, .landing .badge, .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .lights i,
+    .landing .badge, .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .lights i,
     .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{ animation: none !important; }}
 }}
 
@@ -631,7 +629,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     .st-key-navbar {{ top: 10px; padding: 6px 8px; width: calc(100vw - 16px); border-radius: 24px; }}
     .st-key-navbar .brand, .st-key-navbar .navlink {{ display: none; }}
     .st-key-navbar [data-testid="stColumn"]:has(.brand), .st-key-navbar [data-testid="stColumn"]:has(.navlink) {{ display: none; }}
-    .landing .bgimg {{ background-image: url('app/static/stadium_tall.jpg'); }}
+    .landing .bgimg {{ background-image: url('app/static/stadium_tall_frost.jpg'); }}
     .landing .badge {{ left: 18px; bottom: 18px; width: 80px; height: 80px; }}
     .intro p {{ font-size: 21px !important; }}
     details.howto ol {{ padding: 22px 22px 22px 44px; }}

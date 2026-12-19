@@ -83,8 +83,6 @@ def main() -> None:
         meta,
         args.model,
         "Eden Gardens",
-        "balanced",
-        "clear",
         "Team A",
         "bat",
     )

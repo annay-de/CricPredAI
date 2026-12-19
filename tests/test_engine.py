@@ -13,6 +13,7 @@ from engine import (
     player_projections,
     simulate_match_batch,
 )
+from data_pipeline import OUTCOMES
 from simulator import load_artifacts
 
 XI_A = [
@@ -98,19 +99,6 @@ def test_chase_situation_starts_from_the_given_state(artifacts):
     assert (batch.second.balls >= 84).all()
 
 
-def test_intent_trades_wickets_for_runs(artifacts):
-    meta, models = artifacts
-    conditions = Conditions(venue="Eden Gardens", toss_winner="A", toss_decision="bat")
-    calm = plans(a={"intent": (-2.0, -2.0, -2.0)})
-    wild = plans(a={"intent": (2.0, 2.0, 2.0)})
-    calm_batch = simulate_match_batch(*calm, models, meta, "baseline_prior", conditions, range(80))
-    wild_batch = simulate_match_batch(*wild, models, meta, "baseline_prior", conditions, range(80))
-    calm_rate = calm_batch.first.runs.sum() / calm_batch.first.balls.sum()
-    wild_rate = wild_batch.first.runs.sum() / wild_batch.first.balls.sum()
-    assert wild_rate > calm_rate
-    assert wild_batch.first.wickets.mean() > calm_batch.first.wickets.mean()
-
-
 def test_summaries_cover_every_simulation(artifacts):
     meta, models = artifacts
     a, b = plans()
@@ -153,27 +141,6 @@ def test_vectorised_transform_matches_sklearn_pipeline():
     expected = pipeline.named_steps["pre"].transform(probe)
     expected = expected.toarray() if hasattr(expected, "toarray") else expected
     np.testing.assert_allclose(fast._transform(probe).toarray(), expected, atol=1e-9)
-
-
-def test_league_effects_recover_a_known_strength_gap():
-    from world_index import league_effects
-
-    rng = np.random.default_rng(3)
-    rows = []
-    for player in range(120):
-        skill = rng.normal(0, 0.15)
-        for league, effect in (("ipl", 0.0), ("weak", 0.20)):
-            balls = 400
-            rate = 1.3 * np.exp(skill + effect)
-            rows.append({
-                "key": f"p{player}", "league": league,
-                "bat_balls": balls, "bat_runs": rng.poisson(rate * balls),
-                "bat_outs": rng.poisson(0.05 * balls), "bowl_balls": balls,
-                "bowl_runs": rng.poisson(1.4 * balls), "bowl_wkts": rng.poisson(0.05 * balls),
-            })
-    effects = league_effects(pd.DataFrame(rows))
-    assert effects["bat_run"]["ipl"]["effect"] == 0.0
-    assert abs(effects["bat_run"]["weak"]["effect"] - 0.20) < 0.04
 
 
 def test_outcome_log_loss_uses_outcome_column_order():
@@ -219,3 +186,50 @@ def test_optimiser_never_ends_worse_than_it_started(artifacts):
     result = optimise_team([a, b], models, meta, "baseline_prior", conditions, 0, "order", sims=20, rounds=1)
     assert result["final"] >= result["start"]
     assert sorted(result["plan"].xi) == sorted(a.xi)
+
+
+def test_batting_order_is_followed_exactly(artifacts):
+    meta, models = artifacts
+    a, b = plans()
+    conditions = Conditions(venue="Eden Gardens", toss_winner="A", toss_decision="bat")
+    batch = simulate_match_batch(a, b, models, meta, "baseline_prior", conditions, range(30))
+    for i in range(30):
+        batted = [p for k, p in enumerate(batch.first.order) if batch.first.bat_balls[i, k] > 0 or batch.first.bat_out[i, k]]
+        assert batted == list(a.xi[: len(batted)])
+
+
+def test_layers_use_fitted_elasticities(artifacts):
+    meta, models = artifacts
+    from elasticity import shape_vector
+    from engine import elasticity
+
+    season = elasticity(meta, "season")
+    up = shape_vector(season, 1.1, 1.0)
+    index = {o: k for k, o in enumerate(OUTCOMES)}
+    # Higher scoring eras came with more sixes and fewer dots in real seasons.
+    assert up[index["6"]] > 0 > up[index["0"]]
+    assert up[index["W"]] == 0.0
+
+
+def test_bowling_plan_holds_across_random_simulations(artifacts):
+    meta, models = artifacts
+    a, b = plans(b={"bowling_plan": {0: "Rashid Khan", 18: "K Rabada", 19: "Rashid Khan"}})
+    conditions = Conditions(venue="Eden Gardens", toss_winner="A", toss_decision="bat")
+    batch = simulate_match_batch(a, b, models, meta, "baseline_prior", conditions, range(60), record=True)
+    for i in range(60):
+        overs = match_result(batch, i, 20)["first"]["over_summary"]
+        assert overs.iloc[0]["bowler"] == "Rashid Khan"
+        if len(overs) == 20:
+            assert overs.iloc[18]["bowler"] == "K Rabada"
+            assert overs.iloc[19]["bowler"] == "Rashid Khan"
+        counts = overs["bowler"].value_counts()
+        assert counts.max() <= 4
+
+
+def test_bowler_choice_varies_between_simulations(artifacts):
+    meta, models = artifacts
+    a, b = plans()
+    conditions = Conditions(venue="Eden Gardens", toss_winner="A", toss_decision="bat")
+    batch = simulate_match_batch(a, b, models, meta, "baseline_prior", conditions, range(40), record=True)
+    sequences = {tuple(match_result(batch, i, 20)["first"]["over_summary"]["bowler"]) for i in range(40)}
+    assert len(sequences) > 5

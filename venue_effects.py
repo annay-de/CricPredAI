@@ -77,26 +77,31 @@ def fit_venue_effects(
     }
 
 
-def recent_ipl(frame: pd.DataFrame, cutoff: pd.Timestamp, seasons: int = SEASONS) -> pd.DataFrame:
+def recent_ipl(frame: pd.DataFrame, cutoff: pd.Timestamp, seasons: int | None = SEASONS) -> pd.DataFrame:
     history = frame[frame["date"] < cutoff]
     if "league" in history.columns:
         history = history[history["league"].astype(str).str.upper().isin(["IPL", "", "NAN"])]
+    if seasons is None:
+        return history.copy()
     first_year = cutoff.year - seasons
     return history[history["date"].dt.year >= first_year].copy()
 
 
 def venue_effects_for(artifacts: Path, frame: pd.DataFrame, cutoff: pd.Timestamp, model: str = "xgboost",
-                      profile: str = "modern") -> dict:
+                      profile: str = "modern", all_eras: bool = False) -> dict:
     from engine import Conditions, Context
     from probability import empirical_matrix
     from simulator import default_era, load_artifacts
 
     meta, _, models = load_artifacts(profile, root=artifacts)
-    recent = recent_ipl(frame, cutoff)
+    recent = recent_ipl(frame, cutoff, None if all_eras else SEASONS)
     era = default_era(meta, cutoff.year - 1)
     ctx = Context(models, meta, model, Conditions(impact_era=era["impact_era"], env_rpo=era["env_rpo"]))
     empirical = empirical_matrix(models.get("baseline_prior", {}), recent)
     base = ctx.model_probabilities(recent, empirical)
+    if all_eras:
+        # every era counts equally: how the ground has played over its history
+        return fit_venue_effects(base, recent, cutoff, half_life=1e9)
     return fit_venue_effects(base, recent, cutoff)
 
 
@@ -104,6 +109,7 @@ def attach_venue_effects(artifact_dir: Path, profile: str, frame: pd.DataFrame, 
     """Fit venue effects for a freshly trained profile and store them in its metadata."""
     cutoff = frame["date"].max() + pd.Timedelta(days=1)
     payload = venue_effects_for(artifact_dir, frame, cutoff, model, profile)
+    all_eras = venue_effects_for(artifact_dir, frame, cutoff, model, profile, all_eras=True)
     targets = [artifact_dir / "profiles" / profile / "metadata.json"]
     if profile == "modern" and (artifact_dir / "metadata.json").exists():
         targets.append(artifact_dir / "metadata.json")
@@ -111,6 +117,7 @@ def attach_venue_effects(artifact_dir: Path, profile: str, frame: pd.DataFrame, 
         meta = json.loads(path.read_text(encoding="utf-8"))
         meta["venue_effects"] = payload["effects"]
         meta["venue_effects_info"] = {k: v for k, v in payload.items() if k != "effects"}
+        meta["venue_effects_all"] = all_eras["effects"]
         path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return payload
 

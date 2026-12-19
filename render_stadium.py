@@ -136,7 +136,16 @@ def main() -> None:
     wide.crop((left, 0, left + 900, 1350)).resize((900, 1350)).save(
         OUT / "stadium_tall.jpg", quality=86, optimize=True, progressive=True
     )
-    print("wrote", OUT / "stadium.jpg", OUT / "stadium_tall.jpg")
+    # Frosted versions: the landing's glass blur baked in (6 CSS px at a
+    # 1440px-wide viewport is about 10 px on the 2400px render), so the page
+    # does not re-blur the zooming image on every scroll frame.
+    from PIL import ImageEnhance
+
+    for name in ("stadium", "stadium_tall"):
+        image = Image.open(OUT / f"{name}.jpg")
+        frosted = ImageEnhance.Color(image.filter(ImageFilter.GaussianBlur(10))).enhance(1.25)
+        frosted.save(OUT / f"{name}_frost.jpg", quality=86, optimize=True, progressive=True)
+    print("wrote", OUT / "stadium.jpg", OUT / "stadium_tall.jpg", "and frosted versions")
 
 
 if __name__ == "__main__":
