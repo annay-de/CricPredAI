@@ -2,7 +2,7 @@
 
 Palette: Ballroom Belle, Decor Yellow, Blue Sail, Red Inferno, Barbera, on
 dark asphalt. Race-broadcast feel: livery stripe, numbered slanted section
-tags, start lights on the landing. Type: Work Sans (light) for words,
+tags, floodlights behind the wordmark on the landing. Type: Work Sans (light) for words,
 JetBrains Mono for numbers, regular or lighter weights only, sentence case.
 Square cards, inputs and images; pill buttons, tags and navigation.
 """
@@ -235,26 +235,53 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
 }}
 @keyframes streak {{ to {{ transform: translateX(-1040px); }} }}
 .landing .hero {{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }}
-.landing .lights {{ display: flex; gap: 14px; }}
-.landing .lights i {{
-    --i: 0; width: 18px; height: 18px; border-radius: 50%;
-    background: #1b1b20; border: 1px solid rgba(218,210,200,0.18);
-    animation: lamp calc(2.4s - var(--i) * 0.4s) linear calc(0.4s + var(--i) * 0.4s) 1 both;
+/* four floodlights behind the wordmark: they switch on one after another and stay on */
+.landing .marquee {{ position: relative; padding-top: clamp(70px, 10vw, 150px); }}
+.landing .floods {{ position: absolute; inset: 0 -4% 8% -4%; pointer-events: none; z-index: 0; }}
+.landing .tower {{
+    --d: 0.5s; position: absolute; bottom: 0; width: clamp(34px, 4.6vw, 74px); height: 100%;
 }}
-.landing .lights i:nth-child(2) {{ --i: 1; }}
-.landing .lights i:nth-child(3) {{ --i: 2; }}
-.landing .lights i:nth-child(4) {{ --i: 3; }}
-.landing .lights i:nth-child(5) {{ --i: 4; }}
-@keyframes lamp {{
-    0%, 0.1% {{ background: #1b1b20; box-shadow: none; }}
-    1%, 99%  {{ background: var(--red); box-shadow: 0 0 18px 4px rgba(189,27,31,0.75); border-color: var(--red); }}
-    100%     {{ background: var(--blu-l); box-shadow: 0 0 18px 4px rgba(94,128,214,0.7); border-color: var(--blu-l); }}
+.landing .tower svg {{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }}
+.landing .tower .lamp {{ fill: #26262c; animation: lamp-on 1.1s linear var(--d) 1 both; }}
+.landing .tower .frame {{ fill: none; stroke: rgba(218,210,200,0.34); stroke-width: 2; }}
+.landing .tower .panel {{ fill: #121216; stroke: rgba(218,210,200,0.4); stroke-width: 2; }}
+.landing .tower::before {{
+    content: ""; position: absolute; left: 50%; top: 0; width: 520%; aspect-ratio: 1; transform: translate(-50%, -38%);
+    background: radial-gradient(closest-side, rgba(255,246,222,0.55), rgba(255,236,190,0.16) 42%, transparent 72%);
+    opacity: 0; animation: glow-on 1.1s linear var(--d) 1 both;
+}}
+.landing .tower::after {{
+    content: ""; position: absolute; left: 50%; top: 9%; width: 360%; height: 170%; transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(255,244,214,0.16), transparent 70%);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+    opacity: 0; animation: glow-on 1.1s linear var(--d) 1 both;
+}}
+.landing .tower:nth-child(1) {{ left: 4%;  height: 96%;  --d: 0.45s; }}
+.landing .tower:nth-child(2) {{ left: 29%; height: 108%; --d: 0.95s; }}
+.landing .tower:nth-child(3) {{ left: 60%; height: 104%; --d: 1.45s; }}
+.landing .tower:nth-child(4) {{ left: 86%; height: 94%;  --d: 1.95s; }}
+@keyframes lamp-on {{
+    0%   {{ fill: #26262c; }}
+    8%   {{ fill: #fff6de; }}
+    14%  {{ fill: #4a4a50; }}
+    26%  {{ fill: #fff6de; }}
+    32%  {{ fill: #8a8780; }}
+    100% {{ fill: #fffaf0; }}
+}}
+@keyframes glow-on {{
+    0%   {{ opacity: 0; }}
+    8%   {{ opacity: 0.8; }}
+    14%  {{ opacity: 0.1; }}
+    26%  {{ opacity: 0.9; }}
+    32%  {{ opacity: 0.45; }}
+    100% {{ opacity: 1; }}
 }}
 .landing .title {{
-    position: relative; text-align: center;
-    font: 300 clamp(64px, 13vw, var(--text-display))/0.9 var(--font) !important;
+    position: relative; z-index: 1; text-align: center;
+    font: 600 clamp(64px, 13vw, var(--text-display))/0.9 var(--font) !important;
     transform: skewX(-9deg);
-    letter-spacing: -0.03em; color: var(--ink);
+    letter-spacing: -0.035em; color: var(--ink);
+    text-shadow: 0 2px 0 rgba(11,11,13,0.35), 0 18px 60px rgba(11,11,13,0.55);
 }}
 .landing .stripe {{
     width: clamp(160px, 22vw, 320px); height: 8px; transform: skewX(-24deg);
@@ -621,7 +648,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     to   {{ opacity: 1; transform: none; }}
 }}
 @media (prefers-reduced-motion: reduce) {{
-    .landing .badge, .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .lights i,
+    .landing .badge, .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .tower .lamp, .landing .tower::before, .landing .tower::after,
     .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{ animation: none !important; }}
 }}
 

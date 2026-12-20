@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import secrets
 import string
 import time
@@ -97,6 +98,33 @@ def last_teams() -> dict:
 def home_grounds(pool: str) -> list[str]:
     """Grounds in the model's venue list with at least three IPL matches."""
     return context()["grounds"][pool]
+
+
+HEX = re.compile(r"#[0-9a-fA-F]{6}")
+CREST_ID = re.compile(r"[a-z0-9-]{1,40}")
+
+
+def clean_crest(crest) -> Optional[dict]:
+    """A team crest is drawn in the browser from a small spec; keep only
+    well-formed fields (unknown ids simply fall back when drawn)."""
+    if not isinstance(crest, dict):
+        return None
+    out = {}
+    for key in ("s", "p", "e", "o", "b"):
+        value = crest.get(key)
+        if not isinstance(value, str) or not CREST_ID.fullmatch(value):
+            return None
+        out[key] = value
+    colours = crest.get("c")
+    if not isinstance(colours, list) or len(colours) != 3 or not all(isinstance(c, str) and HEX.fullmatch(c) for c in colours):
+        return None
+    out["c"] = colours
+    for key in ("ec", "oc"):
+        value = crest.get(key)
+        if not isinstance(value, str) or not HEX.fullmatch(value):
+            return None
+        out[key] = value
+    return out
 
 
 def new_code(existing) -> str:
@@ -251,10 +279,11 @@ class Room:
         for other in self.franchises.values():
             if other["id"] != fid and other["name"].lower() == name.lower():
                 raise RoomError("that name is taken")
-        colours = [c for c in data.get("colours", []) if c in COLOURS][:2]
+        colours = [c for c in data.get("colours", []) if isinstance(c, str) and HEX.fullmatch(c)][:2]
         while len(colours) < 2:
             colours.append(COLOURS[len(colours)])
         emblem = data.get("emblem") if data.get("emblem") in EMBLEMS else "circle"
+        crest = clean_crest(data.get("crest"))
         home = data.get("home")
         if home not in home_grounds(self.settings.pool):
             raise RoomError("choose a home ground from the list")
@@ -267,7 +296,7 @@ class Room:
             for other in self.franchises.values():
                 if other["id"] != fid and other.get("ipl") == ipl:
                     raise RoomError("another franchise is playing as that IPL team")
-        return {"name": name, "short": short, "colours": colours, "emblem": emblem, "home": home, "ipl": ipl}
+        return {"name": name, "short": short, "colours": colours, "emblem": emblem, "home": home, "ipl": ipl, "crest": crest}
 
     def _new_franchise(self, identity: dict, owner: Optional[str], ai_level: Optional[str]) -> dict:
         fid = f"f{len(self.franchises) + 1}"
@@ -1000,6 +1029,7 @@ class Room:
             state = self.squad_state(f)
             franchises.append({
                 "id": f["id"], "name": f["name"], "short": f["short"], "colours": f["colours"], "emblem": f["emblem"],
+                "crest": f.get("crest"),
                 "home": f["home"], "owner": f["owner"], "ai": f["ai"], "level": f["level"] if f["ai"] else None,
                 "autopilot": f["autopilot"], "purse": f["purse"], "size": state.size, "overseas": state.overseas,
                 "ipl": f.get("ipl"), "rtm_left": f.get("rtm_left", 0),

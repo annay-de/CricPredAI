@@ -341,3 +341,18 @@ def test_mini_auction_caps_overseas_pay_not_the_purse():
     s = Settings(auction_type="mini")
     assert player_fee(s, 2500, True) == 1800 and player_fee(s, 2500, False) == 2500
     assert player_fee(Settings(auction_type="mega"), 2500, True) == 2500
+
+
+def test_crest_specs_are_cleaned():
+    from auction.room import clean_crest
+    good = {"s": "heater", "p": "split", "c": ["#0b1a3c", "#1f4fd1", "#f2b705"], "e": "lion", "ec": "#f2b705",
+            "o": "crown", "oc": "#f2b705", "b": "gold", "extra": "dropped"}
+    assert clean_crest(good) == {k: v for k, v in good.items() if k != "extra"}
+    assert clean_crest({**good, "c": ["red", "#000000", "#ffffff"]}) is None
+    assert clean_crest({**good, "e": "<script>"}) is None
+    assert clean_crest("lion") is None
+    room = _room(0)
+    room.set_franchise("m1", {"name": "Crest XI", "home": home_grounds("next")[0], "crest": good, "colours": ["#0b1a3c", "#1f4fd1"]})
+    f = room.franchises["f1"]
+    assert f["crest"]["e"] == "lion" and f["colours"] == ["#0b1a3c", "#1f4fd1"]
+    assert room.view("m1")["franchises"][0]["crest"]["s"] == "heater"

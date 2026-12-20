@@ -1,10 +1,9 @@
-import { html, render, useState, useEffect } from '/static/preact-htm.js';
+import { html, render, useState, useEffect, useMemo } from '/static/preact-htm.js';
+import { Crest, PRESETS, ICONS, COLOURS as CREST_COLOURS, SHIELDS, PATTERNS, ORNAMENTS, BORDERS, mountSprite, fallbackSpec } from '/static/crest.js';
 
 // ---------------------------------------------------------------- helpers
 
 const SITE = 'https://annay-de.github.io/';
-const COLOURS = ['#2f6df6', '#e5484d', '#f5b942', '#30a46c', '#8e4ec6', '#12a594', '#f76b15', '#d6409f', '#0090ff', '#e2e8f0', '#1f2937', '#a18072'];
-const EMBLEMS = ['circle', 'square', 'diamond', 'triangle', 'hexagon', 'star', 'shield'];
 const ROLE = { batter: 'Batter', wicketkeeper: 'Wicketkeeper', 'all-rounder': 'All-rounder', pace: 'Pace', spin: 'Spin' };
 const KIND = { right_pace: 'right-arm pace', left_pace: 'left-arm pace', off_spin: 'off spin', wrist_spin: 'wrist spin', left_spin: 'left-arm spin', unknown: '' };
 const DEFAULT_RULE = 'Not submitted when the window closes: your saved default plays; no default, the automatic pick.';
@@ -30,11 +29,83 @@ const econ = (r, b) => b ? (6 * r / b).toFixed(2) : '–';
 const avg = (r, o) => o ? (r / o).toFixed(1) : '–';
 const pct = v => `${Math.round(100 * v)}%`;
 
-function Emblem({ f, lg }) {
+function Emblem({ f, lg, size }) {
   if (!f) return null;
-  const [a, b] = f.colours || ['#444', '#222'];
-  return html`<span class=${`emblem e-${f.emblem} ${lg ? 'lg' : ''}`} style=${`background:linear-gradient(135deg, ${a} 0 55%, ${b} 55% 100%)`}>${f.short}</span>`;
+  const px = size || (lg ? 64 : 36);
+  const spec = f.crest || (f.ipl && IPL_CRESTS[f.ipl] ? presetNamed(IPL_CRESTS[f.ipl]) : fallbackSpec(f));
+  return html`<span class="crest-wrap" style=${`width:${px}px;height:${px * 150 / 160}px`}><${Crest} spec=${spec} size=${px} title=${f.name} /></span>`;
 }
+
+const CATS = [['all', 'All'], ['lion tiger cat panther lynx sabre', 'Big cats'], ['wolf fox bear bull bison boar stag elephant horse gorilla ape', 'Wild'],
+  ['bird eagle hawk falcon crow raven owl rooster phoenix', 'Birds'], ['sea shark dolphin octopus wave anchor trident', 'Sea'],
+  ['dragon griffin pegasus unicorn hydra wings', 'Mythic'], ['crown king royal sword knight spear axe helmet warrior fist titan', 'Royal and arms'],
+  ['sun fire flame lightning thunder storm tornado star chakra lotus torch feather', 'Elements'], ['cricket bat trophy', 'Cricket']];
+const ICON_CATS = [...new Set(ICONS.map(i => i.cat))];
+const SPEC_KEYS = { s: SHIELDS, p: PATTERNS, o: ORNAMENTS, b: BORDERS };
+
+function Swatches({ value, onPick }) {
+  return html`<div class="swatches small-sw">${CREST_COLOURS.map(([n, c]) => html`<button title=${n} class=${`swatch ${value === c ? 'on' : ''}`} style=${`background:${c}`} onClick=${() => onPick(c)}></button>`)}</div>`;
+}
+
+function LogoPicker({ crest, name, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState('Presets');
+  const [cat, setCat] = useState('all');
+  const [q, setQ] = useState('');
+  const [iconCat, setIconCat] = useState(ICON_CATS[0]);
+  const spec = crest || PRESETS[0].spec;
+  const preset = PRESETS.find(p => JSON.stringify(p.spec) === JSON.stringify(spec));
+  const shown = useMemo(() => PRESETS.filter(p => (cat === 'all' || cat.split(' ').some(t => p.tags.includes(t)))
+    && (!q || `${p.name} ${p.tags}`.toLowerCase().includes(q.toLowerCase()))), [cat, q]);
+  const set = (k, v) => onChange({ ...spec, [k]: v });
+  const setColour = (i, v) => { const c = [...spec.c]; c[i] = v; onChange({ ...spec, c }); };
+  const random = () => {
+    const pick = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
+    const col = () => CREST_COLOURS[Math.floor(Math.random() * CREST_COLOURS.length)][1];
+    onChange({ s: pick(SHIELDS), p: pick(PATTERNS), c: [col(), col(), col()], e: ICONS[Math.floor(Math.random() * ICONS.length)].id, ec: col(), o: pick(ORNAMENTS), oc: '#f2b705', b: pick(BORDERS) });
+  };
+  return html`<div class="logo-picker">
+    <button class="logo-current" onClick=${() => setOpen(!open)} aria-expanded=${open}>
+      <${Crest} spec=${spec} size=${76} title=${name} />
+      <span class="grow" style="text-align:left"><span class="cap">Logo</span><br />${preset ? preset.name : 'Your own design'}</span>
+      <span class="mut">Change</span>
+    </button>
+    ${open && html`<div class="modal" onClick=${e => e.target.classList.contains('modal') && setOpen(false)}><div class="card logo-panel">
+      <div class="row between" style="margin-bottom:10px"><div class="row"><${Crest} spec=${spec} size=${44} /><h2 style="margin:0">Team logo</h2></div>
+        <button class="btn small primary" onClick=${() => setOpen(false)}>Done</button></div>
+      <div class="tabs">${['Presets', 'Make your own'].map(t => html`<button class=${`tab ${t === tab ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}
+        <span class="grow"></span><button class="btn small" onClick=${random}>Surprise me</button></div>
+      ${tab === 'Presets' ? html`
+        <div class="row" style="margin:10px 0">
+          <input style="max-width:220px" placeholder="Search: lion, storm, gold…" value=${q} onInput=${e => setQ(e.target.value)} />
+          <div class="row">${CATS.map(([k, label]) => html`<button class=${`chip ${cat === k ? 'on' : ''}`} onClick=${() => setCat(k)}>${label}</button>`)}</div>
+        </div>
+        <div class="preset-grid">${shown.map(p => html`<button class=${`preset ${preset && preset.id === p.id ? 'on' : ''}`} onClick=${() => onChange(p.spec)} title=${p.name}>
+          <${Crest} spec=${p.spec} size=${68} title=${p.name} /><span>${p.name}</span></button>`)}</div>
+        ${shown.length === 0 && html`<p class="mut">No crest matches that.</p>`}
+        <p class="cap">${PRESETS.length} presets. Pick one, then fine-tune it under Make your own.</p>`
+      : html`<div class="builder">
+        <div class="builder-preview"><${Crest} spec=${spec} size=${180} /></div>
+        <div class="stack builder-controls">
+          ${Object.entries(SPEC_KEYS).map(([k, opts]) => html`<div><label>${{ s: 'Shield', p: 'Pattern', o: 'Ornament', b: 'Border' }[k]}</label>
+            <div class="row">${Object.entries(opts).map(([id, v]) => html`<button class=${`chip ${spec[k] === id ? 'on' : ''}`} onClick=${() => set(k, id)}>
+              ${k === 's' ? html`<svg viewBox="0 0 120 132" width="16" height="18"><path d=${v[1]} fill="currentColor" /></svg> ${v[0]}` : v}</button>`)}</div></div>`)}
+          <div><label>Emblem</label>
+            <div class="row" style="margin-bottom:6px">${ICON_CATS.map(c => html`<button class=${`chip ${iconCat === c ? 'on' : ''}`} onClick=${() => setIconCat(c)}>${c}</button>`)}</div>
+            <div class="icon-grid">${ICONS.filter(i => i.cat === iconCat).map(i => html`<button class=${`icon-btn ${spec.e === i.id ? 'on' : ''}`} title=${i.label} onClick=${() => set('e', i.id)}>
+              <svg viewBox="0 0 512 512" width="30" height="30"><use href=${`#gi-${i.id}`} fill="currentColor" /></svg></button>`)}</div></div>
+          ${[['Field', 0], ['Second colour', 1], ['Trim', 2]].map(([label, i]) => html`<div><label>${label}</label><${Swatches} value=${spec.c[i]} onPick=${v => setColour(i, v)} /></div>`)}
+          <div><label>Emblem colour</label><${Swatches} value=${spec.ec} onPick=${v => set('ec', v)} /></div>
+          <div><label>Ornament colour</label><${Swatches} value=${spec.oc} onPick=${v => set('oc', v)} /></div>
+        </div></div>`}
+    </div></div>`}
+  </div>`;
+}
+
+const IPL_CRESTS = { 'Chennai Super Kings': 'Yellow Thunder', 'Mumbai Indians': 'Golden Eagles', 'Royal Challengers Bengaluru': 'Crimson Lions',
+  'Kolkata Knight Riders': 'Purple Reign', 'Sunrisers Hyderabad': 'Orange Army', 'Rajasthan Royals': 'Unicorns', 'Delhi Capitals': 'Blue Thunder',
+  'Punjab Kings': 'Red Storm', 'Gujarat Titans': 'Teal Titans', 'Lucknow Super Giants': 'Teal Hawks' };
+const presetNamed = n => (PRESETS.find(p => p.name === n) || PRESETS[0]).spec;
 
 // ---------------------------------------------------------------- connection
 
@@ -187,28 +258,94 @@ function RoomApp({ code }) {
       ${current === 'Records' && html`<${Records} ...${ctx} />`}
     </main>
     ${match && html`<${MatchModal} code=${code} id=${match} state=${state} onClose=${() => setMatch(null)} />`}
+    <${Moment} state=${state} />
     <${Toast} />`;
 }
 
 const fby = (state, id) => state.franchises.find(f => f.id === id);
+
+// One short burst in the team's colours; the canvas is removed when it ends.
+function confetti(colours) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas');
+  c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70';
+  c.width = innerWidth; c.height = innerHeight;
+  document.body.appendChild(c);
+  const ctx = c.getContext('2d');
+  const parts = Array.from({ length: 130 }, () => ({
+    x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.42, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4,
+    r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4, w: 6 + Math.random() * 6, h: 3 + Math.random() * 4,
+    col: colours[Math.floor(Math.random() * colours.length)],
+  }));
+  const start = performance.now();
+  (function frame(t) {
+    const age = t - start;
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) {
+      p.vy += 0.38; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - age / 1700); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (age < 1700) requestAnimationFrame(frame); else c.remove();
+  })(start);
+}
+
+function Moment({ state }) {
+  const [shown, setShown] = useState(null);
+  const last = [...(state.activity || [])].reverse().find(e => e.kind === 'sold' || e.kind === 'unsold');
+  useEffect(() => {
+    if (!last || state.room.phase !== 'auction') return;
+    const fresh = (Date.now() / 1000 + serverOffset) - last.at < 4;
+    if (!fresh || (shown && shown.seq >= last.seq)) return;
+    setShown(last);
+    if (last.kind === 'sold') {
+      const f = fby(state, last.franchise);
+      confetti([...(f?.crest?.c || f?.colours || ['#f2b705', '#ff8a00']), '#ffd76a']);
+    }
+    const t = setTimeout(() => setShown(s => (s && s.seq === last.seq ? { ...s, done: true } : s)), 2600);
+    return () => clearTimeout(t);
+  }, [last && last.seq]);
+  if (!shown || shown.done) return null;
+  const f = shown.kind === 'sold' ? fby(state, shown.franchise) : null;
+  return html`<div class="moment" key=${shown.seq}><div class=${`moment-card ${shown.kind}`}>
+    <div class="stamp">${shown.kind === 'sold' ? 'Sold' : 'Unsold'}</div>
+    <div class="who">${shown.player}</div>
+    ${f && html`<div class="row"><${Emblem} f=${f} size=${56} /><div><div>${f.name}</div><div class="bigbid" style="font-size:30px">${money(shown.price)}</div></div></div>`}
+    ${shown.rtm && html`<div class="cap">With a right-to-match card</div>`}
+  </div></div>`;
+}
+
+function Champion({ state, f }) {
+  useEffect(() => {
+    const key = `champ_${state.room.code}`;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+    setTimeout(() => confetti([...(f.crest?.c || f.colours), '#ffd76a', '#f2b705']), 300);
+  }, []);
+  return html`<div class="card champion" style="margin-bottom:16px">
+    <div class="rays"></div>
+    <svg class="trophy" viewBox="0 0 512 512"><defs><linearGradient id="trophy-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" /><stop offset="0.5" stop-color="#f2b705" /><stop offset="1" stop-color="#8a5a00" /></linearGradient></defs>
+      <use href="#gi-trophy-cup" fill="url(#trophy-gold)" /></svg>
+    <div class="cap" style="margin-top:6px">Champions</div>
+    <div class="row" style="justify-content:center;margin-top:6px"><${Emblem} f=${f} size=${72} /><h2>${f.name}</h2></div>
+  </div>`;
+}
 const fname = (state, id) => (fby(state, id) || {}).name || id;
 
 // ---------------------------------------------------------------- lobby
 
 function FranchiseForm({ state }) {
   const mine = fby(state, state.you.franchise);
-  const [form, setForm] = useState(() => mine ? { ...mine } : { name: '', short: '', colours: [COLOURS[0], COLOURS[2]], emblem: 'circle', home: state.grounds[0] });
+  const [form, setForm] = useState(() => mine ? { ...mine, crest: mine.crest || (mine.ipl && IPL_CRESTS[mine.ipl] ? presetNamed(IPL_CRESTS[mine.ipl]) : fallbackSpec(mine)) } : { name: '', short: '', colours: [PRESETS[0].spec.c[0], PRESETS[0].spec.c[1]], crest: PRESETS[0].spec, home: state.grounds[0] });
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const taken = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.home));
   const takenIpl = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.ipl));
-  const pickIpl = t => setForm(f => ({ ...f, name: t.name, short: t.short, colours: t.colours, emblem: 'shield', home: t.home || f.home, ipl: t.name }));
+  const pickIpl = t => setForm(f => { const crest = presetNamed(IPL_CRESTS[t.name]); return { ...f, name: t.name, short: t.short, colours: [crest.c[0], crest.c[1]], crest, home: t.home || f.home, ipl: t.name }; });
   return html`<div class="card stack">
     <h2>${mine ? 'Your franchise' : 'Create your franchise'}</h2>
     <div class="field"><label>Play as an IPL team, or make your own below</label><div class="row">
       ${state.identities.map(t => html`<button class=${`btn small ${form.ipl === t.name ? 'blue' : ''}`} disabled=${takenIpl.has(t.name)} onClick=${() => pickIpl(t)}>${t.short}</button>`)}
       <button class=${`btn small ${!form.ipl ? 'blue' : ''}`} onClick=${() => set('ipl', null)}>Custom</button></div>
       <div class="cap">An IPL team holds right-to-match cards for its own former players in a mega auction.</div></div>
-    <div class="row"><${Emblem} f=${{ ...form, short: form.short || initials(form.name || '?') }} lg /></div>
     <div class="fields">
       <div class="field"><label>Name</label><input value=${form.name} maxlength="32" onInput=${e => set('name', e.target.value)} /></div>
       <div class="field"><label>Short name</label><input value=${form.short} maxlength="4" onInput=${e => set('short', e.target.value.toUpperCase())} /></div>
@@ -217,12 +354,7 @@ function FranchiseForm({ state }) {
       <select value=${form.home} onChange=${e => set('home', e.target.value)}>
         ${state.grounds.map(g => html`<option value=${g} disabled=${taken.has(g) && !state.room.settings.share_grounds}>${g}${taken.has(g) ? ' (taken)' : ''}</option>`)}
       </select></div>
-    ${[0, 1].map(i => html`<div class="field"><label>${i ? 'Second colour' : 'First colour'}</label><div class="swatches">
-      ${COLOURS.map(c => html`<button class=${`swatch ${form.colours[i] === c ? 'on' : ''}`} style=${`background:${c}`} onClick=${() => { const cs = [...form.colours]; cs[i] = c; set('colours', cs); }}></button>`)}
-    </div></div>`)}
-    <div class="field"><label>Emblem</label><div class="shapes">
-      ${EMBLEMS.map(e => html`<button class=${`shape-btn ${form.emblem === e ? 'on' : ''}`} onClick=${() => set('emblem', e)}><${Emblem} f=${{ ...form, emblem: e, short: '' }} /></button>`)}
-    </div></div>
+    <${LogoPicker} crest=${form.crest} name=${form.name} onChange=${c => setForm(f => ({ ...f, crest: c, colours: [c.c[0], c.c[1]] }))} />
     <div class="row">
       <button class="btn primary" onClick=${() => send('franchise', { identity: { ...form, short: form.short || initials(form.name) } })}>${mine ? 'Save' : 'Create'}</button>
       ${mine && html`<label class="check"><input type="checkbox" checked=${state.members.find(m => m.id === state.you.id)?.ready} onChange=${e => send('ready', { ready: e.target.checked })} /> Ready</label>`}
@@ -478,7 +610,7 @@ function Auction({ state, pool }) {
     </div>
     <div class="grid g-auction">
       <div class="stack">
-        <div class="card" style="padding:0">
+        <div class="card stage" style="padding:0">
           ${lot && html`<div class=${`timer ${left < 4 ? 'low' : ''}`}><i style=${`width:${a.rtm ? 100 : Math.min(100, 100 * (left || 0) / full)}%`}></i></div>`}
           <div style="padding:18px">
           ${p ? html`
@@ -687,10 +819,12 @@ function Season({ state, pool, openMatch }) {
         ${s.live && !s.managed && html`<button class="btn small" onClick=${() => send('skip_live')}>Show the result</button>`}
       </div>`}
     </div>
-    ${champion && html`<div class="card" style="margin-bottom:16px"><div class="row"><${Emblem} f=${champion} lg /><div><div class="cap">Champion</div><h2 style="margin:0">${champion.name}</h2></div></div></div>`}
+    ${champion && html`<${Champion} state=${state} f=${champion} />`}
     ${win && windowMatch && html`<div class="card" style="margin-bottom:16px">
       <div class="row between">
-        <div><div class="cap">${STAGE[windowMatch.stage]} · ${windowMatch.venue}</div><h2 style="margin:0">${fname(state, windowMatch.home)} v ${fname(state, windowMatch.away)}</h2>
+        <div><div class="cap">${STAGE[windowMatch.stage]} · ${windowMatch.venue}</div>
+          <div class="vs" style="margin:8px 0"><span class="side"><${Emblem} f=${fby(state, windowMatch.home)} size=${48} /><span>${fname(state, windowMatch.home)}</span></span><span class="v">v</span>
+            <span class="side right"><${Emblem} f=${fby(state, windowMatch.away)} size=${48} /><span>${fname(state, windowMatch.away)}</span></span></div>
           <p class="mut">Lineups are open. Each side's XI stays hidden until the match is simulated. When the window closes, nobody can change anything.</p>
           <p class="cap">${DEFAULT_RULE}</p></div>
         <div style="text-align:right"><div class="mono" style="font-size:32px">${Math.ceil(left)}s</div>
@@ -709,7 +843,8 @@ function Season({ state, pool, openMatch }) {
       </table></div>${!s.generated && html`<p class="mut">The table appears once the fixtures are out.</p>`}</div>
       <div class="card"><h2>Fixtures</h2><div class="list" style="max-height:520px">
         ${s.fixtures.map(m => html`<div class=${`row between small ${m.status === 'done' ? 'click' : ''}`} style="padding:6px 0;border-bottom:1px solid var(--line-soft);cursor:${m.status === 'done' ? 'pointer' : 'default'}" onClick=${() => m.status === 'done' && openMatch(m.id)}>
-          <span><span class="cap">${m.stage === 'league' ? `R${m.round}` : STAGE[m.stage]}</span> ${fby(state, m.home)?.short} v ${fby(state, m.away)?.short} <span class="cap">${m.venue}</span></span>
+          <span class="row" style="flex-wrap:nowrap;gap:6px"><span class="cap">${m.stage === 'league' ? `R${m.round}` : STAGE[m.stage]}</span>
+            <${Emblem} f=${fby(state, m.home)} size=${22} />${fby(state, m.home)?.short} <span class="cap">v</span> <${Emblem} f=${fby(state, m.away)} size=${22} />${fby(state, m.away)?.short} <span class="cap">${m.venue}</span></span>
           <span>${m.status === 'done' ? html`<span class="mono">${m.summary}</span> · ${fname(state, m.winner)} ${m.margin}` : m.status === 'lineups' ? html`<span class="tag yel">lineups open</span>` : m.status === 'live' ? html`<span class="tag red">live</span>` : html`<span class="cap">to play</span>`}</span>
         </div>`)}
         ${s.fixtures.length === 0 && html`<p class="mut">No fixtures yet.</p>`}
@@ -828,5 +963,6 @@ function Records({ state, code }) {
 
 // ---------------------------------------------------------------- start
 
+mountSprite();
 const match = location.pathname.match(/^\/r\/([A-Za-z0-9]{6})/);
 render(match ? html`<${RoomApp} code=${match[1].toUpperCase()} />` : html`<nav class="nav"><a class="brand" href="/"><span class="mark"></span>CricpredAI</a><span class="grow"></span><a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io</a></nav><${Home} /><${Toast} />`, document.getElementById('app'));
