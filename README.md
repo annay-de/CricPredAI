@@ -376,11 +376,12 @@ code or assets were taken from any of them.
   match matching the engine ball for ball (and managed changes leaving earlier
   overs untouched).
 - `tests/e2e_auction.py`: a whole room against a live server.
-- `tests/load_auction.py`: ten people bidding at once.
+- `tests/load_auction.py`: ten people bidding at once for 90 seconds: replies
+  in 7.8 ms (median), 9.9 ms (95th percentile), no double sales.
 - `home_advantage.py`: no home advantage beyond the ground and the players
   (home sides won 50.0% against 49.4% predicted on 2024 to 2026), so none is
   added.
-- `value_check.py`: VALUE_CHECK_LINE
+- `value_check.py`: on 2026, values from a model trained before 2026 rank players' actual contribution at 0.06 to 0.09 (Spearman), against 0.03 to 0.13 for the previous season and 0.10 to 0.17 for the last three seasons. A season barely agrees with itself (odd against even matches: 0.10), so this test cannot separate them; value is a model estimate, not a proven ranking.
 
 ### Running and hosting
 

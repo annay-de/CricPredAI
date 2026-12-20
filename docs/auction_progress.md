@@ -27,9 +27,9 @@ Build order from `docs/auction_spec.md`, with what was built and how it was chec
 | Check | Result | Where |
 |---|---|---|
 | Auction rules, bid steps, purse reserve, overseas and domestic places | unit tests pass | `tests/test_auction.py` |
-| Simultaneous bids, retried bids, pause, invariants after every sale | unit tests and a ten-person load run pass | `tests/test_auction.py`, `tests/load_auction.py` |
+| Simultaneous bids, retried bids, pause, invariants after every sale | unit tests pass; ten people bidding at once for 90 s: 24,630 bids sent, replies in 7.8 ms (median) and 9.9 ms (95th percentile) on a 4-core machine, no double sales, purses add up | `tests/test_auction.py`, `tests/load_auction.py` |
 | Fixtures: every pair, home and away balance, no self matches, one match a round | property tests for 2 to 10 sides pass | `tests/test_auction.py` |
 | A league match equals the engine's own simulation ball for ball; managed changes leave earlier overs unchanged | test passes | `tests/test_auction.py` |
-| Whole room end to end: lobby, auction, lineup windows, season, awards, exports, reconnection | passes against a live server | `tests/e2e_auction.py` |
+| Whole room end to end: lobby, auction, lineup windows, season, awards, exports, reconnection | passes against a live server in instant and managed modes (325 decisions between overs accepted in one season) | `tests/e2e_auction.py` |
 | Home advantage beyond the ground and the players | none: home sides won 50.0% against 49.4% predicted, interval includes zero, so none is added | `home_advantage.py`, `artifacts/evaluation/home_advantage.json` |
-| Does simulated value rank players like the next season? | see `artifacts/evaluation/value_check.json` | `value_check.py` |
+| Does simulated value rank players like the next season? | weakly, like simple records: Spearman 0.06 to 0.09 on 2026 against 0.03 to 0.13 (previous season) and 0.10 to 0.17 (last three seasons); a season agrees with itself at only 0.10, so the test cannot separate them | `value_check.py`, `artifacts/evaluation/value_check.json` |

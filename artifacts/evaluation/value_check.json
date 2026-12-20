@@ -1,0 +1,73 @@
+{
+ "season": 2026,
+ "artifacts": "work/holdout_wf",
+ "rank_correlation_with_actual": [
+  {
+   "min_matches": 5,
+   "players": 126,
+   "simulated_value": 0.069,
+   "previous_season": 0.127,
+   "last_three_seasons": 0.169
+  },
+  {
+   "min_matches": 8,
+   "players": 95,
+   "simulated_value": 0.064,
+   "previous_season": 0.091,
+   "last_three_seasons": 0.161
+  },
+  {
+   "min_matches": 10,
+   "players": 80,
+   "simulated_value": 0.09,
+   "previous_season": 0.07,
+   "last_three_seasons": 0.12
+  },
+  {
+   "min_matches": 12,
+   "players": 65,
+   "simulated_value": 0.06,
+   "previous_season": 0.034,
+   "last_three_seasons": 0.095
+  }
+ ],
+ "split_half_reliability": {
+  "players": 93,
+  "spearman_odd_vs_even_matches": 0.102
+ },
+ "verdict": "A season's contribution barely repeats within itself (odd against even matches: 0.102), so no forecast can rank players closely on one season. Simulated value (0.069) sits in the same range as the previous season (0.127) and the last three seasons (0.169); this test cannot show it is better or worse than simple records.",
+ "top_by_value": [
+  "JJ Bumrah",
+  "P Simran Singh",
+  "SP Narine",
+  "CV Varun",
+  "Noor Ahmad",
+  "DJ Willey",
+  "JC Buttler",
+  "UT Yadav",
+  "Abhishek Sharma",
+  "D Brevis",
+  "TM Head",
+  "NT Ellis",
+  "C Bosch",
+  "Arjun Tendulkar",
+  "JC Archer"
+ ],
+ "top_actual": [
+  "V Suryavanshi",
+  "JP Inglis",
+  "B Kumar",
+  "SP Narine",
+  "C Bosch",
+  "Abhishek Sharma",
+  "JO Holder",
+  "VR Iyer",
+  "FH Allen",
+  "RM Patidar",
+  "RD Rickelton",
+  "AJ Hosein",
+  "Ishan Kishan",
+  "KL Rahul",
+  "V Kohli"
+ ]
+}

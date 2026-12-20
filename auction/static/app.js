@@ -704,7 +704,7 @@ function Season({ state, pool, openMatch }) {
     <div class="grid g2">
       <div class="card"><h2>Table</h2><div class="tablewrap"><table>
         <tr><th>#</th><th>Franchise</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n">NR</th><th class="n">Pts</th><th class="n">NRR</th><th>Form</th></tr>
-        ${s.table.map(r => html`<tr class=${r.team === state.you.franchise ? 'me' : ''}><td class="mono">${r.position}</td><td><span class="row"><${Emblem} f=${fby(state, r.team)} />${fname(state, r.team)}</span></td>
+        ${s.table.map(r => html`<tr class=${r.team === state.you.franchise ? 'me' : ''}><td class="mono">${r.position}</td><td><span class="row" style="flex-wrap:nowrap"><${Emblem} f=${fby(state, r.team)} /><span>${fname(state, r.team)}</span></span></td>
           <td class="n">${r.played}</td><td class="n">${r.won}</td><td class="n">${r.lost}</td><td class="n">${r.no_result}</td><td class="n">${r.points}</td><td class="n">${r.nrr >= 0 ? '+' : ''}${r.nrr.toFixed(3)}</td><td class="mono small">${r.form.join(' ')}</td></tr>`)}
       </table></div>${!s.generated && html`<p class="mut">The table appears once the fixtures are out.</p>`}</div>
       <div class="card"><h2>Fixtures</h2><div class="list" style="max-height:520px">
