@@ -160,7 +160,7 @@ h1, h2, h3, h4 {{ color: var(--ink); letter-spacing: 0; }}
 .st-key-navbar div[data-testid="stRadio"] {{ display: flex; justify-content: center; }}
 .st-key-navbar div[data-testid="stRadio"] > div[role="radiogroup"] {{ border: none; background: transparent; padding: 2px; }}
 .st-key-navbar div[data-testid="stRadio"] [role="radiogroup"]::before {{ background: var(--red); }}
-.st-key-navbar .navlink {{ display: flex; justify-content: flex-end; }}
+.st-key-navbar .navlink {{ display: flex; justify-content: flex-end; gap: 8px; }}
 a.sitelink {{
     display: inline-flex; align-items: center; height: 36px; padding: 0 18px;
     border: 1px solid var(--line); border-radius: var(--radius-full);

@@ -10,6 +10,12 @@ dist/
 .git/
 .gitignore
 outputs/
-Data/
+work/
+artifacts/cache/
+grading_feedback/
+# raw data stays out of images; the small context files in Data/ are needed
+Data/world_dataset.csv
+Data/ipl_cricsheet.csv
+Data/IPL_snapshot.csv
 **/__pycache__/
 **/*.pyc

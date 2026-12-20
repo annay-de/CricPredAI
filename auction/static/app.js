@@ -1,0 +1,832 @@
+import { html, render, useState, useEffect } from '/static/preact-htm.js';
+
+// ---------------------------------------------------------------- helpers
+
+const SITE = 'https://annay-de.github.io/';
+const COLOURS = ['#2f6df6', '#e5484d', '#f5b942', '#30a46c', '#8e4ec6', '#12a594', '#f76b15', '#d6409f', '#0090ff', '#e2e8f0', '#1f2937', '#a18072'];
+const EMBLEMS = ['circle', 'square', 'diamond', 'triangle', 'hexagon', 'star', 'shield'];
+const ROLE = { batter: 'Batter', wicketkeeper: 'Wicketkeeper', 'all-rounder': 'All-rounder', pace: 'Pace', spin: 'Spin' };
+const KIND = { right_pace: 'right-arm pace', left_pace: 'left-arm pace', off_spin: 'off spin', wrist_spin: 'wrist spin', left_spin: 'left-arm spin', unknown: '' };
+const DEFAULT_RULE = 'Not submitted when the window closes: your saved default plays; no default, the automatic pick.';
+const STAGE = { league: 'League', qualifier1: 'Qualifier 1', eliminator: 'Eliminator', qualifier2: 'Qualifier 2', final: 'Final' };
+
+function token() {
+  let t = null;
+  try { t = localStorage.getItem('cpa_token'); } catch (e) {}
+  if (!t || t.length < 16) {
+    t = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('cpa_token', t); } catch (e) {}
+  }
+  return t;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const money = l => l == null ? '–' : l >= 100 ? `₹${(l / 100).toFixed(l % 100 ? (l % 10 ? 2 : 1) : 0)} cr` : `₹${l} L`;
+const initials = n => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+const sr = (r, b) => b ? (100 * r / b).toFixed(1) : '–';
+const econ = (r, b) => b ? (6 * r / b).toFixed(2) : '–';
+const avg = (r, o) => o ? (r / o).toFixed(1) : '–';
+const pct = v => `${Math.round(100 * v)}%`;
+
+function Emblem({ f, lg }) {
+  if (!f) return null;
+  const [a, b] = f.colours || ['#444', '#222'];
+  return html`<span class=${`emblem e-${f.emblem} ${lg ? 'lg' : ''}`} style=${`background:linear-gradient(135deg, ${a} 0 55%, ${b} 55% 100%)`}>${f.short}</span>`;
+}
+
+// ---------------------------------------------------------------- connection
+
+let socket = null, refs = 0, waiting = {}, listeners = new Set(), serverOffset = 0;
+function connect(code, onState, onFatal) {
+  let closed = false, retry = 0;
+  function open() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${proto}://${location.host}/ws/${code}`);
+    socket = ws;
+    ws.onopen = () => {
+      retry = 0;
+      ws.send(JSON.stringify({ token: token(), name: store.get('cpa_name', ''), password: sessionStorage.getItem(`pw_${code}`) || '' }));
+    };
+    ws.onmessage = ev => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'state') { serverOffset = msg.now - Date.now() / 1000; msg.receivedAt = Date.now(); onState(msg); }
+      else if (msg.type === 'fatal') { closed = true; onFatal(msg.message); }
+      else if (msg.ref && waiting[msg.ref]) { waiting[msg.ref](msg); delete waiting[msg.ref]; }
+      else if (msg.type === 'error') toast(msg.message, true);
+    };
+    ws.onclose = () => { if (!closed) setTimeout(open, Math.min(8000, 500 * 2 ** retry++)); };
+  }
+  open();
+  return () => { closed = true; socket && socket.close(); };
+}
+function send(type, data = {}) {
+  return new Promise(resolve => {
+    if (!socket || socket.readyState !== 1) { toast('Reconnecting…', true); return resolve(false); }
+    const ref = `r${++refs}`;
+    waiting[ref] = msg => { if (msg.type === 'error') toast(msg.message, true); resolve(msg.type === 'ok'); };
+    socket.send(JSON.stringify({ type, ref, ...data }));
+  });
+}
+let toastTimer = null;
+function toast(text, err = false) { listeners.forEach(fn => fn({ text, err })); clearTimeout(toastTimer); toastTimer = setTimeout(() => listeners.forEach(fn => fn(null)), 3200); }
+function Toast() {
+  const [t, setT] = useState(null);
+  useEffect(() => { listeners.add(setT); return () => listeners.delete(setT); }, []);
+  return t ? html`<div class=${`toast ${t.err ? 'err' : ''}`}>${t.text}</div>` : null;
+}
+function useTick(ms = 200) {
+  const [, set] = useState(0);
+  useEffect(() => { const id = setInterval(() => set(x => x + 1), ms); return () => clearInterval(id); }, [ms]);
+}
+
+// ---------------------------------------------------------------- home
+
+function Home() {
+  const [name, setName] = useState(store.get('cpa_name', ''));
+  const [room, setRoom] = useState('');
+  const [pool, setPool] = useState('next');
+  const [code, setCode] = useState('');
+  const [mine, setMine] = useState([]);
+  useEffect(() => { fetch(`/api/my-rooms?token=${token()}`).then(r => r.json()).then(setMine).catch(() => {}); }, []);
+  async function create() {
+    if (!name.trim()) return toast('Add your name first', true);
+    store.set('cpa_name', name.trim());
+    const r = await fetch('/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: room || `${name.trim()}'s room`, player: name.trim(), token: token(), pool }) });
+    const data = await r.json();
+    if (!r.ok) return toast(data.detail || 'Could not create the room', true);
+    location.href = `/r/${data.code}`;
+  }
+  function join() {
+    if (!name.trim()) return toast('Add your name first', true);
+    store.set('cpa_name', name.trim());
+    const c = code.trim().toUpperCase();
+    if (c.length !== 6) return toast('Codes have six letters', true);
+    location.href = `/r/${c}`;
+  }
+  return html`<main>
+    <div class="hero">
+      <h1>Auction</h1>
+      <p class="mut">Bid for real IPL players with friends, pick your XI before every match, and play the season ball by ball on the CricpredAI engine.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card stack">
+        <h2>New room</h2>
+        <div class="field"><label>Your name</label><input value=${name} maxlength="24" onInput=${e => setName(e.target.value)} /></div>
+        <div class="field"><label>Room name</label><input value=${room} maxlength="48" placeholder="Optional" onInput=${e => setRoom(e.target.value)} /></div>
+        <div class="field"><label>Player pool</label>
+          <select value=${pool} onChange=${e => setPool(e.target.value)}>
+            <option value="next">Next season: everyone from the last three seasons</option>
+            <option value="legends">Legends: every IPL player at their peak</option>
+          </select></div>
+        <button class="btn primary" onClick=${create}>Create room</button>
+      </div>
+      <div class="card stack">
+        <h2>Join a room</h2>
+        <div class="field"><label>Your name</label><input value=${name} maxlength="24" onInput=${e => setName(e.target.value)} /></div>
+        <div class="field"><label>Room code</label><input value=${code} maxlength="6" placeholder="ABC123" onInput=${e => setCode(e.target.value)} onKeyDown=${e => e.key === 'Enter' && join()} /></div>
+        <button class="btn blue" onClick=${join}>Join</button>
+      </div>
+    </div>
+    ${mine.length ? html`<div class="card" style="margin-top:16px"><h2>Your rooms</h2>
+      <table><tr><th>Room</th><th>Code</th><th>Stage</th><th>Champion</th></tr>
+      ${mine.map(r => html`<tr class="click" onClick=${() => location.href = `/r/${r.code}`}><td>${r.name}</td><td class="mono">${r.code}</td><td>${r.phase}</td><td>${r.champion || ''}</td></tr>`)}</table></div>` : null}
+    <div class="card" style="margin-top:16px">
+      <h2>How it works</h2>
+      <ol class="mut" style="margin:0;padding-left:18px">
+        <li>Each person picks a franchise name, colours and a home ground. Empty places can go to AI managers.</li>
+        <li>The host runs a live auction with IPL rules: purse, squad size, overseas limits and bid steps.</li>
+        <li>Before every match both sides submit an XI that nobody else sees. When the window closes the lineups lock and the match is simulated.</li>
+        <li>League, playoffs, a champion and awards, all from the season's own matches.</li>
+      </ol>
+    </div>
+  </main>`;
+}
+
+// ---------------------------------------------------------------- room shell
+
+function RoomApp({ code }) {
+  const [state, setState] = useState(null);
+  const [pool, setPool] = useState(null);
+  const [fatal, setFatal] = useState(null);
+  const [tab, setTab] = useState(null);
+  const [match, setMatch] = useState(null);
+  useEffect(() => connect(code, setState, msg => {
+    if (msg === 'wrong password') {
+      const pw = prompt('This room has a password');
+      if (pw != null) { sessionStorage.setItem(`pw_${code}`, pw); location.reload(); return; }
+    }
+    setFatal(msg);
+  }), [code]);
+  const poolKey = state ? `${state.room.settings.pool}:${state.room.settings.show_value}` : null;
+  useEffect(() => {
+    if (!poolKey) return;
+    fetch(`/api/rooms/${code}/pool`).then(r => r.json()).then(d => { d.byName = Object.fromEntries(d.players.map(p => [p.name, p])); setPool(d); });
+  }, [poolKey]);
+  if (fatal) return html`<main><div class="card"><h2>${fatal}</h2><a href="/">Back to the start</a></div></main>`;
+  if (!state || !pool) return html`<main><div class="empty">Connecting…</div></main>`;
+  const phase = state.room.phase;
+  const tabs = phase === 'lobby' ? ['Lobby'] : phase === 'auction' ? ['Auction', 'Squads'] : ['Season', 'Squads', 'Auction', 'Records'];
+  const current = tabs.includes(tab) ? tab : tabs[0];
+  const ctx = { state, pool, code, openMatch: setMatch };
+  return html`
+    <nav class="nav">
+      <a class="brand" href="/"><span class="mark"></span>CricpredAI</a>
+      <span class="mut small">${state.room.name} · <span class="mono">${state.room.code}</span></span>
+      <div class="tabs">${tabs.map(t => html`<button class=${`tab ${t === current ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
+      <span class="grow"></span>
+      <a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io</a>
+    </nav>
+    <main>
+      ${current === 'Lobby' && html`<${Lobby} ...${ctx} />`}
+      ${current === 'Auction' && html`<${Auction} ...${ctx} />`}
+      ${current === 'Squads' && html`<${Squads} ...${ctx} />`}
+      ${current === 'Season' && html`<${Season} ...${ctx} />`}
+      ${current === 'Records' && html`<${Records} ...${ctx} />`}
+    </main>
+    ${match && html`<${MatchModal} code=${code} id=${match} state=${state} onClose=${() => setMatch(null)} />`}
+    <${Toast} />`;
+}
+
+const fby = (state, id) => state.franchises.find(f => f.id === id);
+const fname = (state, id) => (fby(state, id) || {}).name || id;
+
+// ---------------------------------------------------------------- lobby
+
+function FranchiseForm({ state }) {
+  const mine = fby(state, state.you.franchise);
+  const [form, setForm] = useState(() => mine ? { ...mine } : { name: '', short: '', colours: [COLOURS[0], COLOURS[2]], emblem: 'circle', home: state.grounds[0] });
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const taken = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.home));
+  const takenIpl = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.ipl));
+  const pickIpl = t => setForm(f => ({ ...f, name: t.name, short: t.short, colours: t.colours, emblem: 'shield', home: t.home || f.home, ipl: t.name }));
+  return html`<div class="card stack">
+    <h2>${mine ? 'Your franchise' : 'Create your franchise'}</h2>
+    <div class="field"><label>Play as an IPL team, or make your own below</label><div class="row">
+      ${state.identities.map(t => html`<button class=${`btn small ${form.ipl === t.name ? 'blue' : ''}`} disabled=${takenIpl.has(t.name)} onClick=${() => pickIpl(t)}>${t.short}</button>`)}
+      <button class=${`btn small ${!form.ipl ? 'blue' : ''}`} onClick=${() => set('ipl', null)}>Custom</button></div>
+      <div class="cap">An IPL team holds right-to-match cards for its own former players in a mega auction.</div></div>
+    <div class="row"><${Emblem} f=${{ ...form, short: form.short || initials(form.name || '?') }} lg /></div>
+    <div class="fields">
+      <div class="field"><label>Name</label><input value=${form.name} maxlength="32" onInput=${e => set('name', e.target.value)} /></div>
+      <div class="field"><label>Short name</label><input value=${form.short} maxlength="4" onInput=${e => set('short', e.target.value.toUpperCase())} /></div>
+    </div>
+    <div class="field"><label>Home ground</label>
+      <select value=${form.home} onChange=${e => set('home', e.target.value)}>
+        ${state.grounds.map(g => html`<option value=${g} disabled=${taken.has(g) && !state.room.settings.share_grounds}>${g}${taken.has(g) ? ' (taken)' : ''}</option>`)}
+      </select></div>
+    ${[0, 1].map(i => html`<div class="field"><label>${i ? 'Second colour' : 'First colour'}</label><div class="swatches">
+      ${COLOURS.map(c => html`<button class=${`swatch ${form.colours[i] === c ? 'on' : ''}`} style=${`background:${c}`} onClick=${() => { const cs = [...form.colours]; cs[i] = c; set('colours', cs); }}></button>`)}
+    </div></div>`)}
+    <div class="field"><label>Emblem</label><div class="shapes">
+      ${EMBLEMS.map(e => html`<button class=${`shape-btn ${form.emblem === e ? 'on' : ''}`} onClick=${() => set('emblem', e)}><${Emblem} f=${{ ...form, emblem: e, short: '' }} /></button>`)}
+    </div></div>
+    <div class="row">
+      <button class="btn primary" onClick=${() => send('franchise', { identity: { ...form, short: form.short || initials(form.name) } })}>${mine ? 'Save' : 'Create'}</button>
+      ${mine && html`<label class="check"><input type="checkbox" checked=${state.members.find(m => m.id === state.you.id)?.ready} onChange=${e => send('ready', { ready: e.target.checked })} /> Ready</label>`}
+    </div>
+  </div>`;
+}
+
+const SETTING_FIELDS = [
+  ['pool', 'Player pool', 'select', [['next', 'Next season'], ['legends', 'Legends']]],
+  ['auction_type', 'Auction rules', 'select', [['mega', 'Mega: right-to-match cards'], ['mini', 'Mini: overseas pay capped at ₹18 cr']]],
+  ['rtm_cards', 'Right-to-match cards', 'int'],
+  ['purse', 'Purse (crore)', 'crore'], ['squad_min', 'Smallest squad', 'int'], ['squad_max', 'Largest squad', 'int'],
+  ['overseas_max', 'Overseas in squad', 'int'], ['overseas_xi', 'Overseas in XI', 'int'],
+  ['timer', 'Seconds per player', 'select', [[5, '5'], [10, '10'], [15, '15'], [20, '20'], [25, '25']]], ['timer_bid', 'Seconds after a bid', 'int'], ['timer_fast', 'Seconds, accelerated round', 'int'],
+  ['max_franchises', 'Most franchises', 'int'], ['main_list', 'Players in main list (0 = automatic)', 'int'], ['nominations', 'Accelerated picks each', 'int'],
+  ['ai_level', 'AI managers', 'select', [['casual', 'Casual'], ['standard', 'Standard'], ['sharp', 'Sharp']]],
+  ['format', 'League', 'select', [['single', 'Play each side once'], ['double', 'Home and away']]],
+  ['playoffs', 'Playoffs', 'select', [['four', 'Top four'], ['two', 'Top two final'], ['none', 'League only']]],
+  ['match_mode', 'Matches', 'select', [['instant', 'Instant'], ['live', 'Watch live, over by over'], ['managed', 'Managed, decisions between overs']]],
+  ['lineup_window', 'Seconds to submit lineups', 'int'],
+  ['impact_player', 'Impact Player', 'bool'], ['spectators', 'Spectators', 'bool'], ['share_grounds', 'Shared home grounds', 'bool'],
+  ['show_value', 'Show simulated value', 'bool'], ['helpers', 'Helpers', 'bool'],
+];
+
+function Settings({ state }) {
+  const s = state.room.settings;
+  const host = state.you.host && state.room.phase === 'lobby';
+  const change = (k, v) => send('settings', { changes: { [k]: v } });
+  return html`<div class="card stack">
+    <h2>Rules ${!host && html`<span class="tag">set by the host</span>`}</h2>
+    <div class="fields">
+      ${SETTING_FIELDS.map(([k, label, kind, opts]) => kind === 'bool'
+        ? html`<label class="check field"><input type="checkbox" disabled=${!host} checked=${s[k]} onChange=${e => change(k, e.target.checked)} /> ${label}</label>`
+        : html`<div class="field"><label>${label}</label>
+          ${kind === 'select'
+            ? html`<select disabled=${!host} value=${s[k]} onChange=${e => change(k, typeof s[k] === 'number' ? +e.target.value : e.target.value)}>${opts.map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select>`
+            : html`<input disabled=${!host} type="number" value=${kind === 'crore' ? s[k] / 100 : s[k]} onChange=${e => change(k, kind === 'crore' ? Math.round(+e.target.value * 100) : +e.target.value)} />`}
+        </div>`)}
+      ${host && html`<div class="field"><label>Password</label><input type="text" placeholder=${s.password ? 'Set' : 'None'} onChange=${e => change('password', e.target.value)} /></div>`}
+    </div>
+  </div>`;
+}
+
+function Lobby({ state }) {
+  const host = state.you.host;
+  const ready = state.franchises.length >= 2;
+  const link = `${location.origin}/r/${state.room.code}`;
+  return html`
+    <div class="row between" style="margin-bottom:16px">
+      <div><h1>Lobby</h1><p class="mut">Share the code <span class="mono">${state.room.code}</span> or the link. ${state.room.pool_label} pool.</p></div>
+      <div class="row">
+        <button class="btn" onClick=${() => { navigator.clipboard?.writeText(link); toast('Invite link copied'); }}>Copy invite link</button>
+        ${host && html`<button class="btn primary" disabled=${!ready} onClick=${() => send('start_auction')}>Start auction</button>`}
+      </div>
+    </div>
+    <div class="grid g2">
+      ${state.you.spectator ? html`<div class="card"><h2>Watching</h2><p class="mut">The room was locked or the auction had started when you joined, so you are a spectator.</p></div>` : html`<${FranchiseForm} state=${state} key=${state.you.franchise || 'new'} />`}
+      <div class="card stack">
+        <h2>Franchises <span class="tag">${state.franchises.length} of ${state.room.settings.max_franchises}</span></h2>
+        ${state.franchises.length === 0 && html`<p class="mut">Nobody yet.</p>`}
+        ${state.franchises.map(f => html`<div class="fcard">
+          <${Emblem} f=${f} />
+          <div class="meta grow"><div class="name">${f.name}</div><div class="cap">${f.home}</div></div>
+          ${f.ai ? html`<span class="tag blue">AI, ${f.level}</span>` : html`<span class="tag"><span class=${`dot ${f.connected ? 'on' : ''}`}></span>${(state.members.find(m => m.id === f.owner) || {}).name}</span>`}
+          ${host && html`<button class="icon" title="Remove" onClick=${() => send('remove_franchise', { franchise: f.id })}>×</button>`}
+        </div>`)}
+        ${host && html`<div class="row"><button class="btn small" onClick=${() => send('add_ai')}>Add an AI franchise</button>
+          <label class="check small"><input type="checkbox" checked=${state.room.locked} onChange=${e => send('lock', { locked: e.target.checked })} /> Lock the room</label></div>`}
+        <h3 style="margin-top:16px">People</h3>
+        ${state.members.map(m => html`<div class="row between small">
+          <span><span class=${`dot ${m.connected ? 'on' : ''}`}></span> ${m.name}${m.id === state.room.host ? ' · host' : ''}${m.spectator ? ' · watching' : ''}${m.ready ? ' · ready' : ''}</span>
+          ${host && m.id !== state.you.id && html`<span class="row"><button class="link" onClick=${() => send('transfer_host', { member: m.id })}>Make host</button><button class="link" onClick=${() => send('kick', { member: m.id })}>Remove</button></span>`}
+        </div>`)}
+      </div>
+    </div>
+    <div style="margin-top:16px"><${Settings} state=${state} /></div>`;
+}
+
+// ---------------------------------------------------------------- player card
+
+function PlayerFacts({ p, showValue = true }) {
+  if (!p) return null;
+  const r = p.records || {};
+  const bat = r.bat, bowl = r.bowl, last = r.latest || {};
+  return html`<div class="stack">
+    <div class="row small mut">
+      <span class="tag">${ROLE[p.role]}</span>
+      ${p.overseas ? html`<span class="tag blue">Overseas · ${p.country}</span>` : p.overseas === false ? html`<span class="tag">${p.country}</span>` : html`<span class="tag">Country not recorded</span>`}
+      ${p.age && html`<span class="tag">Age ${Math.floor(p.age)}</span>`}
+      <span class="tag">${p.hand === 'left' ? 'Left-hand bat' : p.hand === 'right' ? 'Right-hand bat' : 'Batting hand unknown'}</span>
+      ${KIND[p.bowling] && html`<span class="tag">${KIND[p.bowling]}</span>`}
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="v">${r.matches || 0}</span><span class="k">IPL matches</span></div>
+      ${bat ? html`
+        <div class="stat"><span class="v">${bat.runs}</span><span class="k">runs</span></div>
+        <div class="stat"><span class="v">${sr(bat.runs, bat.balls)}</span><span class="k">strike rate</span></div>
+        <div class="stat"><span class="v">${avg(bat.runs, bat.outs)}</span><span class="k">average</span></div>` : html`<div class="stat"><span class="v">–</span><span class="k">no batting</span></div>`}
+      ${bowl ? html`
+        <div class="stat"><span class="v">${bowl.wickets}</span><span class="k">wickets</span></div>
+        <div class="stat"><span class="v">${econ(bowl.runs, bowl.balls)}</span><span class="k">economy</span></div>` : null}
+      ${showValue && p.value != null && html`<div class="stat"><span class="v">${p.value >= 0 ? '+' : ''}${p.value.toFixed(3)}</span><span class="k">wins added a match (model)</span></div>`}
+    </div>
+    <div class="cap">
+      ${r.seasons ? `IPL ${r.seasons[0]}${r.seasons[1] !== r.seasons[0] ? `–${r.seasons[1]}` : ''}` : ''}${r.teams?.length ? ` · ${r.teams.join(', ')}` : ''}
+      ${last.bat || last.bowl ? html` · ${last.season}: ${last.bat ? `${last.bat.runs} runs at ${sr(last.bat.runs, last.bat.balls)}` : ''}${last.bat && last.bowl ? ', ' : ''}${last.bowl ? `${last.bowl.wickets} wickets at ${econ(last.bowl.runs, last.bowl.balls)}` : ''}` : ''}
+      ${bat && bat.balls < 100 ? ' · fewer than 100 balls faced' : ''}
+    </div>
+  </div>`;
+}
+
+function PhaseTable({ p }) {
+  const r = p.records || {};
+  const phases = ['powerplay', 'middle', 'death'];
+  return html`<table class="small"><tr><th>Phase</th><th class="n">Bat SR</th><th class="n">Balls</th><th class="n">Econ</th><th class="n">Overs</th></tr>
+    ${phases.map(ph => { const b = r.bat_phase?.[ph], w = r.bowl_phase?.[ph]; return html`<tr><td>${ph}</td>
+      <td class="n">${b ? sr(b.runs, b.balls) : '–'}</td><td class="n">${b ? b.balls : '–'}</td>
+      <td class="n">${w ? econ(w.runs, w.balls) : '–'}</td><td class="n">${w ? (w.balls / 6).toFixed(0) : '–'}</td></tr>`; })}</table>`;
+}
+
+// ---------------------------------------------------------------- auction
+
+// sounds: short tones from the browser, off unless switched on
+let audio = null;
+function tone(freq, ms = 90, gain = 0.05) {
+  if (store.get('cpa_sound', 'off') !== 'on') return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq; g.gain.value = gain; o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + ms / 1000);
+  } catch (e) {}
+}
+
+function activityText(e, state) {
+  const F = id => fby(state, id)?.name || id;
+  switch (e.kind) {
+    case 'join': return `${e.who || e.name} joined`;
+    case 'franchise': return `${e.who} is ${e.identity?.name}`;
+    case 'add_ai': return `${e.name} joined as an AI manager`;
+    case 'auction_start': return 'The auction has started';
+    case 'lot': return `${e.player} is up, base ${money(e.base)}`;
+    case 'bid': return `${F(e.franchise)} bid ${money(e.amount)} for ${e.player}`;
+    case 'sold': return `${e.player} sold to ${F(e.franchise)} for ${money(e.price)}${e.rtm ? ' with a right-to-match card' : ''}${e.fee < e.price ? `; the player is paid ${money(e.fee)}, the rest goes to the welfare fund` : ''}`;
+    case 'unsold': return `${e.player} unsold`;
+    case 'skip': return `${e.player} skipped`;
+    case 'pause': return 'Paused';
+    case 'resume': return 'Resumed';
+    case 'rtm_offer': return `${F(e.holder)} can match ${money(e.price)} for ${e.player} with a right-to-match card`;
+    case 'rtm_use': return `${F(e.holder)} used a right-to-match card on ${e.player}`;
+    case 'rtm_raise': return `${F(e.buyer)} made a final raise to ${money(e.price)}`;
+    case 'rtm_decline': return `${F(e.holder)} let ${e.player} go${e.timeout ? ' (time ran out)' : ''}`;
+    case 'main_round_done': return 'Main round over';
+    case 'accelerated_start': return `Accelerated round: ${e.players} players`;
+    case 'fill': return `${e.player} to ${F(e.franchise)} at base ${money(e.price)}`;
+    case 'auction_end': return 'The auction is over';
+    case 'fixtures': return `Fixtures out: ${e.count} matches`;
+    case 'lineup_window': return `Lineups open for match ${e.match}: ${e.seconds} s`;
+    case 'window_change': return `The host ${e.seconds > 0 ? 'added' : 'took off'} ${Math.abs(e.seconds)} s`;
+    case 'window_close': return 'The host closed the lineup window';
+    case 'match_start': return `Lineups locked for match ${e.match}`;
+    case 'result': return `${e.summary}: ${e.winner === 'Tie' ? 'no result' : `${F(e.winner)} won ${e.margin}`}`;
+    case 'season_end': return `${F(e.champion)} are champions`;
+    case 'host': return `New host`;
+    case 'kick': return 'Someone was removed';
+    case 'chat': return null;
+    default: return e.kind;
+  }
+}
+
+function Activity({ state }) {
+  const [text, setText] = useState('');
+  const items = [...(state.activity || [])].reverse();
+  const say = () => { if (text.trim()) { send('chat', { text }); setText(''); } };
+  return html`<div class="stack">
+    ${!state.you.spectator || true ? html`<div class="row"><input placeholder="Say something" maxlength="200" value=${text} onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && say()} /><button class="btn small" onClick=${say}>Send</button></div>` : null}
+    <div class="list small" style="max-height:420px">
+      ${items.map(e => e.kind === 'chat'
+        ? html`<div style="padding:3px 0"><span class="mut">${e.who}:</span> ${e.text}</div>`
+        : html`<div style="padding:3px 0" class=${e.kind === 'sold' ? '' : 'mut'}>${activityText(e, state)}</div>`)}
+    </div></div>`;
+}
+
+function RtmPanel({ state, me }) {
+  const r = state.auction.rtm;
+  const [raise, setRaise] = useState(null);
+  if (!r) return null;
+  const left = r.ends_in != null ? Math.max(0, r.ends_in - (Date.now() - state.receivedAt) / 1000) : null;
+  const holder = fby(state, r.holder), buyer = fby(state, r.buyer);
+  const steps = [];
+  let x = r.price;
+  for (let i = 0; i < 60; i++) { x = x < 100 ? x + 5 : x < 200 ? x + 10 : x < 500 ? x + 20 : x + 25; if (me && x > (me.purse || 0)) break; steps.push(x); }
+  const act = (action, amount) => send('rtm', { action, amount });
+  return html`<div class="card" style="border-color:var(--yel)">
+    <div class="row between"><h3 style="margin:0">Right to match</h3><span class="mono">${left != null ? `${Math.ceil(left)}s` : 'paused'}</span></div>
+    ${r.stage === 'offer' && html`<p>${buyer?.name} won ${r.player} for ${money(r.price)}. It was the player's last IPL team, ${holder?.name}, who can match.</p>
+      ${me?.id === r.holder && html`<div class="row"><button class="btn primary" onClick=${() => act('use')}>Use a card (${holder.rtm_left} left)</button><button class="btn" onClick=${() => act('decline')}>Let the player go</button></div>`}`}
+    ${r.stage === 'raise' && html`<p>${holder?.name} matched ${money(r.price)}. ${buyer?.name} get one final raise.</p>
+      ${me?.id === r.buyer && html`<div class="row"><select style="max-width:180px" onChange=${e => setRaise(+e.target.value)}><option value="">Pick a raise</option>${steps.map(v => html`<option value=${v}>${money(v)}</option>`)}</select>
+        <button class="btn primary" disabled=${!raise} onClick=${() => act('raise', raise)}>Raise</button><button class="btn" onClick=${() => act('pass')}>Pass</button></div>`}`}
+    ${r.stage === 'match' && html`<p>${buyer?.name} raised to ${money(r.price)}. ${holder?.name} can match it or let the player go.</p>
+      ${me?.id === r.holder && html`<div class="row"><button class="btn primary" onClick=${() => act('match')}>Match ${money(r.price)}</button><button class="btn" onClick=${() => act('decline')}>Let the player go</button></div>`}`}
+  </div>`;
+}
+
+function Auction({ state, pool }) {
+  useTick(200);
+  const a = state.auction, s = state.room.settings;
+  const lot = a.lot;
+  const me = fby(state, state.you.franchise);
+  const host = state.you.host;
+  const p = lot ? pool.byName[lot.name] : null;
+  const elapsed = (Date.now() - state.receivedAt) / 1000;
+  const left = lot && lot.ends_in != null ? Math.max(0, lot.ends_in - elapsed) : lot?.remaining;
+  const full = lot && lot.bids ? s.timer_bid : a.round === 'accelerated' ? s.timer_fast : s.timer;
+  const leader = lot && fby(state, lot.leader);
+  const [tab, setTab] = useState('Activity');
+  const [showNext, setShowNext] = useState(false);
+  const watch = new Set(state.you.watchlist || []);
+  const toggleWatch = name => { const w = new Set(watch); w.has(name) ? w.delete(name) : w.add(name); send('watch', { players: [...w] }); };
+  let reason = '';
+  if (!me) reason = 'Watching';
+  else if (!lot) reason = 'Next player coming up';
+  else if (a.rtm) reason = 'Right to match';
+  else if (a.status !== 'running') reason = 'Paused';
+  else if (lot.leader === me.id) reason = 'Your bid leads';
+  else if (me.size >= s.squad_max) reason = 'Squad full';
+  else if (p?.overseas && me.overseas >= s.overseas_max) reason = 'No overseas places';
+  else if (lot.next_bid > me.max_bid) reason = 'Not enough purse';
+  const bid = () => send('bid', { amount: lot.next_bid, lot: lot.number, client_id: `${state.you.id}-${lot.number}-${lot.next_bid}` });
+  useEffect(() => {
+    const onKey = e => { if (e.code === 'Space' && !reason && !['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) { e.preventDefault(); bid(); } };
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  });
+  const lastKind = (state.activity || []).length ? state.activity[state.activity.length - 1] : null;
+  useEffect(() => { if (!lastKind) return; if (lastKind.kind === 'bid') tone(660); if (lastKind.kind === 'sold') { tone(523, 120); setTimeout(() => tone(784, 160), 130); } if (lastKind.kind === 'unsold') tone(220, 160); }, [lastKind && lastKind.seq]);
+  const lastSale = [...(state.activity || [])].reverse().find(e => e.kind === 'sold' || e.kind === 'unsold');
+  const statusText = { running: 'Live', paused: 'Paused', main_done: 'Main round over', done: 'Bidding over', closed: 'Closed', idle: 'Not started' }[a.status];
+  const step = lot && lot.bid ? lot.next_bid - lot.bid : null;
+  return html`
+    <div class="row between" style="margin-bottom:12px">
+      <div class="row"><h1 style="margin:0">Auction</h1><span class=${`tag ${a.status === 'running' ? 'red' : ''}`}>${statusText}</span>
+        <span class="tag">${s.auction_type === 'mini' ? 'Mini auction rules' : 'Mega auction rules'}</span>
+        <span class="cap">${a.round === 'accelerated' ? 'Accelerated round · ' : lot ? `${lot.set} · ` : ''}${a.queue_left} left · ${Object.keys(a.sold).length} sold · ${a.unsold.length} unsold</span></div>
+      ${host && state.room.phase === 'auction' && html`<div class="row">
+        ${a.status === 'running' && html`<button class="btn small" onClick=${() => send('pause')}>Pause</button>`}
+        ${a.status === 'paused' && html`<button class="btn small" onClick=${() => send('resume')}>Resume</button>`}
+        ${lot && !lot.leader && html`<button class="btn small" onClick=${() => send('skip')}>Skip player</button>`}
+        ${(a.status === 'main_done' || a.status === 'done') && html`<button class="btn small" onClick=${() => send('accelerated')}>Accelerated round</button>
+          <button class="btn small" onClick=${() => send('fill_squads')}>Fill short squads at base price</button>`}
+        ${a.status !== 'running' && html`<button class="btn small primary" onClick=${() => send('end_auction')}>End auction</button>`}
+      </div>`}
+    </div>
+    <div class="grid g-auction">
+      <div class="stack">
+        <div class="card" style="padding:0">
+          ${lot && html`<div class=${`timer ${left < 4 ? 'low' : ''}`}><i style=${`width:${a.rtm ? 100 : Math.min(100, 100 * (left || 0) / full)}%`}></i></div>`}
+          <div style="padding:18px">
+          ${p ? html`
+            <div class="row between" style="align-items:flex-start">
+              <div class="row" style="align-items:flex-start;gap:14px;min-width:0">
+                <div class=${`mono-tile r-${p.role}`} style="width:64px;height:64px;font-size:20px">${initials(p.name)}</div>
+                <div style="min-width:0">
+                  <div class="row small"><span class="tag">${ROLE[p.role]}</span><span class=${`tag ${p.overseas ? 'blue' : ''}`}>${p.country || 'country not recorded'}</span>
+                    ${s.helpers && me && html`<button class=${`star ${watch.has(p.name) ? 'on' : ''}`} onClick=${() => toggleWatch(p.name)} title="Watchlist">★</button>`}</div>
+                  <h2 class="lot-name" style="margin-top:6px">${p.name}</h2>
+                  <div class="cap">Lot ${lot.number} · base ${money(lot.base)}${p.last_team ? '' : ''}</div>
+                </div>
+              </div>
+              <div class="row" style="align-items:stretch;gap:10px">
+                <div style="text-align:right"><div class="cap">${lot.bid ? 'Bid' : 'Base'}</div><div class="bigbid" style="font-size:34px">${money(lot.bid || lot.base)}</div>
+                  ${leader ? html`<span class="row" style="justify-content:flex-end;margin-top:4px"><${Emblem} f=${leader} /><span class="small">${leader.short}</span></span>` : html`<span class="cap">no bids</span>`}</div>
+                <div class="card tight" style="text-align:center;min-width:64px;padding:8px"><div class="mono" style="font-size:28px;line-height:1">${a.rtm ? '–' : left != null ? Math.ceil(left) : '–'}</div><div class="cap">sec</div></div>
+              </div>
+            </div>
+            ${me && html`<div class="row" style="margin-top:14px;flex-wrap:nowrap">
+              <span class="cap" style="white-space:nowrap">Purse <span class="mono">${money(me.purse)}</span></span>
+              <button class="btn primary" style="flex:1;font-size:18px;padding:12px" disabled=${!!reason} onClick=${bid}>${reason || (lot.bid ? `Bid ${money(lot.next_bid)} (+${money(step)})` : `Bid ${money(lot.next_bid)}`)}</button>
+              <button class="icon" title="Coming up" onClick=${() => setShowNext(!showNext)}>≡</button>
+            </div>`}
+            ${showNext && html`<div class="small" style="margin-top:10px">${a.upcoming.map(n => html`<div class="row between"><span>${n}</span><span class="cap">${ROLE[pool.byName[n]?.role]} · ${money(pool.byName[n]?.base)}</span></div>`)}</div>`}
+          ` : a.status === 'main_done' ? html`<${Nominations} state=${state} pool=${pool} />`
+            : html`<div>${lastSale ? html`<div class=${lastSale.kind === 'sold' ? 'sold-banner' : 'unsold-banner'}>${activityText(lastSale, state)}</div>` : ''}
+                <div class="empty">${a.status === 'closed' ? 'The auction is over.' : a.status === 'paused' ? 'Paused.' : 'Next player coming up…'}</div></div>`}
+          </div>
+        </div>
+        ${a.rtm && html`<${RtmPanel} state=${state} me=${me} />`}
+        ${p && html`<div class="card"><${PlayerFacts} p=${p} showValue=${s.show_value} /><div style="margin-top:12px"><${PhaseTable} p=${p} /></div></div>`}
+        <div class="card">
+          <div class="tabs" style="margin-bottom:12px">${['Activity', 'Squad', 'Teams', 'Settings'].map(t => html`<button class=${`tab ${t === tab ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
+          ${tab === 'Activity' && html`<${Activity} state=${state} />`}
+          ${tab === 'Squad' && (me ? html`<table class="small"><tr><th>Player</th><th>Role</th><th class="n">Price</th></tr>${me.players.map(x => html`<tr><td>${x.name}</td><td>${ROLE[pool.byName[x.name]?.role]}</td><td class="n">${money(x.price)}</td></tr>`)}</table>${me.players.length === 0 && html`<p class="mut">No players yet.</p>`}` : html`<p class="mut">Watching.</p>`)}
+          ${tab === 'Teams' && html`<div class="strip">${state.franchises.map(f => html`<div class=${`fcard ${lot && lot.leader === f.id ? 'lead' : ''}`}>
+            <${Emblem} f=${f} /><div class="meta"><div class="name">${f.name}${f.id === state.you.franchise ? ' (you)' : ''}</div>
+            <div class="cap mono">${money(f.purse)} · ${f.size}/${s.squad_max} · ${f.overseas} os${f.rtm_left ? ` · ${f.rtm_left} rtm` : ''}</div></div></div>`)}</div>`}
+          ${tab === 'Settings' && html`<label class="check"><input type="checkbox" checked=${store.get('cpa_sound', 'off') === 'on'} onChange=${e => { store.set('cpa_sound', e.target.checked ? 'on' : 'off'); tone(660); }} /> Sounds for bids and sales</label>
+            <p class="cap" style="margin-top:8px">${s.timer} s per player, ${s.timer_bid} s after each bid. Steps: 5 L to ₹1 cr, 10 L to ₹2 cr, 20 L to ₹5 cr, 25 L above. ${s.auction_type === 'mega' ? `Right to match: the player's last IPL team may match the winning bid; the winner then gets one final raise.` : `Overseas players are paid at most ₹18 cr; the purse pays the full bid.`}</p>`}
+        </div>
+      </div>
+      <div class="stack">
+        ${me && s.helpers && html`<${Helpers} state=${state} pool=${pool} me=${me} />`}
+        <div class="card"><h3>Franchises</h3><div class="stack">${state.franchises.map(f => html`<div class=${`fcard ${lot && lot.leader === f.id ? 'lead' : ''}`}>
+          <${Emblem} f=${f} /><div class="meta grow"><div class="name">${f.name}${f.id === state.you.franchise ? ' (you)' : ''}</div>
+          <div class="cap mono">${money(f.purse)} · ${f.size}/${s.squad_max} · ${f.overseas} os${f.rtm_left ? ` · ${f.rtm_left} rtm` : ''}</div></div></div>`)}</div></div>
+        <div class="card"><h3>Unsold</h3><div class="list small">${a.unsold.length ? a.unsold.join(', ') : html`<span class="mut">None.</span>`}</div></div>
+      </div>
+    </div>
+    ${me && s.helpers && html`<${PoolBrowser} state=${state} pool=${pool} watch=${watch} toggleWatch=${toggleWatch} />`}`;
+}
+
+function Nominations({ state, pool }) {
+  const a = state.auction;
+  const mine = state.you.franchise && a.nominations[state.you.franchise] || [];
+  const [picks, setPicks] = useState(mine);
+  const [q, setQ] = useState('');
+  const options = [...a.unsold, ...a.reserve].filter(n => !q || n.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
+  const n = state.room.settings.nominations;
+  if (!state.you.franchise) return html`<div class="empty">The main round is over. Franchises are picking players for the accelerated round.</div>`;
+  return html`<div class="stack"><h2>Accelerated round</h2>
+    <p class="mut">Unsold players come back on a short timer. Add up to ${n} more from the rest of the pool.</p>
+    <input placeholder="Search players" value=${q} onInput=${e => setQ(e.target.value)} />
+    <div class="list small">${options.map(name => html`<label class="check"><input type="checkbox" checked=${picks.includes(name)}
+      onChange=${e => setPicks(e.target.checked ? [...picks, name].slice(0, n) : picks.filter(x => x !== name))} /> ${name} <span class="cap">${ROLE[pool.byName[name]?.role]} · ${money(pool.byName[name]?.base)}</span></label>`)}</div>
+    <button class="btn blue" onClick=${() => send('nominate', { players: picks })}>Save picks (${picks.length})</button></div>`;
+}
+
+function Helpers({ state, pool, me }) {
+  const s = state.room.settings;
+  const counts = {};
+  me.players.forEach(x => { const r = pool.byName[x.name]?.role; counts[r] = (counts[r] || 0) + 1; });
+  const sold = state.auction.sold;
+  const left = {};
+  pool.players.forEach(p => { if (!sold[p.name]) left[p.role] = (left[p.role] || 0) + 1; });
+  const need = Math.max(0, s.squad_min - me.size);
+  return html`<div class="card"><h3>Your purse</h3>
+    <div class="stats">
+      <div class="stat"><span class="v">${money(me.purse)}</span><span class="k">left</span></div>
+      <div class="stat"><span class="v">${money(me.max_bid)}</span><span class="k">most you can bid</span></div>
+      <div class="stat"><span class="v">${need}</span><span class="k">needed for the smallest squad</span></div>
+      <div class="stat"><span class="v">${s.overseas_max - me.overseas}</span><span class="k">overseas places</span></div>
+    </div>
+    <table class="small" style="margin-top:10px"><tr><th>Role</th><th class="n">Yours</th><th class="n">Left in pool</th></tr>
+      ${Object.keys(ROLE).map(r => html`<tr><td>${ROLE[r]}</td><td class="n">${counts[r] || 0}</td><td class="n">${left[r] || 0}</td></tr>`)}</table>
+  </div>`;
+}
+
+function PoolBrowser({ state, pool, watch, toggleWatch }) {
+  const [q, setQ] = useState('');
+  const [role, setRole] = useState('');
+  const [only, setOnly] = useState(false);
+  const [pair, setPair] = useState([]);
+  const sold = state.auction.sold;
+  const rows = pool.players.filter(p => (!q || p.name.toLowerCase().includes(q.toLowerCase())) && (!role || p.role === role) && (!only || watch.has(p.name))).slice(0, 80);
+  const pick = name => setPair(pr => pr.includes(name) ? pr.filter(x => x !== name) : [...pr, name].slice(-2));
+  return html`<div class="card" style="margin-top:16px">
+    <h2>Player pool</h2>
+    <div class="row" style="margin-bottom:10px">
+      <input style="max-width:240px" placeholder="Search" value=${q} onInput=${e => setQ(e.target.value)} />
+      <select style="max-width:180px" value=${role} onChange=${e => setRole(e.target.value)}><option value="">All roles</option>${Object.entries(ROLE).map(([k, v]) => html`<option value=${k}>${v}</option>`)}</select>
+      <label class="check small"><input type="checkbox" checked=${only} onChange=${e => setOnly(e.target.checked)} /> Watchlist only</label>
+      <span class="cap">Tick two players to compare</span>
+    </div>
+    ${pair.length === 2 && html`<div class="grid g2" style="margin-bottom:12px">${pair.map(n => html`<div class="card tight"><h3>${n}</h3><${PlayerFacts} p=${pool.byName[n]} showValue=${state.room.settings.show_value} /></div>`)}</div>`}
+    <div class="tablewrap"><table>
+      <tr><th></th><th></th><th>Player</th><th>Role</th><th>Country</th><th class="n">Base</th>${state.room.settings.show_value && html`<th class="n">Value</th>`}<th>Status</th></tr>
+      ${rows.map(p => html`<tr>
+        <td><input type="checkbox" checked=${pair.includes(p.name)} onChange=${() => pick(p.name)} /></td>
+        <td><button class=${`star ${watch.has(p.name) ? 'on' : ''}`} onClick=${() => toggleWatch(p.name)}>★</button></td>
+        <td>${p.name}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}${p.overseas ? ' · os' : ''}</td><td class="n">${money(p.base)}</td>
+        ${state.room.settings.show_value && html`<td class="n">${p.value?.toFixed(3)}</td>`}
+        <td class="small">${sold[p.name] ? `${fby(state, sold[p.name].franchise)?.short} ${money(sold[p.name].price)}` : state.auction.unsold.includes(p.name) ? 'unsold' : ''}</td></tr>`)}
+    </table></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- squads and lineups
+
+function LineupEditor({ state, pool, me, matchId, base }) {
+  const s = state.room.settings;
+  const squad = me.players.map(x => x.name);
+  const start = base || state.lineup?.default || { xi: [], bowlers: [], captain: null, impact: null, toss: 'field' };
+  const [xi, setXi] = useState(start.xi || []);
+  const [bowlers, setBowlers] = useState(start.bowlers || []);
+  const [captain, setCaptain] = useState(start.captain || '');
+  const [sub, setSub] = useState(start.impact?.in || '');
+  const [out, setOut] = useState(start.impact?.out || '');
+  const [toss, setToss] = useState(start.toss || 'field');
+  const os = xi.filter(n => pool.byName[n]?.overseas).length;
+  const move = (i, d) => { const x = [...xi]; const j = i + d; if (j < 0 || j >= x.length) return; [x[i], x[j]] = [x[j], x[i]]; setXi(x); };
+  const remove = n => { setXi(xi.filter(x => x !== n)); setBowlers(bowlers.filter(x => x !== n)); };
+  const add = n => xi.length < 11 && setXi([...xi, n]);
+  const save = () => send('lineup', { match: matchId || null, lineup: { xi, bowlers, captain, toss, impact: sub && out ? { in: sub, out } : null } });
+  const auto = () => send('lineup', { match: matchId || null, lineup: { auto: true } });
+  return html`<div class="grid g2">
+    <div>
+      <h3>Playing XI <span class="cap">${xi.length}/11 · ${os}/${s.overseas_xi} overseas · ${bowlers.length} bowlers</span></h3>
+      <ul class="lineup">${xi.map((n, i) => html`<li>
+        <span class="pos">${i + 1}</span><span class="nm">${n}${pool.byName[n]?.overseas ? html` <span class="tag blue">os</span>` : ''}</span>
+        <label class="check small"><input type="checkbox" checked=${bowlers.includes(n)} onChange=${e => setBowlers(e.target.checked ? [...bowlers, n] : bowlers.filter(x => x !== n))} /> bowls</label>
+        <button class="icon" onClick=${() => move(i, -1)}>↑</button><button class="icon" onClick=${() => move(i, 1)}>↓</button><button class="icon" onClick=${() => remove(n)}>×</button>
+      </li>`)}</ul>
+      <div class="fields" style="margin-top:12px">
+        <div class="field"><label>Captain</label><select value=${captain} onChange=${e => setCaptain(e.target.value)}><option value="">Pick</option>${xi.map(n => html`<option value=${n}>${n}</option>`)}</select></div>
+        <div class="field"><label>If you win the toss</label><select value=${toss} onChange=${e => setToss(e.target.value)}><option value="field">Bowl first</option><option value="bat">Bat first</option></select></div>
+        ${s.impact_player && html`<div class="field"><label>Impact Player in</label><select value=${sub} onChange=${e => setSub(e.target.value)}><option value="">None</option>${squad.filter(n => !xi.includes(n)).map(n => html`<option value=${n}>${n}</option>`)}</select></div>
+          <div class="field"><label>Replaces</label><select value=${out} onChange=${e => setOut(e.target.value)}><option value="">None</option>${xi.map(n => html`<option value=${n}>${n}</option>`)}</select></div>`}
+      </div>
+      <div class="cap" style="margin-top:6px">Captain sets who bowls when, from that captain's own record. The Impact Player bowls if you bat first and bats if you chase.</div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" onClick=${save}>${matchId ? 'Submit for this match' : 'Save as default'}</button><button class="btn" onClick=${auto}>Automatic pick</button></div>
+    </div>
+    <div>
+      <h3>Squad</h3>
+      <table class="small"><tr><th>Player</th><th>Role</th><th class="n">Price</th><th></th></tr>
+        ${me.players.map(x => { const p = pool.byName[x.name]; return html`<tr><td>${x.name}${p?.overseas ? html` <span class="tag blue">os</span>` : ''}</td><td>${ROLE[p?.role]}</td><td class="n">${money(x.price)}</td>
+          <td>${!xi.includes(x.name) && xi.length < 11 && html`<button class="btn small" onClick=${() => add(x.name)}>Add</button>`}</td></tr>`; })}
+      </table>
+    </div>
+  </div>`;
+}
+
+function Squads({ state, pool }) {
+  const me = fby(state, state.you.franchise);
+  const [view, setView] = useState(state.you.franchise || (state.franchises[0] || {}).id);
+  const f = fby(state, view);
+  const s = state.room.settings;
+  return html`
+    <div class="row between" style="margin-bottom:12px"><h1 style="margin:0">Squads</h1>
+      <div class="tabs">${state.franchises.map(x => html`<button class=${`tab ${x.id === view ? 'on' : ''}`} onClick=${() => setView(x.id)}>${x.short}</button>`)}</div></div>
+    ${f && html`<div class="card">
+      <div class="row"><${Emblem} f=${f} lg /><div><h2 style="margin:0">${f.name}</h2><div class="cap">${f.home} · ${money(f.purse)} left · ${f.size} players · ${f.overseas} overseas</div></div></div>
+      <div class="tablewrap" style="margin-top:12px"><table>
+        <tr><th>Player</th><th>Role</th><th>Country</th><th class="n">Price</th>${s.show_value && html`<th class="n">Value</th>`}</tr>
+        ${f.players.map(x => { const p = pool.byName[x.name] || {}; return html`<tr><td>${x.name}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}</td><td class="n">${money(x.price)}</td>${s.show_value && html`<td class="n">${p.value?.toFixed(3)}</td>`}</tr>`; })}
+      </table></div>
+    </div>`}
+    ${me && state.room.phase === 'season' && html`<div class="card" style="margin-top:16px">
+      <h2>Default lineup</h2>
+      <p class="mut">${DEFAULT_RULE} Nobody else sees it.</p>
+      <${LineupEditor} state=${state} pool=${pool} me=${me} key=${JSON.stringify(state.lineup?.default)} />
+    </div>`}`;
+}
+
+// ---------------------------------------------------------------- season
+
+function Season({ state, pool, openMatch }) {
+  useTick(500);
+  const s = state.season, host = state.you.host;
+  const me = fby(state, state.you.franchise);
+  const champion = s.champion && fby(state, s.champion);
+  const win = s.window;
+  const windowMatch = win && s.fixtures.find(m => m.id === win.match);
+  const mine = windowMatch && me && (windowMatch.home === me.id || windowMatch.away === me.id);
+  const left = win ? Math.max(0, win.ends_in - (Date.now() - state.receivedAt) / 1000) : 0;
+  const next = s.fixtures.find(m => m.status === 'scheduled');
+  return html`
+    <div class="row between" style="margin-bottom:12px">
+      <div class="row"><h1 style="margin:0">Season</h1>${s.running && html`<span class="tag red">Playing</span>`}</div>
+      ${host && state.room.phase === 'season' && html`<div class="row">
+        ${!s.generated && html`<button class="btn primary" onClick=${() => send('fixtures')}>Make the fixtures</button>`}
+        ${s.generated && !s.running && next && html`<button class="btn" onClick=${() => send('play_next')}>Play next match</button><button class="btn primary" onClick=${() => send('play_all')}>Play the rest</button>`}
+        ${s.running && html`<button class="btn" onClick=${() => send('stop')}>Stop after this match</button>`}
+        ${s.live && !s.managed && html`<button class="btn small" onClick=${() => send('skip_live')}>Show the result</button>`}
+      </div>`}
+    </div>
+    ${champion && html`<div class="card" style="margin-bottom:16px"><div class="row"><${Emblem} f=${champion} lg /><div><div class="cap">Champion</div><h2 style="margin:0">${champion.name}</h2></div></div></div>`}
+    ${win && windowMatch && html`<div class="card" style="margin-bottom:16px">
+      <div class="row between">
+        <div><div class="cap">${STAGE[windowMatch.stage]} · ${windowMatch.venue}</div><h2 style="margin:0">${fname(state, windowMatch.home)} v ${fname(state, windowMatch.away)}</h2>
+          <p class="mut">Lineups are open. Each side's XI stays hidden until the match is simulated. When the window closes, nobody can change anything.</p>
+          <p class="cap">${DEFAULT_RULE}</p></div>
+        <div style="text-align:right"><div class="mono" style="font-size:32px">${Math.ceil(left)}s</div>
+          <div class="cap">${win.sides.map(id => `${fby(state, id)?.short} ${win.submitted.includes(id) ? 'submitted' : 'waiting'}`).join(' · ')}</div>
+          ${host && html`<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn small" onClick=${() => send('window_extend', { seconds: 30 })}>+30 s</button><button class="btn small" onClick=${() => send('window_extend', { seconds: -15 })}>−15 s</button><button class="btn small" onClick=${() => send('window_close')}>Close now</button></div>`}</div>
+      </div>
+      ${mine && html`<div style="margin-top:12px"><${LineupEditor} state=${state} pool=${pool} me=${me} matchId=${win.match} base=${state.lineup?.matches?.[win.match] || state.lineup?.default} key=${win.match} /></div>`}
+    </div>`}
+    ${s.live && html`<${Live} state=${state} />`}
+    ${s.managed && me && (s.managed.batting === me.id || s.managed.bowling === me.id) && html`<${Managed} state=${state} me=${me} />`}
+    <div class="grid g2">
+      <div class="card"><h2>Table</h2><div class="tablewrap"><table>
+        <tr><th>#</th><th>Franchise</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n">NR</th><th class="n">Pts</th><th class="n">NRR</th><th>Form</th></tr>
+        ${s.table.map(r => html`<tr class=${r.team === state.you.franchise ? 'me' : ''}><td class="mono">${r.position}</td><td><span class="row"><${Emblem} f=${fby(state, r.team)} />${fname(state, r.team)}</span></td>
+          <td class="n">${r.played}</td><td class="n">${r.won}</td><td class="n">${r.lost}</td><td class="n">${r.no_result}</td><td class="n">${r.points}</td><td class="n">${r.nrr >= 0 ? '+' : ''}${r.nrr.toFixed(3)}</td><td class="mono small">${r.form.join(' ')}</td></tr>`)}
+      </table></div>${!s.generated && html`<p class="mut">The table appears once the fixtures are out.</p>`}</div>
+      <div class="card"><h2>Fixtures</h2><div class="list" style="max-height:520px">
+        ${s.fixtures.map(m => html`<div class=${`row between small ${m.status === 'done' ? 'click' : ''}`} style="padding:6px 0;border-bottom:1px solid var(--line-soft);cursor:${m.status === 'done' ? 'pointer' : 'default'}" onClick=${() => m.status === 'done' && openMatch(m.id)}>
+          <span><span class="cap">${m.stage === 'league' ? `R${m.round}` : STAGE[m.stage]}</span> ${fby(state, m.home)?.short} v ${fby(state, m.away)?.short} <span class="cap">${m.venue}</span></span>
+          <span>${m.status === 'done' ? html`<span class="mono">${m.summary}</span> · ${fname(state, m.winner)} ${m.margin}` : m.status === 'lineups' ? html`<span class="tag yel">lineups open</span>` : m.status === 'live' ? html`<span class="tag red">live</span>` : html`<span class="cap">to play</span>`}</span>
+        </div>`)}
+        ${s.fixtures.length === 0 && html`<p class="mut">No fixtures yet.</p>`}
+      </div></div>
+    </div>`;
+}
+
+function Live({ state }) {
+  const live = state.season.live;
+  return html`<div class="card" style="margin-bottom:16px">
+    <div class="cap">Live</div>
+    ${live.innings.map(inn => html`<div style="margin-top:10px">
+      <div class="row between"><h3 style="margin:0">${fname(state, inn.team)}</h3>
+        <span class="mono" style="font-size:22px">${inn.runs}/${inn.wickets} <span class="cap">(${inn.overs})</span></span></div>
+      ${inn.target && html`<div class="cap">Target ${inn.target}${inn.complete ? '' : ` · need ${Math.max(0, inn.target - inn.runs)}`}</div>`}
+      <div class="bars" style="margin-top:6px">${inn.over_summary.map(o => html`<i class=${o.wickets ? 'w' : ''} style=${`height:${Math.min(100, o.runs * 4)}%`} title=${`Over ${o.over}: ${o.runs}`}></i>`)}</div>
+      <div class="mono small mut" style="margin-top:4px">${inn.recent.slice(-8).map(b => b.wicket ? 'W' : b.extra_type === 'wides' ? `${b.runs}wd` : b.extra_type === 'noballs' ? `${b.runs}nb` : b.runs).join(' ')}</div>
+    </div>`)}
+  </div>`;
+}
+
+function Managed({ state, me }) {
+  const m = state.season.managed;
+  const left = Math.max(0, m.deadline - (Date.now() / 1000 + serverOffset));
+  const batting = m.batting === me.id;
+  const [order, setOrder] = useState(m.order);
+  useEffect(() => setOrder(m.order), [m.innings, m.over]);
+  const move = (i, d) => { const j = i + d; if (i < m.fixed || j < m.fixed || j >= order.length) return; const o = [...order]; [o[i], o[j]] = [o[j], o[i]]; setOrder(o); };
+  const options = m.pool.filter(b => b !== m.last && (m.used[b] || 0) < m.quota);
+  return html`<div class="card" style="margin-bottom:16px">
+    <div class="row between"><h2 style="margin:0">Over ${m.over} · innings ${m.innings}</h2><span class="mono">${Math.ceil(left)}s</span></div>
+    ${batting ? html`<p class="mut">Move batters who are not in yet. The first ${m.fixed} are fixed.</p>
+      <ul class="lineup">${order.map((n, i) => html`<li><span class="pos">${i + 1}</span><span class="nm">${n}</span>${i >= m.fixed && html`<button class="icon" onClick=${() => move(i, -1)}>↑</button><button class="icon" onClick=${() => move(i, 1)}>↓</button>`}</li>`)}</ul>
+      <button class="btn" onClick=${() => send('managed_order', { order })}>Set the order</button>`
+      : html`<p class="mut">Pick who bowls over ${m.over}${m.planned ? `: ${m.planned} is set` : ', or leave it to the captain'}.</p>
+      <div class="row">${options.map(b => html`<button class=${`btn small ${m.planned === b ? 'blue' : ''}`} onClick=${() => send('managed_bowler', { bowler: b, over: m.over })}>${b} <span class="cap">${m.used[b] || 0}/${m.quota}</span></button>`)}</div>`}
+    <div class="row" style="margin-top:10px"><button class="btn primary" onClick=${() => send('managed_ready')}>Continue</button></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- match detail
+
+function Worm({ result, state }) {
+  const inns = result.innings;
+  const W = 640, H = 200, P = 26;
+  const max = Math.max(...inns.map(i => i.runs), 50);
+  const x = o => P + (W - 2 * P) * o / 20, y = r => H - P - (H - 2 * P) * r / max;
+  const colours = ['#BD1B1F', '#5E80D6'];
+  return html`<svg viewBox=${`0 0 ${W} ${H}`} width="100%">
+    ${[0, 5, 10, 15, 20].map(o => html`<text x=${x(o)} y=${H - 8} text-anchor="middle">${o}</text>`)}
+    ${inns.map((inn, k) => { const pts = [[0, 0], ...inn.over_summary.map(o => [o.over, +o.score.split('/')[0]])];
+      if (inn.balls.length && inn.over_summary.length < 20) { const lb = inn.balls[inn.balls.length - 1]; pts.push([inn.over_summary.length + 0.5, lb.score]); }
+      return html`<polyline fill="none" stroke=${colours[k]} stroke-width="2" points=${pts.map(([o, r]) => `${x(o)},${y(r)}`).join(' ')} />`; })}
+    ${inns.map((inn, k) => html`<text x=${P + 4} y=${14 + 12 * k} style=${`fill:${colours[k]}`}>${fname(state, inn.team)}</text>`)}
+  </svg>`;
+}
+
+function WinChart({ result, state }) {
+  const c = result.win_curve || [];
+  if (!c.length) return null;
+  const W = 640, H = 160, P = 20;
+  const x = i => P + (W - 2 * P) * i / (c.length - 1 || 1), y = v => H - P - (H - 2 * P) * v;
+  return html`<svg viewBox=${`0 0 ${W} ${H}`} width="100%">
+    <line x1=${P} x2=${W - P} y1=${y(0.5)} y2=${y(0.5)} stroke="rgba(218,210,200,0.14)" />
+    <polyline fill="none" stroke="#F6BB02" stroke-width="2" points=${c.map((p, i) => `${x(i)},${y(p[2])}`).join(' ')} />
+    <text x=${P} y=${12}>${fname(state, result.first)} win chance</text>
+  </svg>`;
+}
+
+function Card({ inn, state }) {
+  return html`<div style="margin-top:14px">
+    <div class="row between"><h3 style="margin:0">${fname(state, inn.team)}</h3><span class="mono">${inn.runs}/${inn.wickets} (${inn.overs})</span></div>
+    <div class="tablewrap"><table class="small"><tr><th>Batter</th><th></th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th><th class="n">SR</th></tr>
+      ${inn.batting.map(b => html`<tr><td>${b.Batter}</td><td class="cap">${b.Dismissal}</td><td class="n">${b.R}</td><td class="n">${b.B}</td><td class="n">${b['4s']}</td><td class="n">${b['6s']}</td><td class="n">${b.SR}</td></tr>`)}</table></div>
+    <div class="tablewrap"><table class="small"><tr><th>Bowler</th><th class="n">O</th><th class="n">R</th><th class="n">W</th><th class="n">Econ</th></tr>
+      ${inn.bowling.map(b => html`<tr><td>${b.Bowler}</td><td class="n">${b.O}</td><td class="n">${b.R}</td><td class="n">${b.W}</td><td class="n">${b.Econ}</td></tr>`)}</table></div>
+    <div class="bars" style="margin-top:8px">${inn.over_summary.map(o => html`<i class=${o.wickets ? 'w' : ''} style=${`height:${Math.min(100, o.runs * 4)}%`} title=${`Over ${o.over}: ${o.runs}`}></i>`)}</div>
+  </div>`;
+}
+
+function MatchModal({ code, id, state, onClose }) {
+  const [r, setR] = useState(null);
+  useEffect(() => { fetch(`/api/rooms/${code}/matches/${id}`).then(x => x.json()).then(setR); }, [id]);
+  return html`<div class="modal" onClick=${e => e.target.classList.contains('modal') && onClose()}><div class="card">
+    <div class="row between"><h2 style="margin:0">Match ${id}</h2><button class="btn small" onClick=${onClose}>Close</button></div>
+    ${!r ? html`<div class="empty">Loading…</div>` : html`
+      <p class="mut">${r.venue} · ${fname(state, r.toss.winner)} won the toss and chose to ${r.toss.decision === 'bat' ? 'bat' : 'bowl'} · ${r.winner === 'Tie' ? 'No result' : `${fname(state, r.winner)} won ${r.margin}`}${r.player_of_match ? ` · player of the match ${r.player_of_match}` : ''}</p>
+      <div class="grid g2"><div><h3>Worm</h3><${Worm} result=${r} state=${state} /></div><div><h3>Win chance</h3><${WinChart} result=${r} state=${state} /></div></div>
+      ${r.innings.map(inn => html`<${Card} inn=${inn} state=${state} />`)}
+      <p class="cap" style="margin-top:12px">One simulation with seed ${r.seed}: replaying it gives the same match ball for ball.</p>`}
+  </div></div>`;
+}
+
+// ---------------------------------------------------------------- records
+
+function Records({ state, code }) {
+  const s = state.season;
+  const leaders = s.leaders || {};
+  const ledger = Object.entries(state.auction.sold).sort((a, b) => b[1].price - a[1].price);
+  const board = (title, rows, key, fmt = v => v) => html`<div class="card"><h3>${title}</h3>
+    ${rows?.length ? html`<table class="small">${rows.map(r => html`<tr><td>${r.player}</td><td class="cap">${fby(state, r.team)?.short}</td><td class="n">${fmt(r[key])}</td></tr>`)}</table>` : html`<p class="mut">No matches yet.</p>`}</div>`;
+  return html`
+    <div class="row between" style="margin-bottom:12px"><h1 style="margin:0">Records</h1>
+      <div class="row">${['ledger', 'standings', 'matches', 'players'].map(k => html`<a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`/api/rooms/${code}/export/${k}.csv`}>${k}.csv</a>`)}
+        <a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`/api/rooms/${code}/export.json`}>everything.json</a></div></div>
+    ${s.awards?.length ? html`<div class="card" style="margin-bottom:16px"><h2>Awards</h2><table>
+      ${s.awards.map(a => html`<tr><td>${a.award}</td><td>${a.player}</td><td class="cap">${fname(state, a.team)}</td><td class="n mono">${a.value}</td><td class="cap">${a.rule}</td></tr>`)}</table></div>` : null}
+    <div class="grid g3">
+      ${board('Most runs', leaders.runs, 'runs')}${board('Most wickets', leaders.wickets, 'wickets')}${board('Most impact', leaders.impact, 'impact', v => v.toFixed(0))}
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Auction ledger</h2><div class="tablewrap list" style="max-height:480px"><table>
+      <tr><th>Player</th><th>Franchise</th><th class="n">Price</th></tr>
+      ${ledger.map(([n, x]) => html`<tr><td>${n}</td><td>${fname(state, x.franchise)}</td><td class="n">${money(x.price)}</td></tr>`)}</table></div></div>
+    <p class="cap" style="margin-top:12px">Every bid, sale, lineup lock and result is kept in the room's event log, included in everything.json.</p>`;
+}
+
+// ---------------------------------------------------------------- start
+
+const match = location.pathname.match(/^\/r\/([A-Za-z0-9]{6})/);
+render(match ? html`<${RoomApp} code=${match[1].toUpperCase()} />` : html`<nav class="nav"><a class="brand" href="/"><span class="mark"></span>CricpredAI</a><span class="grow"></span><a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io</a></nav><${Home} /><${Toast} />`, document.getElementById('app'));

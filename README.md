@@ -300,12 +300,108 @@ Simulations never load raw data; they use the compact files under `artifacts/`.
 `modern` applies a five-year recency half-life; `lifetime` weights every IPL
 delivery equally and suits legends and cross-era matches.
 
-## Auction (planned)
+## Auction
 
-`docs/auction_spec.md` is the build prompt for a multiplayer auction and season
-mode: rooms, a live host-controlled auction for IPL players, squads, fixtures at
-the franchises' own home grounds, playoffs and IPL-style awards, all simulated
-by this engine.
+A multiplayer auction and season, in `auction/`. Friends join a room, bid for
+real IPL players under IPL rules, then play a season in which every match is
+simulated ball by ball by this engine.
+
+### How a room plays
+
+1. Lobby. Each person makes a franchise (an IPL team or their own name,
+   colours, emblem and home ground). The host can fill empty places with AI
+   managers and sets the rules.
+2. Auction. Players come up in sets (marquee first, then by role and base
+   price). One button bids the next step; each bid resets the clock. Unsold
+   players come back in an accelerated round with players the franchises
+   nominate from the rest of the pool.
+3. Lineups. Before every match both sides get a timed window (60 seconds by
+   default) to submit an XI, batting order, bowlers, captain, Impact Player
+   and toss call. Nobody else sees it, the host included. The host can add
+   or take off time or close the window; once it closes the match is locked
+   and nobody can change it. Not submitted when the window closes: your saved
+   default plays; no default, the automatic pick.
+4. Season. League (once or home and away), then IPL playoffs or a final.
+   Matches can be instant, revealed over by over, or managed (bowling and
+   batting order decided between overs). Each match is one seeded
+   simulation, so any result can be replayed exactly.
+5. Records. Table with net run rate, leaders, awards (Orange and Purple Cap,
+   most valuable player, super striker, most sixes, best economy, emerging
+   player, best buy) and exports (CSV and JSON, including the full event log).
+
+### IPL rules used
+
+| Rule | Value |
+|---|---|
+| Purse | ₹120 cr (mega auction) |
+| Squad | 18 to 25 players, at most 8 overseas, at most 4 overseas in an XI (Impact Player included) |
+| Base prices | ₹30 lakh to ₹2 cr (30, 40, 50, 75 lakh; 1, 1.25, 1.5, 2 cr) |
+| Bid steps | 5 lakh to ₹1 cr, 10 lakh to ₹2 cr, 20 lakh to ₹5 cr, 25 lakh above |
+| Purse reserve | a bid must leave enough to reach the minimum squad at base prices |
+| Right to match (mega) | the player's last IPL team may match the winning bid; the winner then gets one final raise, which the card holder may match or let go |
+| Overseas pay cap (mini) | an overseas player is paid at most ₹18 cr; the purse is charged the full bid |
+
+Sources: [ESPNcricinfo auction FAQ](https://www.cricinfo.com/story/ipl-auction-2026-faqs-when-where-who-and-how-much-1515453),
+[the ₹18 cr overseas cap](https://www.crictracker.com/cricket-news/why-overseas-players-cannot-earn-more-than-18-crore-at-ipl-mini-auctions-2678/),
+[bid steps](https://www.mykhel.com/cricket/ipl-mega-auction-2025-rules-what-is-accelerated-process-how-do-incremental-bids-work-322209.html),
+[right to match](https://africa.espn.com/cricket/story/_/id/41492797/ipl-2025-auction-retention-rules-six-retentions-per-team-right-match-returns-impact-player-stay).
+The room flow (one bid button with the step shown, an activity feed, a short
+clock that resets on every bid) follows how popular auction games play; no
+code or assets were taken from any of them.
+
+### Player pools and value
+
+`python -m auction.pool --pool next` and `--pool legends` build
+`artifacts/auction/pool_*.json`:
+
+- Next season: everyone who played in the last three IPL seasons. Legends:
+  every IPL player at their peak (the Lab's Legends era).
+- Role from what the player did (trained roles, bowling type, stumpings).
+- Country from men's internationals in Cricsheet, then the Syed Mushtaq Ali
+  Trophy (Indian players only), then Wikidata (`Data/player_nationality.csv`,
+  built by `context_data.py`). Seven older players have no recorded country
+  and are shown as such.
+- Value: wins added per match. The player replaces a replacement-level
+  player of the same role in a standard XI of median players; the runs that
+  XI adds batting and saves bowling against the median XI are measured on
+  the same random streams and turned into wins with the fitted slope of
+  winning on runs. It drives base-price tiers and the AI managers and is
+  labelled as a model estimate.
+
+### Checks
+
+- `tests/test_auction.py`: bid steps, purse reserve, overseas and domestic
+  places, simultaneous and retried bids, pause, fixtures for 2 to 10 sides,
+  standings, playoffs, right to match, the overseas pay cap, and a league
+  match matching the engine ball for ball (and managed changes leaving earlier
+  overs untouched).
+- `tests/e2e_auction.py`: a whole room against a live server.
+- `tests/load_auction.py`: ten people bidding at once.
+- `home_advantage.py`: no home advantage beyond the ground and the players
+  (home sides won 50.0% against 49.4% predicted on 2024 to 2026), so none is
+  added.
+- `value_check.py`: VALUE_CHECK_LINE
+
+### Running and hosting
+
+```
+pip install -r requirements-auction.txt
+uvicorn auction.server:app --port 8080      # open http://localhost:8080
+```
+
+Production: Fly.io (`fly.toml`, `Dockerfile.auction`, one always-on machine in
+Mumbai) with Postgres on Neon.
+
+1. `fly launch --no-deploy --copy-config` (keep the app name or change it in `fly.toml`).
+2. Create a Neon project and `fly secrets set DATABASE_URL=postgres://...`.
+3. `fly deploy`, or add `FLY_API_TOKEN` as a GitHub secret and pushes to main
+   deploy through `.github/workflows/deploy-auction.yml`.
+4. Set `AUCTION_URL` in the Streamlit app's secrets to show an Auction link in
+   the Lab's navbar.
+
+Without `DATABASE_URL` the server keeps rooms in SQLite (`AUCTION_DATA`).
+Progress and decisions: `docs/auction_progress.md`; the original brief:
+`docs/auction_spec.md`.
 
 ## Data
 

@@ -1,0 +1,15 @@
+{
+ "matches_with_one_home_side": 182,
+ "home_won_share": 0.5,
+ "home_predicted_share": 0.494,
+ "mean_residual": 0.0057,
+ "residual_95_interval": [
+  -0.0675,
+  0.0806
+ ],
+ "fitted_shift_logit_2024_25": 0.0216,
+ "log_loss_2026_without": 0.6773,
+ "log_loss_2026_with_shift": 0.6772,
+ "supported": false,
+ "verdict": "no home advantage beyond the ground and the players: the interval includes zero or the shift did not help on the unseen season, so the auction does not add one"
+}

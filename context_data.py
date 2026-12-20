@@ -17,6 +17,13 @@ Outputs (all small, committed in Data/):
                       span; a match's captain is the listed captain in that XI.
                       When two listed captains played, the season page's captain
                       table (2020, 2024-2026) settles it; otherwise it stays blank.
+- player_nationality.csv  country each IPL player represents, for the auction's
+                      overseas limits: the national side in men's T20Is, ODIs and
+                      Tests (https://cricsheet.org/downloads/); else India for
+                      Syed Mushtaq Ali Trophy players
+                      (open to Indian players only); else Wikidata "country for
+                      sport" (P1532) or citizenship (P27), found by the
+                      ESPNcricinfo ID through the Wikidata API.
 """
 from __future__ import annotations
 
@@ -114,6 +121,99 @@ def birth_dates(work: Path) -> None:
     out = people[["identifier", "name", "key_cricinfo", "dob"]].rename(columns={"identifier": "player_id"})
     out.sort_values("name").to_csv(DATA / "player_dob.csv", index=False)
     print("player_dob.csv:", (out["dob"].fillna("") != "").sum(), "of", len(out), "with a date")
+
+
+INTERNATIONAL_ARCHIVES = ["t20s_male_json.zip", "odis_male_json.zip", "tests_male_json.zip"]
+
+
+def international_teams(work: Path) -> dict[str, list]:
+    """National sides each player has played for in men's T20Is, ODIs and
+    Tests (Cricsheet archives), most matches last."""
+    counts: dict[tuple, int] = {}
+    for archive in INTERNATIONAL_ARCHIVES:
+        path = work / archive
+        if not path.exists():
+            path.write_bytes(fetch(f"https://cricsheet.org/downloads/{archive}"))
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                if not name.endswith(".json"):
+                    continue
+                info = json.loads(z.read(name))["info"]
+                registry = info.get("registry", {}).get("people", {})
+                for team, players in info.get("players", {}).items():
+                    if team == "ICC World XI" or "XI" in team.split():
+                        continue
+                    for player in players:
+                        pid = registry.get(player)
+                        if pid:
+                            counts[(pid, team)] = counts.get((pid, team), 0) + 1
+    by_player: dict[str, list] = {}
+    for (pid, team), n in sorted(counts.items(), key=lambda item: item[1]):
+        by_player.setdefault(pid, []).append(team)
+    return by_player
+
+
+def wikidata_countries(keys: list[str]) -> dict[str, set]:
+    """Country for sport (P1532), else citizenship (P27), by ESPNcricinfo ID.
+    Two small queries a minute apart: the query service throttles hard."""
+    values = " ".join(f'"{k}"' for k in keys)
+    found: dict[str, dict] = {}
+    for prop in ["P1532", "P27"]:
+        query = (f"SELECT ?cid ?label WHERE {{ VALUES ?cid {{ {values} }} ?p wdt:P2697 ?cid ; wdt:{prop} ?c . "
+                 "?c rdfs:label ?label . FILTER(lang(?label) = 'en') }")
+        raw = fetch("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": query}), None, "text/csv", tries=5)
+        for row in pd.read_csv(io.BytesIO(raw), dtype=str).itertuples(index=False):
+            found.setdefault(row.cid, {}).setdefault(prop, set()).add(row.label)
+        time.sleep(70)
+    return {cid: (v.get("P1532") or v.get("P27")) for cid, v in found.items()}
+
+
+def nationality(work: Path) -> None:
+    """Country each IPL player represents, for the auction's overseas limits.
+
+    1. Men's internationals (T20I, ODI, Test; Cricsheet): the national side a
+       player played for (India if India is among them, else the most matches).
+    2. Syed Mushtaq Ali Trophy, which only Indian players may play: India.
+    3. Otherwise Wikidata via the ESPNcricinfo ID. No answer stays blank.
+    """
+    by_player = international_teams(work)
+    w = pd.read_csv(DATA / "world_dataset.csv", usecols=["competition", "batter_id", "bowler_id"], dtype=str)
+    smat = w[w["competition"].fillna("").str.contains("Syed Mushtaq Ali")]
+    domestic = set(smat["batter_id"]) | set(smat["bowler_id"])
+
+    ipl = pd.read_csv(DATA / "ipl_cricsheet.csv", usecols=["batter", "batter_id", "bowler", "bowler_id"], dtype=str)
+    people = pd.concat([
+        ipl[["batter_id", "batter"]].set_axis(["player_id", "name"], axis=1),
+        ipl[["bowler_id", "bowler"]].set_axis(["player_id", "name"], axis=1),
+    ]).drop_duplicates("player_id")
+    register = pd.read_csv(io.BytesIO(fetch("https://cricsheet.org/register/people.csv")), dtype=str).set_index("identifier")
+    people["key_cricinfo"] = people["player_id"].map(register["key_cricinfo"])
+
+    def from_data(pid: str) -> tuple[str, str]:
+        teams = by_player.get(pid)
+        if teams:
+            return ("India" if "India" in teams else teams[-1]), "international"
+        if pid in domestic:
+            return "India", "domestic"
+        return "", ""
+
+    people[["country", "source"]] = [from_data(pid) for pid in people["player_id"]]
+    missing = people.loc[people["country"] == "", "key_cricinfo"].dropna().tolist()
+    if missing:
+        try:
+            answers = wikidata_countries(missing)
+        except (RuntimeError, KeyError) as exc:
+            print("Wikidata unavailable:", exc)
+            answers = {}
+        for i in people.index[people["country"] == ""]:
+            names = answers.get(people.at[i, "key_cricinfo"])
+            if names:
+                people.at[i, "country"] = "India" if "India" in names else sorted(names)[0]
+                people.at[i, "source"] = "wikidata"
+    people = people.sort_values("name")
+    people[["player_id", "name", "key_cricinfo", "country", "source"]].to_csv(DATA / "player_nationality.csv", index=False)
+    print("player_nationality.csv:", (people["country"] != "").sum(), "of", len(people), "with a country;",
+          people["source"].value_counts().to_dict())
 
 
 def _distance(a, b, c, d):
@@ -244,18 +344,20 @@ def captains(info: pd.DataFrame, work: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--zip", type=Path, required=True, help="Cricsheet ipl_json.zip")
+    parser.add_argument("--zip", type=Path, required=False, help="Cricsheet ipl_json.zip")
     parser.add_argument("--work", type=Path, default=ROOT / "work" / "context")
-    parser.add_argument("--only", choices=["dob", "weather", "captains"], default=None)
+    parser.add_argument("--only", choices=["dob", "weather", "captains", "nationality"], default=None)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
-    info = match_info(args.zip)
+    info = match_info(args.zip) if args.only != "nationality" else None
     if args.only in (None, "dob"):
         birth_dates(args.work)
     if args.only in (None, "weather"):
         weather(info, args.work)
     if args.only in (None, "captains"):
         captains(info, args.work)
+    if args.only in (None, "nationality"):
+        nationality(args.work)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import math
 from html import escape
 from pathlib import Path
@@ -712,6 +713,18 @@ def worm_figure(curve: pd.DataFrame, first: str, second: str) -> go.Figure:
 SITE_URL = "https://annay-de.github.io/"
 
 
+def auction_url() -> str:
+    """The auction server's address, once deployed: AUCTION_URL in the
+    environment or in Streamlit secrets. No link is shown until it is set."""
+    url = os.environ.get("AUCTION_URL", "")
+    if not url:
+        try:
+            url = str(st.secrets.get("AUCTION_URL", ""))
+        except Exception:
+            url = ""
+    return url.strip()
+
+
 INTRO = (
     "CricpredAI plays T20 cricket one ball at a time. Each delivery is drawn from a model "
     "trained on 2.1 million balls from the IPL and thirteen other leagues, given the batter, "
@@ -743,8 +756,11 @@ def render_navbar() -> None:
                 label_visibility="collapsed", key="primary_nav",
             )
         with cols[2]:
+            auction = auction_url()
+            auction_link = (f'<a class="sitelink" href="{auction}" target="_blank" rel="noopener noreferrer">Auction</a> '
+                            if auction else "")
             st.markdown(
-                f'<div class="navlink"><a class="sitelink" href="{SITE_URL}" target="_blank" '
+                f'<div class="navlink">{auction_link}<a class="sitelink" href="{SITE_URL}" target="_blank" '
                 'rel="noopener noreferrer">annay-de.github.io</a></div>',
                 unsafe_allow_html=True,
             )

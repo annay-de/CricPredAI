@@ -1,5 +1,8 @@
 # CricpredAI Auction: build prompt
 
+Built in `auction/`. The decisions below were settled as recorded in
+`docs/auction_progress.md`; this file is kept as the original brief.
+
 Paste this into Claude Code in the CricpredAI repository.
 
 Build a multiplayer auction-to-tournament mode inside CricpredAI, in the

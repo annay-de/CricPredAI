@@ -1,0 +1,34 @@
+# Fly.io app for the auction server. One always-on machine in Mumbai: each
+# room's live auction runs in memory on that machine, so it must not sleep
+# or be split across machines. Database: set DATABASE_URL (Neon Postgres)
+# with `fly secrets set DATABASE_URL=...`.
+app = "cricpredai-auction"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile.auction"
+
+[env]
+  AUCTION_DATA = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 400
+    hard_limit = 600
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "60s"
+  method = "GET"
+  path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

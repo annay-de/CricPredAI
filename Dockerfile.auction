@@ -1,0 +1,15 @@
+# CricPredAI auction server: FastAPI + WebSockets, same engine and artifacts
+# as the Lab. Deployed to Fly.io (fly.toml); runs anywhere Docker runs.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 AUCTION_DATA=/data
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements-auction.txt ./
+RUN pip install --no-cache-dir -r requirements-auction.txt
+
+COPY . .
+EXPOSE 8080
+CMD ["uvicorn", "auction.server:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers", "--forwarded-allow-ips", "*"]
