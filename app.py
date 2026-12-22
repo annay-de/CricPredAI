@@ -36,6 +36,28 @@ st.set_page_config(
 st.markdown(APP_CSS, unsafe_allow_html=True)
 
 
+def moved_to() -> str:
+    """The new site's address once it is live: NEW_SITE_URL in the
+    environment or in Streamlit secrets. While it is unset, the Lab runs here."""
+    url = os.environ.get("NEW_SITE_URL", "")
+    if not url:
+        try:
+            url = str(st.secrets.get("NEW_SITE_URL", ""))
+        except Exception:
+            url = ""
+    return url.strip()
+
+
+if moved_to():
+    target = escape(moved_to(), quote=True)
+    st.markdown(
+        f'<div class="empty">CricpredAI has moved to <a href="{target}" style="color:var(--yel)">{target}</a></div>'
+        f'<meta http-equiv="refresh" content="3; url={target}">',
+        unsafe_allow_html=True,
+    )
+    st.stop()
+
+
 
 
 # ---------------------------------------------------------------------------

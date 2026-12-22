@@ -19,8 +19,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi import APIRouter, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -395,28 +395,21 @@ async def lifespan(_app: FastAPI):
     await hub.stop()
 
 
-app = FastAPI(title="CricPredAI auction", lifespan=lifespan)
-app.add_middleware(GZipMiddleware, minimum_size=1024)
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
-app.mount("/assets", StaticFiles(directory=STATIC.parent.parent / "static"), name="assets")
+# The auction's API and socket, mounted at the root by the standalone app
+# below and under /auction by the main site (web/server.py).
+router = APIRouter()
 
 
 # ---------------------------------------------------------------------------
 # HTTP
 # ---------------------------------------------------------------------------
 
-@app.get("/")
-@app.get("/r/{code}")
-async def index(code: str = ""):
-    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
-
-
-@app.get("/health")
+@router.get("/health")
 async def health():
     return {"ok": True, "rooms": len(hub.rooms)}
 
 
-@app.post("/api/rooms")
+@router.post("/api/rooms")
 async def create_room(body: dict):
     if len(hub.rooms) >= MAX_ROOMS:
         raise HTTPException(503, "the server is full; try again later")
@@ -434,7 +427,7 @@ async def create_room(body: dict):
     return {"code": code}
 
 
-@app.get("/api/rooms/{code}")
+@router.get("/api/rooms/{code}")
 async def room_info(code: str):
     room = await hub.get(code)
     return {"code": room.code, "name": room.name, "phase": room.phase, "locked": room.locked,
@@ -442,7 +435,7 @@ async def room_info(code: str):
             "franchises": len(room.franchises), "max": room.settings.max_franchises}
 
 
-@app.get("/api/rooms/{code}/pool")
+@router.get("/api/rooms/{code}/pool")
 async def room_pool(code: str):
     room = await hub.get(code)
     pool = load_pool(room.settings.pool)
@@ -463,20 +456,20 @@ async def match_result(room: Room, match_id: str) -> dict:
     return room.match_cache[match_id]
 
 
-@app.get("/api/rooms/{code}/matches/{match_id}")
+@router.get("/api/rooms/{code}/matches/{match_id}")
 async def match_detail(code: str, match_id: str):
     room = await hub.get(code)
     return await match_result(room, match_id)
 
 
-@app.get("/api/rooms/{code}/events")
+@router.get("/api/rooms/{code}/events")
 async def events(code: str):
     room = await hub.get(code)
     await hub.save(room)
     return await asyncio.to_thread(hub.store.events, room.code)
 
 
-@app.get("/api/rooms/{code}/export.json")
+@router.get("/api/rooms/{code}/export.json")
 async def export_json(code: str):
     room = await hub.get(code)
     await hub.save(room)
@@ -493,7 +486,7 @@ async def export_json(code: str):
                     headers={"Content-Disposition": f'attachment; filename="cricpredai-{room.code}.json"'})
 
 
-@app.get("/api/rooms/{code}/export/{kind}.csv")
+@router.get("/api/rooms/{code}/export/{kind}.csv")
 async def export_csv(code: str, kind: str):
     room = await hub.get(code)
     names = {fid: f["name"] for fid, f in room.franchises.items()}
@@ -529,7 +522,7 @@ async def export_csv(code: str, kind: str):
                     headers={"Content-Disposition": f'attachment; filename="cricpredai-{room.code}-{kind}.csv"'})
 
 
-@app.get("/api/my-rooms")
+@router.get("/api/my-rooms")
 async def my_rooms(token: str):
     found = []
     for room in hub.rooms.values():
@@ -571,7 +564,7 @@ MEMBER_ACTIONS = {
 }
 
 
-@app.websocket("/ws/{code}")
+@router.websocket("/ws/{code}")
 async def socket(ws: WebSocket, code: str):
     await ws.accept()
     try:
@@ -672,3 +665,22 @@ async def socket(ws: WebSocket, code: str):
                 if not sockets:
                     room.members[member_id]["connected"] = False
             await hub.broadcast(room)
+
+
+def index_html(base: str = "") -> str:
+    """The auction page, with its address prefix for the client."""
+    page = (STATIC / "index.html").read_text(encoding="utf-8")
+    return page.replace('data-base=""', f'data-base="{base}"').replace('="/static/', f'="{base}/static/')
+
+
+app = FastAPI(title="CricPredAI auction", lifespan=lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.mount("/assets", StaticFiles(directory=STATIC.parent.parent / "static"), name="assets")
+app.include_router(router)
+
+
+@app.get("/")
+@app.get("/r/{code}")
+async def index(code: str = ""):
+    return Response(index_html(), media_type="text/html", headers={"Cache-Control": "no-cache"})

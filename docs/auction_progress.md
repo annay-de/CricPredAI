@@ -6,7 +6,7 @@ Build order from `docs/auction_spec.md`, with what was built and how it was chec
 
 | Open decision | Choice |
 |---|---|
-| Hosting | Fly.io for the game server (one always-on machine in Mumbai), Neon for Postgres, the page served by the game server itself. Files: `Dockerfile.auction`, `fly.toml`, `.github/workflows/deploy-auction.yml`. |
+| Hosting | Part of the main site: one FastAPI server (`web/server.py`) mounts the auction under `/auction`, on a free Hugging Face Space (Docker) with Neon for Postgres. Files: `Dockerfile`, `deploy/`, `.github/workflows/deploy-space.yml`. Fly.io was dropped: it is no longer free. |
 | Identity | Guest names with a device token in the browser. Rejoining on the same device restores your franchise. |
 | Pools | Both: next season (everyone from the last three IPL seasons) and Legends (every IPL player at their peak). |
 | Auction defaults | IPL numbers: ₹120 cr purse (mega auction), squads of 18 to 25, 8 overseas in a squad and 4 in an XI, base prices ₹30 lakh to ₹2 cr, IPL bid steps. Right-to-match cards in mega auctions; the ₹18 cr overseas pay cap in mini auctions. |
@@ -20,7 +20,7 @@ Build order from `docs/auction_spec.md`, with what was built and how it was chec
 5. Squads, lineups, captains, hidden submission in a timed window before every match: done.
 6. Fixtures, instant and live matches, standings, playoffs, records, awards: done.
 7. Managed matches, helpers, chat, exports, archive: done.
-8. Hosting files, Lab navbar link, docs: done. Going live needs a Fly.io account and a Neon database in your name (see the README).
+8. Hosting files, Lab navbar link, docs: done. Going live needs a Hugging Face account and a Neon database in your name (see the README, Deploying).
 
 ## Validation
 

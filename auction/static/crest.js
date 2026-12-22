@@ -2,8 +2,8 @@
 // A crest is a small spec, so any combination costs nothing to make or send:
 // { s: shield, p: pattern, c: [field, second, trim], e: emblem, ec: emblem colour,
 //   o: ornament, oc: ornament colour, b: border }
-import { html, useMemo } from '/static/preact-htm.js';
-import { SPRITE, ICONS } from '/static/crest-icons.js';
+import { html, useMemo } from './preact-htm.js';
+import { SPRITE, ICONS } from './crest-icons.js';
 
 export { ICONS };
 

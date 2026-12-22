@@ -443,12 +443,13 @@ def manhattan_figure(result: dict) -> go.Figure:
     return chart_layout(figure, height=330)
 
 
-def probability_figure(distribution: pd.DataFrame, first: str, second: str) -> go.Figure:
+def probability_figure(distribution: pd.DataFrame, first: str, second: str, gl: bool = True) -> go.Figure:
     figure = go.Figure()
+    marker_trace = go.Scattergl if gl else go.Scatter
     palette = {first: PALETTE["team_a"], second: PALETTE["team_b"], "Tie": PALETTE["yellow"]}
     for winner, group in distribution.groupby("winner", sort=False):
         figure.add_trace(
-            go.Scattergl(
+            marker_trace(
                 x=group["first_runs"],
                 y=group["second_runs"],
                 mode="markers",

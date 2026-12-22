@@ -1,9 +1,14 @@
-import { html, render, useState, useEffect, useMemo } from '/static/preact-htm.js';
-import { Crest, PRESETS, ICONS, COLOURS as CREST_COLOURS, SHIELDS, PATTERNS, ORNAMENTS, BORDERS, mountSprite, fallbackSpec } from '/static/crest.js';
+import { html, render, useState, useEffect, useMemo } from './preact-htm.js';
+import { Crest, PRESETS, ICONS, COLOURS as CREST_COLOURS, SHIELDS, PATTERNS, ORNAMENTS, BORDERS, mountSprite, fallbackSpec } from './crest.js';
 
 // ---------------------------------------------------------------- helpers
 
 const SITE = 'https://annay-de.github.io/';
+// '' when the auction runs on its own, '/auction' inside the main site
+const BASE = document.documentElement.dataset.base || '';
+const HOME = BASE ? `${BASE}` : '/';
+// inside the main site, the nav also links back to the Lab
+const SiteLinks = () => BASE ? html`<span class="sitelinks">${[['Lab', '/'], ['Matchups', '/matchups'], ['Model', '/model']].map(([t, h]) => html`<a class="tab" href=${h}>${t}</a>`)}</span>` : null;
 const ROLE = { batter: 'Batter', wicketkeeper: 'Wicketkeeper', 'all-rounder': 'All-rounder', pace: 'Pace', spin: 'Spin' };
 const KIND = { right_pace: 'right-arm pace', left_pace: 'left-arm pace', off_spin: 'off spin', wrist_spin: 'wrist spin', left_spin: 'left-arm spin', unknown: '' };
 const DEFAULT_RULE = 'Not submitted when the window closes: your saved default plays; no default, the automatic pick.';
@@ -114,7 +119,7 @@ function connect(code, onState, onFatal) {
   let closed = false, retry = 0;
   function open() {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${location.host}/ws/${code}`);
+    const ws = new WebSocket(`${proto}://${location.host}${BASE}/ws/${code}`);
     socket = ws;
     ws.onopen = () => {
       retry = 0;
@@ -160,22 +165,22 @@ function Home() {
   const [pool, setPool] = useState('next');
   const [code, setCode] = useState('');
   const [mine, setMine] = useState([]);
-  useEffect(() => { fetch(`/api/my-rooms?token=${token()}`).then(r => r.json()).then(setMine).catch(() => {}); }, []);
+  useEffect(() => { fetch(`${BASE}/api/my-rooms?token=${token()}`).then(r => r.json()).then(setMine).catch(() => {}); }, []);
   async function create() {
     if (!name.trim()) return toast('Add your name first', true);
     store.set('cpa_name', name.trim());
-    const r = await fetch('/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' },
+    const r = await fetch(`${BASE}/api/rooms`, { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: room || `${name.trim()}'s room`, player: name.trim(), token: token(), pool }) });
     const data = await r.json();
     if (!r.ok) return toast(data.detail || 'Could not create the room', true);
-    location.href = `/r/${data.code}`;
+    location.href = `${BASE}/r/${data.code}`;
   }
   function join() {
     if (!name.trim()) return toast('Add your name first', true);
     store.set('cpa_name', name.trim());
     const c = code.trim().toUpperCase();
     if (c.length !== 6) return toast('Codes have six letters', true);
-    location.href = `/r/${c}`;
+    location.href = `${BASE}/r/${c}`;
   }
   return html`<main>
     <div class="hero">
@@ -203,7 +208,7 @@ function Home() {
     </div>
     ${mine.length ? html`<div class="card" style="margin-top:16px"><h2>Your rooms</h2>
       <table><tr><th>Room</th><th>Code</th><th>Stage</th><th>Champion</th></tr>
-      ${mine.map(r => html`<tr class="click" onClick=${() => location.href = `/r/${r.code}`}><td>${r.name}</td><td class="mono">${r.code}</td><td>${r.phase}</td><td>${r.champion || ''}</td></tr>`)}</table></div>` : null}
+      ${mine.map(r => html`<tr class="click" onClick=${() => location.href = `${BASE}/r/${r.code}`}><td>${r.name}</td><td class="mono">${r.code}</td><td>${r.phase}</td><td>${r.champion || ''}</td></tr>`)}</table></div>` : null}
     <div class="card" style="margin-top:16px">
       <h2>How it works</h2>
       <ol class="mut" style="margin:0;padding-left:18px">
@@ -234,9 +239,9 @@ function RoomApp({ code }) {
   const poolKey = state ? `${state.room.settings.pool}:${state.room.settings.show_value}` : null;
   useEffect(() => {
     if (!poolKey) return;
-    fetch(`/api/rooms/${code}/pool`).then(r => r.json()).then(d => { d.byName = Object.fromEntries(d.players.map(p => [p.name, p])); setPool(d); });
+    fetch(`${BASE}/api/rooms/${code}/pool`).then(r => r.json()).then(d => { d.byName = Object.fromEntries(d.players.map(p => [p.name, p])); setPool(d); });
   }, [poolKey]);
-  if (fatal) return html`<main><div class="card"><h2>${fatal}</h2><a href="/">Back to the start</a></div></main>`;
+  if (fatal) return html`<main><div class="card"><h2>${fatal}</h2><a href=${HOME}>Back to the start</a></div></main>`;
   if (!state || !pool) return html`<main><div class="empty">Connecting…</div></main>`;
   const phase = state.room.phase;
   const tabs = phase === 'lobby' ? ['Lobby'] : phase === 'auction' ? ['Auction', 'Squads'] : ['Season', 'Squads', 'Auction', 'Records'];
@@ -244,7 +249,7 @@ function RoomApp({ code }) {
   const ctx = { state, pool, code, openMatch: setMatch };
   return html`
     <nav class="nav">
-      <a class="brand" href="/"><span class="mark"></span>CricpredAI</a>
+      <a class="brand" href=${HOME}><span class="mark"></span>CricpredAI</a><${SiteLinks} />
       <span class="mut small">${state.room.name} · <span class="mono">${state.room.code}</span></span>
       <div class="tabs">${tabs.map(t => html`<button class=${`tab ${t === current ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
       <span class="grow"></span>
@@ -401,7 +406,7 @@ function Settings({ state }) {
 function Lobby({ state }) {
   const host = state.you.host;
   const ready = state.franchises.length >= 2;
-  const link = `${location.origin}/r/${state.room.code}`;
+  const link = `${location.origin}${BASE}/r/${state.room.code}`;
   return html`
     <div class="row between" style="margin-bottom:16px">
       <div><h1>Lobby</h1><p class="mut">Share the code <span class="mono">${state.room.code}</span> or the link. ${state.room.pool_label} pool.</p></div>
@@ -927,7 +932,7 @@ function Card({ inn, state }) {
 
 function MatchModal({ code, id, state, onClose }) {
   const [r, setR] = useState(null);
-  useEffect(() => { fetch(`/api/rooms/${code}/matches/${id}`).then(x => x.json()).then(setR); }, [id]);
+  useEffect(() => { fetch(`${BASE}/api/rooms/${code}/matches/${id}`).then(x => x.json()).then(setR); }, [id]);
   return html`<div class="modal" onClick=${e => e.target.classList.contains('modal') && onClose()}><div class="card">
     <div class="row between"><h2 style="margin:0">Match ${id}</h2><button class="btn small" onClick=${onClose}>Close</button></div>
     ${!r ? html`<div class="empty">Loading…</div>` : html`
@@ -948,8 +953,8 @@ function Records({ state, code }) {
     ${rows?.length ? html`<table class="small">${rows.map(r => html`<tr><td>${r.player}</td><td class="cap">${fby(state, r.team)?.short}</td><td class="n">${fmt(r[key])}</td></tr>`)}</table>` : html`<p class="mut">No matches yet.</p>`}</div>`;
   return html`
     <div class="row between" style="margin-bottom:12px"><h1 style="margin:0">Records</h1>
-      <div class="row">${['ledger', 'standings', 'matches', 'players'].map(k => html`<a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`/api/rooms/${code}/export/${k}.csv`}>${k}.csv</a>`)}
-        <a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`/api/rooms/${code}/export.json`}>everything.json</a></div></div>
+      <div class="row">${['ledger', 'standings', 'matches', 'players'].map(k => html`<a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`${BASE}/api/rooms/${code}/export/${k}.csv`}>${k}.csv</a>`)}
+        <a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`${BASE}/api/rooms/${code}/export.json`}>everything.json</a></div></div>
     ${s.awards?.length ? html`<div class="card" style="margin-bottom:16px"><h2>Awards</h2><table>
       ${s.awards.map(a => html`<tr><td>${a.award}</td><td>${a.player}</td><td class="cap">${fname(state, a.team)}</td><td class="n mono">${a.value}</td><td class="cap">${a.rule}</td></tr>`)}</table></div>` : null}
     <div class="grid g3">
@@ -964,5 +969,5 @@ function Records({ state, code }) {
 // ---------------------------------------------------------------- start
 
 mountSprite();
-const match = location.pathname.match(/^\/r\/([A-Za-z0-9]{6})/);
-render(match ? html`<${RoomApp} code=${match[1].toUpperCase()} />` : html`<nav class="nav"><a class="brand" href="/"><span class="mark"></span>CricpredAI</a><span class="grow"></span><a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io</a></nav><${Home} /><${Toast} />`, document.getElementById('app'));
+const match = location.pathname.slice(BASE.length).match(/^\/r\/([A-Za-z0-9]{6})/);
+render(match ? html`<${RoomApp} code=${match[1].toUpperCase()} />` : html`<nav class="nav"><a class="brand" href=${HOME}><span class="mark"></span>CricpredAI</a><${SiteLinks} /><span class="grow"></span><a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io</a></nav><${Home} /><${Toast} />`, document.getElementById('app'));
