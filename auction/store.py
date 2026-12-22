@@ -88,30 +88,42 @@ class Store:
                 if attempt == 1:
                     raise
 
+    def _read(self, sql: str, args: tuple) -> list:
+        """Run a query, reconnecting once if the database dropped the
+        connection (Neon's free tier sleeps when idle)."""
+        for attempt in range(2):
+            try:
+                with self.lock:
+                    cur = self.conn.cursor()
+                    cur.execute(self._sql(sql), args)
+                    rows = cur.fetchall()
+                    if self.kind == "postgres":
+                        self.conn.commit()
+                return rows
+            except Exception:
+                with self.lock:
+                    try:
+                        self.conn.rollback()
+                    except Exception:
+                        pass
+                    if attempt == 0 and self.kind == "postgres":
+                        self._reconnect()
+                        continue
+                raise
+        return []
+
     def rooms(self, since: float = 0.0) -> list[dict]:
-        with self.lock:
-            cur = self.conn.cursor()
-            cur.execute(self._sql("SELECT data FROM rooms WHERE updated_at >= ?"), (since,))
-            rows = cur.fetchall()
+        rows = self._read("SELECT data FROM rooms WHERE updated_at >= ?", (since,))
         return [json.loads(r[0]) for r in rows]
 
     def room(self, code: str) -> Optional[dict]:
-        with self.lock:
-            cur = self.conn.cursor()
-            cur.execute(self._sql("SELECT data FROM rooms WHERE code = ?"), (code,))
-            row = cur.fetchone()
-        return json.loads(row[0]) if row else None
+        rows = self._read("SELECT data FROM rooms WHERE code = ?", (code,))
+        return json.loads(rows[0][0]) if rows else None
 
     def events(self, code: str) -> list[dict]:
-        with self.lock:
-            cur = self.conn.cursor()
-            cur.execute(self._sql("SELECT data FROM events WHERE room = ? ORDER BY seq"), (code,))
-            rows = cur.fetchall()
+        rows = self._read("SELECT data FROM events WHERE room = ? ORDER BY seq", (code,))
         return [json.loads(r[0]) for r in rows]
 
     def matches(self, code: str) -> dict:
-        with self.lock:
-            cur = self.conn.cursor()
-            cur.execute(self._sql("SELECT match_id, data FROM matches WHERE room = ?"), (code,))
-            rows = cur.fetchall()
+        rows = self._read("SELECT match_id, data FROM matches WHERE room = ?", (code,))
         return {r[0]: json.loads(r[1]) for r in rows}
