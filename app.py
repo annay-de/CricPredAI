@@ -24,6 +24,7 @@ from engine import (
     simulate_match_batch,
 )
 from particles import particles_html
+from liquid_metal import liquid_metal_html
 from replay import build_payload, build_replay_html
 from simulator import (
     available_profiles,
@@ -768,7 +769,7 @@ def render_navbar() -> None:
 
 def render_landing() -> None:
     st.markdown(
-        '<section class="landing"><div class="bgimg"></div><div class="frost"></div><div class="dim"></div><div class="shade"></div><div class="streaks"></div>'
+        '<section class="landing"><div class="dim"></div><div class="shade"></div>'
         '<div class="hero"><div class="marquee"><div class="floods"><div class="tower"></div><div class="tower"></div><div class="tower"></div><div class="tower"></div></div>'
         '<div class="title">CricpredAI</div></div><div class="stripe"></div></div>'
         ''
@@ -835,7 +836,7 @@ def team_inputs(side: str, scope: str, label: str, players: list[str], meta: dic
 
 
 def render_match_lab() -> None:
-    # After Alt Carbon: the stadium stays pinned while the page slides up over it.
+    # After Alt Carbon: the floodlit wordmark stays pinned while the page slides up over it.
     with st.container(key="hero"):
         render_landing()
     with st.container(key="sheet"):
@@ -1672,6 +1673,8 @@ def render_model_notes() -> None:
 # shell
 # ---------------------------------------------------------------------------
 
+with st.container(key="metalbg"):
+    st.iframe(liquid_metal_html(), height=10)
 render_navbar()
 navigation = st.session_state.get("primary_nav", "Lab")
 if navigation != "Lab":

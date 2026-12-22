@@ -111,14 +111,17 @@ APP_CSS = f"""
 /* ---------- ground: asphalt, carbon weave, slow liquid glow in livery colours ---------- */
 .stApp {{
     color: var(--ink);
-    /* one static background: no fixed layers, nothing redrawn while idle */
-    background:
-        url('app/static/texture.png'),
-        radial-gradient(60vw 50vh at 16% 12vh, rgba(189,27,31,0.16), transparent 70%),
-        radial-gradient(55vw 45vh at 84% 6vh, rgba(42,76,158,0.24), transparent 70%),
-        radial-gradient(70vw 60vh at 72% 85%, rgba(139,1,26,0.18), transparent 70%),
-        radial-gradient(50vw 40vh at 26% 60%, rgba(42,76,158,0.12), transparent 70%),
-        var(--bg);
+    /* behind everything: the liquid-metal shader (liquid_metal.py); this
+       gradient shows where WebGL is not available */
+    background: linear-gradient(135deg, #1C1D22 0%, #09090B 52%, #16171C 100%) fixed;
+}}
+/* the shader frame is pinned full-screen behind the page and never takes clicks */
+[data-testid="stLayoutWrapper"]:has(> .st-key-metalbg), .st-key-metalbg {{
+    position: fixed !important; inset: 0; z-index: -1; pointer-events: none; margin: 0 !important; padding: 0 !important;
+}}
+.st-key-metalbg, .st-key-metalbg * {{ pointer-events: none; }}
+.st-key-metalbg iframe {{
+    position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; border: 0; display: block;
 }}
 [data-testid="stAppViewContainer"], [data-testid="stMain"] {{ background: transparent; position: relative; z-index: 1; }}
 header[data-testid="stHeader"], [data-testid="stToolbar"] {{ display: none; }}
@@ -169,8 +172,8 @@ a.sitelink {{
 }}
 a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(--yel); }}
 
-/* ---------- landing: stadium at night that opens into the site ---------- */
-/* hero block: tall, so the stadium can stay pinned while the sheet slides over */
+/* ---------- landing: floodlit wordmark over liquid metal, opening into the site ---------- */
+/* hero block: tall, so the wordmark can stay pinned while the sheet slides over */
 [data-testid="stLayoutWrapper"]:has(> .st-key-hero) {{
     height: 240vh; min-height: 240vh; flex-shrink: 0; margin-top: -32px; display: block;
 }}
@@ -184,7 +187,7 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
     margin: 0 0 0 calc(50% - 50vw);
     overflow: clip; display: flex; align-items: center; justify-content: center;
 }}
-/* the sheet: the site itself, rising over the stadium with rounded top corners */
+/* the sheet: the site itself, rising over the landing with rounded top corners */
 [data-testid="stLayoutWrapper"]:has(> .st-key-sheet) {{
     margin-top: -100vh; position: relative; z-index: 2;
 }}
@@ -196,44 +199,17 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
 .st-key-sheet::before {{
     content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
     left: calc(50% - 50vw); width: 100vw;
-    background:
-        radial-gradient(60vw 50vh at 85% 0%, rgba(42,76,158,0.30), transparent 70%),
-        radial-gradient(50vw 40vh at 0% 30vh, rgba(189,27,31,0.14), transparent 70%),
-        radial-gradient(60vw 60vh at 20% 100%, rgba(42,76,158,0.18), transparent 70%),
-        url('app/static/texture.png'),
-        var(--bg);
+    /* a dark veil over the metal, so it flows faintly behind the content */
+    background: linear-gradient(180deg, rgba(9,9,11,0.55), rgba(9,9,11,0.72) 40vh);
     border-top: 1px solid rgba(218,210,200,0.10);
     border-radius: 48px 48px 0 0;
     transform-origin: 50% 0;
     will-change: transform;
 }}
-.landing .bgimg {{
-    position: absolute; inset: 0;
-    background: url('app/static/stadium_frost.jpg') center 60% / cover no-repeat;
-    transform-origin: 50% 70%;
-}}
-.landing .frost {{
-    position: absolute; inset: 0;
-    /* the blur is baked into stadium_frost.jpg; only the fluted ribs are drawn here */
-    background:
-        repeating-linear-gradient(90deg,
-            rgba(218,210,200,0.05) 0, rgba(218,210,200,0.0) 6px,
-            rgba(11,11,13,0.0) 22px, rgba(11,11,13,0.12) 31px, rgba(218,210,200,0.05) 32px),
-        rgba(11,11,13,0.06);
-}}
 .landing .shade {{
     position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(11,11,13,0.55) 0%, rgba(11,11,13,0.10) 42%, rgba(11,11,13,0.62) 100%);
+    background: linear-gradient(180deg, rgba(9,9,11,0.35) 0%, rgba(9,9,11,0) 40%, rgba(9,9,11,0.45) 100%);
 }}
-.landing .streaks {{
-    position: absolute; inset: 0; pointer-events: none; opacity: 1;
-    background: repeating-linear-gradient(100deg, transparent 0 180px, rgba(218,210,200,0.10) 180px 181px, transparent 181px 260px, rgba(94,128,214,0.16) 260px 262px, transparent 262px 400px, rgba(246,187,2,0.09) 400px 401px);
-    background-size: 520px 100%;
-    right: -520px;
-    -webkit-mask-image: linear-gradient(180deg, transparent 10%, #000 45%, #000 70%, transparent 95%);
-    mask-image: linear-gradient(180deg, transparent 10%, #000 45%, #000 70%, transparent 95%);
-}}
-@keyframes streak {{ to {{ transform: translateX(-1040px); }} }}
 .landing .hero {{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }}
 /* four floodlights behind the wordmark (render_floodlights.py): the masts stand
    behind the letters, the heads show above; each lights up and stays on */
@@ -587,10 +563,6 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
 
 /* ---------- motion: slow, gliding; off for reduced motion ---------- */
 @supports (animation-timeline: view()) {{
-    .landing .bgimg {{
-        will-change: transform;
-        animation: open-up linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
-    }}
     .landing .dim {{
         position: absolute; inset: 0; background: var(--bg); pointer-events: none;
         animation: dim linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
@@ -598,12 +570,12 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     .landing .hero {{
         animation: lift-away linear both; animation-timeline: --hero; animation-range: contain 0% contain 45%;
     }}
-    .landing .streaks {{
-        animation: streak linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
+    .st-key-sheet::before {{
+        animation: sheet-open linear both; animation-timeline: --sheet; animation-range: entry 0% entry 100%;
     }}
-    @keyframes open-up {{
-    from {{ transform: scale(1); }}
-    to   {{ transform: scale(1.3); }}
+    .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{
+        animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+    }}
 }}
 @keyframes dim {{
     from {{ opacity: 0; }}
@@ -622,7 +594,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     to   {{ opacity: 1; transform: none; }}
 }}
 @media (prefers-reduced-motion: reduce) {{
-    .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .tower::before,
+    .st-key-sheet::before, .landing .hero, .landing .stripe, .landing .tower::before,
     .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{ animation: none !important; }}
 }}
 
@@ -630,7 +602,6 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     .st-key-navbar {{ top: 10px; padding: 6px 8px; width: calc(100vw - 16px); border-radius: 24px; }}
     .st-key-navbar .brand, .st-key-navbar .navlink {{ display: none; }}
     .st-key-navbar [data-testid="stColumn"]:has(.brand), .st-key-navbar [data-testid="stColumn"]:has(.navlink) {{ display: none; }}
-    .landing .bgimg {{ background-image: url('app/static/stadium_tall_frost.jpg'); }}
     .intro p {{ font-size: 21px !important; }}
     details.howto ol {{ padding: 22px 22px 22px 44px; }}
     .sect {{ padding-top: var(--section-gap); }}

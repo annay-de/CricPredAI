@@ -113,8 +113,11 @@ def glow(seed: int = 3) -> Image.Image:
     core = np.clip(hdr, 0, None)
     cool = np.array([0.90, 0.95, 1.0])          # LED floodlights read slightly cool
     warm = np.array([1.0, 0.95, 0.86])
-    rgb = (core[..., None] * np.array([1, 1, 1]) + halo[..., None] * cool + streak[..., None] * cool
-           + cone[..., None] * warm)
+    # glow falls off in a circle around the head, so no edge of the image ever shows
+    r = np.hypot((xx - CX) / 300.0, (yy - CY) / 340.0)
+    window = np.clip(1 - r, 0, 1) ** 1.6
+    rgb = (core[..., None] * np.array([1, 1, 1]) + (halo * window)[..., None] * cool + (streak * window)[..., None] * cool
+           + (cone * np.clip(1 - r / 1.6, 0, 1) ** 2)[..., None] * warm)
     mapped = 1 - np.exp(-rgb * 1.6)            # filmic roll-off to white
     # fade out well before the canvas edge
     edge = np.clip(np.minimum.reduce([xx, W - 1 - xx, yy, H - 1 - yy]) / 70, 0, 1) ** 2
