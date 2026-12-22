@@ -1,5 +1,5 @@
 # CricpredAI: the whole site (Lab, Results, Matchups, Model, Auction) on one
-# FastAPI server. Built by Hugging Face Spaces (Docker, port 7860); runs
+# FastAPI server. Built by Render (Docker); runs
 # anywhere Docker runs. Auction rooms are kept in Postgres when the
 # DATABASE_URL secret is set (Neon), otherwise in SQLite under /tmp.
 FROM python:3.11-slim
