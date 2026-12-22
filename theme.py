@@ -235,45 +235,34 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
 }}
 @keyframes streak {{ to {{ transform: translateX(-1040px); }} }}
 .landing .hero {{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }}
-/* four floodlights behind the wordmark: they switch on one after another and stay on */
+/* four floodlights behind the wordmark (render_floodlights.py): the masts stand
+   behind the letters, the heads show above; each lights up and stays on */
 .landing .marquee {{ position: relative; padding-top: clamp(70px, 10vw, 150px); }}
-.landing .floods {{ position: absolute; inset: 0 -4% 8% -4%; pointer-events: none; z-index: 0; }}
+.landing .floods {{ position: absolute; inset: 0; pointer-events: none; z-index: 0; }}
 .landing .tower {{
-    --d: 0.5s; position: absolute; bottom: 0; width: clamp(34px, 4.6vw, 74px); height: 100%;
+    --d: 0.5s; position: absolute; bottom: 0; width: clamp(78px, 15vw, 250px); aspect-ratio: 640 / 1100;
+    transform: translateX(-50%);
+    background: url('app/static/flood_mast.webp') center top / 100% auto no-repeat;
+    /* the masts fade into the haze instead of ending in a line */
+    -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 80%);
+    mask-image: linear-gradient(180deg, #000 48%, transparent 80%);
 }}
-.landing .tower svg {{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }}
-.landing .tower .lamp {{ fill: #26262c; animation: lamp-on 1.1s linear var(--d) 1 both; }}
-.landing .tower .frame {{ fill: none; stroke: rgba(218,210,200,0.34); stroke-width: 2; }}
-.landing .tower .panel {{ fill: #121216; stroke: rgba(218,210,200,0.4); stroke-width: 2; }}
 .landing .tower::before {{
-    content: ""; position: absolute; left: 50%; top: 0; width: 520%; aspect-ratio: 1; transform: translate(-50%, -38%);
-    background: radial-gradient(closest-side, rgba(255,246,222,0.55), rgba(255,236,190,0.16) 42%, transparent 72%);
-    opacity: 0; animation: glow-on 1.1s linear var(--d) 1 both;
+    content: ""; position: absolute; inset: 0;
+    background: url('app/static/flood_glow.webp') center top / 100% auto no-repeat;
+    opacity: 0; animation: glow-on 1.2s linear var(--d) 1 both;
 }}
-.landing .tower::after {{
-    content: ""; position: absolute; left: 50%; top: 9%; width: 360%; height: 170%; transform: translateX(-50%);
-    background: linear-gradient(180deg, rgba(255,244,214,0.16), transparent 70%);
-    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
-    opacity: 0; animation: glow-on 1.1s linear var(--d) 1 both;
-}}
-.landing .tower:nth-child(1) {{ left: 4%;  height: 96%;  --d: 0.45s; }}
-.landing .tower:nth-child(2) {{ left: 29%; height: 108%; --d: 0.95s; }}
-.landing .tower:nth-child(3) {{ left: 60%; height: 104%; --d: 1.45s; }}
-.landing .tower:nth-child(4) {{ left: 86%; height: 94%;  --d: 1.95s; }}
-@keyframes lamp-on {{
-    0%   {{ fill: #26262c; }}
-    8%   {{ fill: #fff6de; }}
-    14%  {{ fill: #4a4a50; }}
-    26%  {{ fill: #fff6de; }}
-    32%  {{ fill: #8a8780; }}
-    100% {{ fill: #fffaf0; }}
-}}
+.landing .tower:nth-child(1) {{ left: 6%;  --d: 0.45s; }}
+.landing .tower:nth-child(2) {{ left: 32%; --d: 0.95s; width: clamp(70px, 13.5vw, 225px); }}
+.landing .tower:nth-child(3) {{ left: 68%; --d: 1.45s; width: clamp(70px, 13.5vw, 225px); transform: translateX(-50%) scaleX(-1); }}
+.landing .tower:nth-child(4) {{ left: 94%; --d: 1.95s; transform: translateX(-50%) scaleX(-1); }}
 @keyframes glow-on {{
     0%   {{ opacity: 0; }}
-    8%   {{ opacity: 0.8; }}
-    14%  {{ opacity: 0.1; }}
-    26%  {{ opacity: 0.9; }}
-    32%  {{ opacity: 0.45; }}
+    6%   {{ opacity: 0.85; }}
+    11%  {{ opacity: 0.08; }}
+    20%  {{ opacity: 0.95; }}
+    25%  {{ opacity: 0.4; }}
+    45%  {{ opacity: 0.8; }}
     100% {{ opacity: 1; }}
 }}
 .landing .title {{
@@ -289,11 +278,6 @@ a.sitelink:hover {{ border-color: var(--yel); color: var(--bg); background: var(
     animation: sweep 900ms var(--ease) 2.45s both;
 }}
 @keyframes sweep {{ from {{ transform: skewX(-24deg) scaleX(0); }} to {{ transform: skewX(-24deg) scaleX(1); }} }}
-.landing .badge {{
-    position: absolute; left: 34px; bottom: 34px; width: 104px; height: 104px;
-}}
-.landing .badge text {{ font: 300 8.5px var(--mono); fill: var(--ink); }}
-@keyframes spin {{ to {{ transform: rotate(360deg); }} }}
 
 /* ---------- intro under the landing ---------- */
 .intro {{ padding: var(--section-gap) 0 var(--spacing-28); }}
@@ -617,17 +601,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     .landing .streaks {{
         animation: streak linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
     }}
-    .landing .badge {{
-        animation: spin linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%;
-    }}
-    .st-key-sheet::before {{
-        animation: sheet-open linear both; animation-timeline: --sheet; animation-range: entry 0% entry 100%;
-    }}
-    .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{
-        animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
-    }}
-}}
-@keyframes open-up {{
+    @keyframes open-up {{
     from {{ transform: scale(1); }}
     to   {{ transform: scale(1.3); }}
 }}
@@ -648,7 +622,7 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     to   {{ opacity: 1; transform: none; }}
 }}
 @media (prefers-reduced-motion: reduce) {{
-    .landing .badge, .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .tower .lamp, .landing .tower::before, .landing .tower::after,
+    .st-key-sheet::before, .landing .bgimg, .landing .hero, .landing .streaks, .landing .stripe, .landing .tower::before,
     .sect, .verdict, .inn-head, .mcard, .intro, div[data-testid="stMetric"] {{ animation: none !important; }}
 }}
 
@@ -657,7 +631,6 @@ table.sheet tr:hover td {{ background: rgba(42,76,158,0.16); }}
     .st-key-navbar .brand, .st-key-navbar .navlink {{ display: none; }}
     .st-key-navbar [data-testid="stColumn"]:has(.brand), .st-key-navbar [data-testid="stColumn"]:has(.navlink) {{ display: none; }}
     .landing .bgimg {{ background-image: url('app/static/stadium_tall_frost.jpg'); }}
-    .landing .badge {{ left: 18px; bottom: 18px; width: 80px; height: 80px; }}
     .intro p {{ font-size: 21px !important; }}
     details.howto ol {{ padding: 22px 22px 22px 44px; }}
     .sect {{ padding-top: var(--section-gap); }}
