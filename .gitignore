@@ -31,3 +31,6 @@ work/
 scout_roster.json
 Data/ipl_cricsheet.csv
 Data/world_dataset.csv
+
+# local auction rooms (SQLite fallback when DATABASE_URL is unset)
+auction.db
