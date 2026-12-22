@@ -1,5 +1,7 @@
 from __future__ import annotations
 import json
+import os
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 import numpy as np
@@ -35,6 +37,14 @@ def available_profiles(root: Optional[Path] = None) -> list[str]:
         if profiles:
             return profiles
     return ["modern"]
+
+
+@lru_cache(maxsize=int(os.environ.get("ARTIFACT_CACHE", "2")))
+def shared_artifacts(profile: str = "modern"):
+    """One loaded copy of a profile per process, shared by the Lab and the
+    auction. ARTIFACT_CACHE caps how many profiles stay loaded (each takes
+    roughly 80 to 100 MB)."""
+    return load_artifacts(profile)
 
 
 def load_artifacts(profile: str = "modern", root: Optional[Path] = None):

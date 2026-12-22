@@ -24,7 +24,7 @@ from engine import (
     player_projections,
     simulate_match_batch,
 )
-from simulator import default_era, load_artifacts, representative_seed
+from simulator import default_era, representative_seed, shared_artifacts
 from theme import PALETTE
 
 ROOT = Path(__file__).resolve().parent
@@ -90,9 +90,8 @@ LEGENDS_XI_B = [
     "SR Watson", "SP Narine", "Rashid Khan", "JJ Bumrah", "DW Steyn",
 ]
 
-@lru_cache(maxsize=None)
 def cached_artifacts(profile: str):
-    return load_artifacts(profile)
+    return shared_artifacts(profile)
 
 
 SHORT_NAMES = {

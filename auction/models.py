@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from engine import Conditions  # noqa: E402
-from simulator import default_era, load_artifacts  # noqa: E402
+from simulator import default_era, load_artifacts, shared_artifacts  # noqa: E402
 
 POOLS = {"next": "modern", "legends": "lifetime"}
 POOL_LABELS = {"next": "Next season", "legends": "Legends"}
@@ -30,7 +30,10 @@ def artifacts(pool: str):
     """(meta, models) for a pool, loaded once per process. AUCTION_ARTIFACTS_ROOT
     points at another artifacts folder (value_check.py uses a cutoff model)."""
     root = os.environ.get("AUCTION_ARTIFACTS_ROOT")
-    meta, _report, models = load_artifacts(POOLS[pool], root=Path(root) if root else None)
+    if root:
+        meta, _report, models = load_artifacts(POOLS[pool], root=Path(root))
+    else:  # the same loaded copy the Lab uses
+        meta, _report, models = shared_artifacts(POOLS[pool])
     return meta, models
 
 

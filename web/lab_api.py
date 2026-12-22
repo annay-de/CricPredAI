@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import threading
 import time
 import uuid
@@ -42,9 +43,10 @@ from web.blocks import caption, columns, figure, h4, metrics, section, table
 
 router = APIRouter(prefix="/api/lab")
 
-POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="lab")
+# Small hosts (Render's free 512 MB plan) set LAB_WORKERS=1 and a lower RUN_LIMIT.
+POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("LAB_WORKERS", "2")), thread_name_prefix="lab")
 RUNS: OrderedDict[str, dict] = OrderedDict()
-RUN_LIMIT = 48
+RUN_LIMIT = int(os.environ.get("RUN_LIMIT", "48"))
 JOBS: dict[str, dict] = {}
 LOCK = threading.Lock()
 
@@ -839,7 +841,10 @@ def model_blocks() -> list[dict]:
 
 
 async def warm() -> None:
-    """Load the models and the model page before the first visitor."""
+    """Load the models and the model page before the first visitor.
+    LAB_WARM=0 skips it, so a small host loads each profile only when used."""
+    if os.environ.get("LAB_WARM", "1") == "0":
+        return
     loop = asyncio.get_running_loop()
     for profile in profiles():
         await loop.run_in_executor(POOL, cached_artifacts, profile)
