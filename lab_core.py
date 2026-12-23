@@ -25,10 +25,10 @@ from engine import (
     simulate_match_batch,
 )
 from simulator import default_era, representative_seed, shared_artifacts
-from theme import WEB_PALETTE as PALETTE
+from theme import PALETTE
 
 ROOT = Path(__file__).resolve().parent
-MONO_FONT = "Work Sans, ui-sans-serif, system-ui, sans-serif"  # the site uses Work Sans only
+MONO_FONT = "JetBrains Mono, ui-monospace, monospace"
 MAX_SIMULATIONS = 1000
 
 PROFILE_LABELS = {

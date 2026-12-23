@@ -65,108 +65,18 @@ export function buildRequest(s, meta, profile) {
   };
 }
 
-// The landing: a night match behind fluted glass (stadium.js), pinned while
-// the site rises over it.
-let stadiumStarted = null;
 export function Landing() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const reveal = () => canvas.classList.add('on');
-    import('./stadium.js').then(m => m.startStadium(canvas, { onFirstFrame: reveal })).catch(() => {});
-    stadiumStarted = canvas;
-  }, []);
-  const toLab = () => { const el = document.getElementById('lab'); el && el.scrollIntoView({ behavior: 'smooth' }); };
-  return html`<div class="hero-wrap"><section class="landing">
-    <canvas class="stadium" ref=${ref} aria-hidden="true"></canvas>
-    <div class="shade"></div><div class="dim"></div>
-    <div class="hero">
-      <div class="eyebrow">T20, ball by ball</div>
-      <div class="title">Cricpred<em>AI</em></div>
-      <div class="sub">Pick two elevens. Watch the match <em>play out</em> hundreds of times.</div>
-      <div class="ctas"><button type="button" class="btn white" onClick=${toLab}>Build a match</button>
-        <a class="btn" href="/auction">Open the auction</a></div>
-    </div>
-    <div class="scrollcue">Scroll</div>
-  </section></div>`;
+  return html`<div class="hero-wrap"><section class="landing"><div class="dim"></div><div class="shade"></div>
+    <div class="hero"><div class="marquee"><div class="floods">${[0, 1, 2, 3].map(() => html`<div class="tower"></div>`)}</div>
+    <div class="title">CricpredAI</div></div><div class="stripe"></div></div></section></div>`;
 }
 
-const pct = v => `${Math.round(100 * v)}%`;
-function Pips({ value }) {
-  const on = Math.round(value * 16);
-  return html`<span class="pips">${Array.from({ length: 16 }, (_, k) => html`<i class=${k < on ? 'on' : ''}></i>`)}</span>`;
-}
-
-function Intro({ meta }) {
-  const f = meta.facts || {};
-  const rows = [
-    f.favourites_won != null && ['Favourite won, backtest', f.favourites_won],
-    f.coverage_80 != null && [`First innings inside the 80% range, ${f.holdout_season}`, f.coverage_80],
-    f.batting_first_rate != null && [`Side batting first won, ${f.holdout_season}`, f.batting_first_rate],
-  ].filter(Boolean);
-  return html`
-    <${Section} eyebrow="How it works" title="Every ball, *drawn* from the data" center=${true} />
-    <div class="bento">
-      <div class="card solid lead">
-        <p>${INTRO.split('. ')[0]}. Each delivery comes from a model trained on <strong>2.1 million balls</strong> from the IPL and thirteen other leagues.</p>
-        <details class="howto"><summary class="linkish">How to use</summary><ol>${HOWTO.map(([h, n]) => html`<li>${h}${n ? html` <span>${n}</span>` : null}</li>`)}</ol></details>
-        <button type="button" class="btn white" onClick=${() => document.getElementById('lab').scrollIntoView({ behavior: 'smooth' })}>Build a match</button>
-      </div>
-      <div class="card media">
-        <div class="eyebrow tag">Ball, bat, stumps</div>
-        <iframe src="/embed/particles.html" title="Ball, bat and stumps in particles" loading="lazy"></iframe>
-      </div>
-      <div class="card light facts">
-        <div class="big">${(f.matches || 0).toLocaleString()}<small>IPL matches</small></div>
-        <p class="cap">${(f.deliveries || 0).toLocaleString()} IPL deliveries, ${f.span || ''}, checked against seasons the model never saw.</p>
-        <div class="dots">${rows.map(([label, v]) => html`<div class="row-l"><span>${label}</span><${Pips} value=${v} /></div><span class="val">${pct(v)}</span>`)}</div>
-      </div>
-    </div>
-    <div class="stats">
-      <div><div class="n">2.1M</div><div class="l">Deliveries learned</div></div>
-      <div><div class="n">14</div><div class="l">Leagues</div></div>
-      <div><div class="n">${(f.backtest_matches || 0).toLocaleString()}</div><div class="l">Matches backtested</div></div>
-      <div><div class="n">${f.span || ''}</div><div class="l">IPL seasons</div></div>
-    </div>`;
-}
-
-// This season's sides as a carousel; the card in the middle is raised.
-const SIDE_COLOURS = [['#1E4FD8', '#0B1650'], ['#3A2BB8', '#0E0C4C'], ['#B8862F', '#3A2A0A'], ['#7A2E9E', '#1B0C3A'], ['#14399F', '#071030']];
-function SeasonRail({ meta, s, onPick }) {
-  const ref = useRef(null);
-  const [mid, setMid] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const onScroll = () => {
-      const centre = el.scrollLeft + el.clientWidth / 2;
-      let best = 0, gap = Infinity;
-      [...el.children].forEach((c, k) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - centre); if (d < gap) { gap = d; best = k; } });
-      setMid(best);
-    };
-    const middle = el.children[Math.floor(el.children.length / 2)];
-    if (middle) el.scrollLeft = middle.offsetLeft + middle.offsetWidth / 2 - el.clientWidth / 2;
-    onScroll();
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, [meta]);
-  const step = dir => { const el = ref.current; if (el) el.scrollBy({ left: dir * 298, behavior: 'smooth' }); };
-  if (!meta.franchises.length) return null;
-  return html`<div class="rail" ref=${ref}>${meta.franchises.map((f, k) => {
-      const [c1, c2] = SIDE_COLOURS[k % SIDE_COLOURS.length];
-      const words = f.short.split(' ');
-      const inA = s.teams[0].franchise === f.franchise, inB = s.teams[1].franchise === f.franchise;
-      return html`<div class=${`side ${k === mid ? 'on' : ''}`} style=${`--c1:${c1};--c2:${c2}`}>
-        <span class="price">${f.xi.length} players</span>
-        <div class="nm">${words.slice(0, -1).join(' ')} ${words.length > 1 ? html`<em>${words[words.length - 1]}</em>` : html`<em>${f.short}</em>`}</div>
-        <ul>${f.captain ? html`<li>Captain ${f.captain}</li>` : null}${f.xi.slice(0, 4).map(p => html`<li>${p}</li>`)}</ul>
-        <div class="acts"><button type="button" class=${`btn ${inA ? 'picked' : ''}`} onClick=${() => onPick(0, f)}>Team A</button>
-          <button type="button" class=${`btn ${inB ? 'picked' : ''}`} onClick=${() => onPick(1, f)}>Team B</button></div>
-      </div>`;
-    })}</div>
-    <div class="railnav"><button type="button" aria-label="Previous" onClick=${() => step(-1)}>←</button>
-      <span>${meta.season} sides</span><button type="button" aria-label="Next" onClick=${() => step(1)}>→</button></div>`;
+function Intro() {
+  return html`<div class="introgrid">
+    <div class="intro"><p>${INTRO}</p>
+      <details class="howto"><summary>How to use</summary><ol>${HOWTO.map(([h, n]) => html`<li>${h}${n ? html` <span>${n}</span>` : null}</li>`)}</ol></details></div>
+    <iframe class="particles" src="/embed/particles.html" title="Ball, bat and stumps in particles" loading="lazy"></iframe>
+  </div>`;
 }
 
 export function Seg({ options, value, onChange }) {
@@ -202,6 +112,10 @@ function TeamInputs({ side, team, meta, info, onChange, onSave, players }) {
   const valid = useMemo(() => new Set(players), [players]);
   const xi = team.xi.filter(p => valid.has(p));
   const captain = captainOf(team, meta);
+  const loadFranchise = name => {
+    const f = meta.franchises.find(x => x.franchise === name);
+    if (f) onChange({ name: f.name, xi: pad11(f.xi), bowlers: [...f.bowlers], captain: null, franchise: f.franchise }, f.substitute || '');
+  };
   const setSlot = (k, value) => {
     const next = [...team.xi];
     next[k] = value;
@@ -210,9 +124,11 @@ function TeamInputs({ side, team, meta, info, onChange, onSave, players }) {
   };
   const toggleBowler = p => onChange({ ...team, bowlers: team.bowlers.includes(p) ? team.bowlers.filter(x => x !== p) : [...team.bowlers, p] });
   const canSave = xi.length === 11 && new Set(xi).size === 11;
-  return html`<div class=${`card teamcard stack ${side}`}>
-    <div class="tc-head"><span class="badge">${side.toUpperCase()}</span>
-      <input type="text" maxlength="40" value=${team.name} aria-label=${`Team ${side.toUpperCase()} name`} onInput=${e => onChange({ ...team, name: e.target.value })} /></div>
+  return html`<div class="stack">
+    ${meta.franchises.length ? html`<${Select} label=${`${meta.season} team`} value=${team.franchise || '–'}
+      options=${[{ value: '–', label: '–' }, ...meta.franchises.map(f => ({ value: f.franchise, label: f.short }))]}
+      onChange=${v => v !== '–' && loadFranchise(v)} />` : null}
+    <label class="field"><span>Team ${side.toUpperCase()}</span><input type="text" maxlength="40" value=${team.name} onInput=${e => onChange({ ...team, name: e.target.value })} /></label>
     <div class="lineup">${team.xi.map((p, k) => html`<div class="slot"><b>${k + 1}</b>
       <input list="players" value=${p} placeholder="Player" class=${p && !valid.has(p) ? 'bad' : ''}
         onChange=${e => setSlot(k, e.target.value.trim())} aria-label=${`Batting ${k + 1}`} /></div>`)}</div>
@@ -329,7 +245,7 @@ export function Lab() {
   }, [deriveKey]);
 
   if (error) return html`<${Landing} /><div class="lab-sheet"><div class="wrap"><p class="warn err">${error}</p></div></div>`;
-  if (!meta || !s) return html`<${Landing} /><div class="lab-sheet"><div class="wrap"><p class="cap" style="padding-top:60px">Loading the players…</p></div></div>`;
+  if (!meta || !s) return html`<${Landing} /><div class="lab-sheet"><div class="wrap"><${Intro} /><p class="cap">Loading the players…</p></div></div>`;
 
   const set = fn => setS(st => fn(st));
   const names = s.teams.map(t => t.name.trim() || 'Team');
@@ -364,10 +280,9 @@ export function Lab() {
   <div class="lab-sheet"><div class="wrap"><main>
     <datalist id="players">${meta.players.map(p => html`<option value=${p} />`)}</datalist>
     <datalist id="bench">${bench.map(p => html`<option value=${p} />`)}</datalist>
-    <${Intro} meta=${meta} />
+    <${Intro} />
 
-    <div id="lab"></div>
-    <${Section} eyebrow="Step 1" title="Choose your *data*" lede="Modern uses the recent game; All-time puts every player at their peak." />
+    <${Section} title="Data" />
     <${Seg} options=${meta.profiles} value=${profile} onChange=${setProfile} />
     <div class="row" style="margin-top:16px">
       <${Select} label="Model" value=${s.model} options=${meta.models} onChange=${v => set(st => ({ ...st, model: v }))} />
@@ -378,12 +293,11 @@ export function Lab() {
         onChange=${v => v && setTeam(i, { ...saved[v], xi: pad11(saved[v].xi) })} />`)}</div>
       <button type="button" class="linkish" onClick=${() => { setSaved({}); store.drop(`cpa_saved_${profile}`); }}>Forget saved teams</button><//>` : null}
 
-    <${Section} eyebrow="Step 2" title="Pick two *elevens*" lede=${meta.franchises.length ? `Start from a ${meta.season} side, then change anything.` : 'Eleven players in batting order, then the bowlers.'} />
-    <${SeasonRail} meta=${meta} s=${s} onPick=${(i, f) => setTeam(i, { name: f.name, xi: pad11(f.xi), bowlers: [...f.bowlers], captain: null, franchise: f.franchise }, f.substitute || '')} />
+    <${Section} title="Teams" />
     <div class="row top">${[0, 1].map(i => html`<${TeamInputs} side=${'ab'[i]} team=${s.teams[i]} meta=${meta} players=${meta.players}
       info=${derived && derived.teams[i]} onChange=${(t, sub) => setTeam(i, t, sub)} onSave=${() => saveTeam(i)} />`)}</div>
 
-    <${Section} eyebrow="Step 3" title="Set the *match*" lede="Toss, simulations and anything else you want to change." />
+    <${Section} title="Match" />
     <div class="row" style="--cols:3">
       <${Select} label="Toss" value=${String(s.toss)} options=${names.map((n, i) => ({ value: String(i), label: n }))} onChange=${v => set(st => ({ ...st, toss: Number(v) }))} />
       <${Select} label="Decision" value=${s.decision} options=${[{ value: 'bat', label: 'Bat' }, { value: 'field', label: 'Field' }]} onChange=${v => set(st => ({ ...st, decision: v }))} />

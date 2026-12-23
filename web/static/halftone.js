@@ -34,23 +34,23 @@ vec3 field(vec2 uv){
   vec2 w = vec2(fbm(q * 1.3 + vec2(s, -s * 0.6)), fbm(q * 1.3 + vec2(5.2 - s * 0.8, 1.3 + s)));
   float f = fbm(q * 1.6 + 2.2 * w + vec2(0.0, scroll * 0.35));
 
-  // vertical body: dark indigo, blue-violet in the middle, dark again below
+  // vertical body: asphalt, blue sail in the middle, asphalt again below
   float y = uv.y + 0.06 * sin(t * 0.07);
-  vec3 top = vec3(0.024, 0.027, 0.045);   // void black
-  vec3 mid = vec3(0.13, 0.19, 0.66);      // electric cobalt, dimmed
-  vec3 low = vec3(0.022, 0.024, 0.04);
+  vec3 top = vec3(0.043, 0.043, 0.051);   // asphalt
+  vec3 mid = vec3(0.07, 0.14, 0.34);      // blue sail, faded
+  vec3 low = vec3(0.040, 0.040, 0.048);
   vec3 col = mix(low, mid, smoothstep(0.05, 0.55, y));
   col = mix(col, top, smoothstep(0.62, 1.0, y));
 
-  // magenta glow on the left, drifting
+  // red glow on the left, drifting
   vec2 g = vec2(0.02 + 0.06 * sin(t * 0.05), 0.47 + 0.08 * sin(t * 0.04 + 1.0));
-  float glow = exp(-pow(length((uv - g) * vec2(1.25, 2.2)), 2.0) * 2.6);
-  col = mix(col, vec3(0.85, 0.16, 0.55), 0.70 * glow);   // synth magenta
+  float glow = exp(-pow(length((uv - g) * vec2(1.6, 2.4)), 2.0) * 4.2);
+  col = mix(col, vec3(0.58, 0.07, 0.08), 0.75 * glow);   // red inferno, dimmed
 
   // folds and a soft light following the pointer
   col *= 0.72 + 0.55 * f;
   float near = exp(-pow(length((uv - ptr) * vec2(res.x / res.y, 1.0)), 2.0) * 9.0);
-  col += vec3(0.10, 0.13, 0.40) * near;
+  col += vec3(0.08, 0.13, 0.28) * near;
   // vignette
   vec2 c = uv - 0.5;
   col *= 1.0 - 0.55 * dot(c, c);

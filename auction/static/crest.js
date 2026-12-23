@@ -1,7 +1,8 @@
-// Team crests: shield + pattern + emblem + ornament, drawn as SVG in the browser.
-// A crest is a small spec, so any combination costs nothing to make or send:
+// Team crests: a flat shield, a two-colour field, a keyline and one emblem,
+// drawn as SVG in the browser. A crest is a small spec, so any combination
+// costs nothing to make or send:
 // { s: shield, p: pattern, c: [field, second, trim], e: emblem, ec: emblem colour,
-//   o: ornament, oc: ornament colour, b: border }
+//   o: ornament (kept for old crests, not drawn), oc: unused, b: keyline }
 import { html, useMemo } from './preact-htm.js';
 import { SPRITE, ICONS } from './crest-icons.js';
 
@@ -43,72 +44,36 @@ export const SHIELDS = {
 };
 
 export const PATTERNS = {
-  solid: 'Solid', split: 'Split', bend: 'Diagonal', chevron: 'Chevron', quarter: 'Quartered', band: 'Band',
-  pale: 'Pale', stripes: 'Stripes', saltire: 'Saltire', fade: 'Fade', burst: 'Sunburst', ring: 'Inner ring',
+  solid: 'Solid', split: 'Split', bend: 'Diagonal', fade: 'Half', burst: 'Sash', chevron: 'Chevron', quarter: 'Quartered',
+  band: 'Band', pale: 'Pale', stripes: 'Stripes', saltire: 'Saltire', ring: 'Inner ring',
 };
 
+// Ornaments are no longer drawn; the keys stay so saved crests still load.
 export const ORNAMENTS = {
   none: 'None', wings: 'Wings', laurels: 'Laurels', lightning: 'Lightning', crown: 'Crown', chakra: 'Chakra',
   rays: 'Rays', flames: 'Flames', stars: 'Stars', bats: 'Crossed bats', swords: 'Crossed swords', tridents: 'Tridents',
 };
-export const BORDERS = { none: 'None', thin: 'Thin', double: 'Double', gold: 'Gold' };
+export const BORDERS = { none: 'None', thin: 'Keyline', double: 'Double keyline', gold: 'Thick keyline' };
 
-const use = (id, x, y, w, h, fill, extra = '') => html`<use href=${`#gi-${id}`} x=${x} y=${y} width=${w} height=${h} fill=${fill} transform=${extra || undefined} />`;
+const use = (id, x, y, w, h, fill) => html`<use href=${`#gi-${id}`} x=${x} y=${y} width=${w} height=${h} fill=${fill} />`;
 
-function pattern(p, c1, c2, id) {
+// Flat, hard-edged fields: two colours, no gradients or shine.
+function pattern(p, c1, c2) {
   const R = (x, y, w, h, f) => html`<rect x=${x} y=${y} width=${w} height=${h} fill=${f} />`;
   const P = (d, f) => html`<path d=${d} fill=${f} />`;
   switch (p) {
     case 'split': return [R(0, 0, 120, 132, c1), R(60, 0, 60, 132, c2)];
-    case 'bend': return [R(0, 0, 120, 132, c1), P('M0 0H40L120 92V132H80L0 40Z', c2)];
-    case 'chevron': return [R(0, 0, 120, 132, c1), P('M0 70L60 34L120 70V96L60 60L0 96Z', c2)];
+    case 'bend': return [R(0, 0, 120, 132, c1), P('M0 0H34L120 98V132H86L0 34Z', c2)];
+    case 'fade': return [R(0, 0, 120, 132, c1), P('M120 0V132H0Z', c2)];
+    case 'burst': return [R(0, 0, 120, 132, c1), P('M0 104L120 4V40L0 140Z', c2)];
+    case 'chevron': return [R(0, 0, 120, 132, c1), P('M0 74L60 40L120 74V96L60 62L0 96Z', c2)];
     case 'quarter': return [R(0, 0, 120, 132, c1), R(60, 0, 60, 66, c2), R(0, 66, 60, 66, c2)];
-    case 'band': return [R(0, 0, 120, 132, c1), R(0, 52, 120, 28, c2)];
-    case 'pale': return [R(0, 0, 120, 132, c1), R(46, 0, 28, 132, c2)];
-    case 'stripes': return [R(0, 0, 120, 132, c1), R(30, 0, 14, 132, c2), R(53, 0, 14, 132, c2), R(76, 0, 14, 132, c2)];
-    case 'saltire': return [R(0, 0, 120, 132, c1), P('M0 0H18L120 114V132H102L0 18Z', c2), P('M120 0H102L0 114V132H18L120 18Z', c2)];
-    case 'fade': return [html`<defs><linearGradient id=${`${id}g`} x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color=${c1} /><stop offset="1" stop-color=${c2} /></linearGradient></defs>`, R(0, 0, 120, 132, `url(#${id}g)`)];
-    case 'burst': {
-      const rays = [];
-      for (let i = 0; i < 16; i += 2) {
-        const a1 = (i / 16) * Math.PI * 2, a2 = ((i + 1) / 16) * Math.PI * 2;
-        rays.push(P(`M60 68L${60 + 140 * Math.cos(a1)} ${68 + 140 * Math.sin(a1)}L${60 + 140 * Math.cos(a2)} ${68 + 140 * Math.sin(a2)}Z`, c2));
-      }
-      return [R(0, 0, 120, 132, c1), ...rays];
-    }
-    case 'ring': return [R(0, 0, 120, 132, c2), html`<circle cx="60" cy="68" r="34" fill=${c1} />`];
+    case 'band': return [R(0, 0, 120, 132, c1), R(0, 92, 120, 40, c2)];
+    case 'pale': return [R(0, 0, 120, 132, c1), R(50, 0, 20, 132, c2)];
+    case 'stripes': return [R(0, 0, 120, 132, c1), R(34, 0, 10, 132, c2), R(76, 0, 10, 132, c2)];
+    case 'saltire': return [R(0, 0, 120, 132, c1), P('M0 0H14L120 118V132H106L0 14Z', c2), P('M120 0H106L0 118V132H14L120 14Z', c2)];
+    case 'ring': return [R(0, 0, 120, 132, c2), html`<circle cx="60" cy="68" r="36" fill=${c1} />`];
     default: return [R(0, 0, 120, 132, c1)];
-  }
-}
-
-function ornament(o, oc, back) {
-  // Drawn in the 160 x 150 crest box; the shield sits at (20, 8).
-  const gold = oc;
-  if (back) {
-    switch (o) {
-      case 'wings': return [use('feathered-wing', 0, 22, 74, 74, gold, 'translate(74 0) scale(-1 1)'), use('feathered-wing', 86, 22, 74, 74, gold)];
-      case 'laurels': return [use('laurels', 4, 4, 152, 152, gold)];
-      case 'chakra': return [use('chakram', 6, 0, 148, 148, gold)];
-      case 'rays': {
-        const out = [];
-        for (let i = 0; i < 24; i++) {
-          const a = (i / 24) * Math.PI * 2, b = a + Math.PI / 48;
-          out.push(html`<path d=${`M80 76L${80 + 90 * Math.cos(a)} ${76 + 90 * Math.sin(a)}L${80 + 90 * Math.cos(b)} ${76 + 90 * Math.sin(b)}Z`} fill=${gold} opacity="0.55" />`);
-        }
-        return out;
-      }
-      case 'flames': return [use('flame', 18, -10, 124, 124, gold)];
-      case 'bats': return [use('cricket-bat', 20, 16, 120, 120, gold), use('cricket-bat', 20, 16, 120, 120, gold, 'translate(160 0) scale(-1 1)')];
-      case 'swords': return [use('crossed-swords', 10, 6, 140, 140, gold)];
-      default: return [];
-    }
-  }
-  switch (o) {
-    case 'lightning': return [use('power-lightning', -2, 40, 40, 64, gold), use('power-lightning', 122, 40, 40, 64, gold, 'translate(284 0) scale(-1 1)')];
-    case 'crown': return [use('crown', 56, -6, 48, 30, gold)];
-    case 'stars': return [use('polar-star', 46, -2, 18, 18, gold), use('polar-star', 70, -6, 20, 20, gold), use('polar-star', 96, -2, 18, 18, gold)];
-    case 'tridents': return [use('trident', -6, 30, 44, 92, gold), use('trident', 122, 30, 44, 92, gold, 'translate(282 0) scale(-1 1)')];
-    default: return [];
   }
 }
 
@@ -118,23 +83,19 @@ export function Crest({ spec, size = 40, title }) {
   const s = spec || PRESETS[0].spec;
   const [c1, c2, c3] = s.c || ['#1f4fd1', '#f2b705', '#f6f4ef'];
   const shield = (SHIELDS[s.s] || SHIELDS.heater)[1];
-  const oc = s.oc || '#f2b705';
   const border = s.b || 'thin';
-  const stroke = border === 'gold' ? `url(#${id}gold)` : c3;
-  return html`<svg class="crest" viewBox="0 0 160 150" width=${size} height=${size * 150 / 160} role="img" aria-label=${title || 'Team crest'}>
-    <defs>
-      <clipPath id=${`${id}c`}><path d=${shield} /></clipPath>
-      <linearGradient id=${`${id}gold`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a" /><stop offset="0.5" stop-color="#e0a210" /><stop offset="1" stop-color="#8a5a00" /></linearGradient>
-      <linearGradient id=${`${id}sheen`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.28" /><stop offset="0.45" stop-color="#fff" stop-opacity="0" /></linearGradient>
-    </defs>
-    ${ornament(s.o, oc, true)}
+  // keylines sit inside the edge: a clipped stroke shows only its inner half
+  const inner = { thin: 6, double: 5, gold: 10 }[border];
+  return html`<svg class="crest" viewBox="13 10 134 126" width=${size} height=${size * 126 / 134} role="img" aria-label=${title || 'Team crest'}>
+    <defs><clipPath id=${`${id}c`}><path d=${shield} /></clipPath></defs>
     <g transform="translate(20 8)">
-      <g clip-path=${`url(#${id}c)`}>${pattern(s.p, c1, c2, id)}<rect width="120" height="66" fill=${`url(#${id}sheen)`} /></g>
-      ${border !== 'none' && html`<path d=${shield} fill="none" stroke=${stroke} stroke-width=${border === 'thin' ? 3 : 5} stroke-linejoin="round" />`}
-      ${border === 'double' && html`<path d=${shield} fill="none" stroke=${c3} stroke-width="1.5" transform="translate(60 68) scale(0.86) translate(-60 -68)" />`}
-      ${use(s.e || 'lion', 30, 36, 60, 60, s.ec || c3)}
+      <g clip-path=${`url(#${id}c)`}>
+        ${pattern(s.p, c1, c2)}
+        ${inner && html`<path d=${shield} fill="none" stroke=${c3} stroke-width=${inner} />`}
+        ${border === 'double' && html`<path d=${shield} fill="none" stroke=${c3} stroke-width="1.6" stroke-opacity="0.7" transform="translate(60 68) scale(0.84) translate(-60 -68)" />`}
+      </g>
+      ${use(s.e || 'lion', 27, 35, 66, 66, s.ec || c3)}
     </g>
-    ${ornament(s.o, oc, false)}
   </svg>`;
 }
 
@@ -240,7 +201,7 @@ const LIST = [
 ];
 
 export const PRESETS = LIST.map(([name, e, s, p, c, ec, o, oc, b, tags], i) => ({
-  id: `p${i + 1}`, name, tags, spec: { s, p, c, e, ec, o, oc, b },
+  id: `p${i + 1}`, name, tags, spec: { s, p, c, e, ec, o: 'none', oc, b },
 }));
 
 // A crest for any franchise without one: a preset picked from its name, in its colours.

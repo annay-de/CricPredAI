@@ -210,12 +210,12 @@ effect in player matchups was inverted.
 
 ## Design
 
-- Main site palette (DSGN.HOUSE): Void Black #06070A, Electric Cobalt #3D5AFE, Synth Magenta #FF2FA3, Toxic Amber #FF8A1E, Titanium Fog #AEB6C2, Holographic Pearl #F5F7FF. Team A is amber, team B light cobalt, wickets magenta.
-- Auction palette: Yale Blue #0F3B59, Cool Steel #7D929E, Dust Grey #DBD4CC, Goldenrod #DBA12C, Dark Coffee #3E251E. Flat surfaces, thin lines and solid buttons; no glass, glows or gradients (`auction/static/style.css`).
-- Type: Work Sans only, as on aalok-thakkar.github.io, with tabular figures for numbers. Weights 300–400; the wordmark is 600. Sentence case.
-- Behind every main-site page: a moving halftone screen (`web/static/halftone.js`), void black with a cobalt body and a magenta glow seen through a dot grid, drifting slowly and following the pointer. WebGL at half resolution, at most 30 frames a second, only while the page is visible; a still frame for reduced motion or software-only graphics.
-- The landing is a night match at a full stadium, rendered live with three.js (`web/static/stadium.js`): two tiers of crowd with phone flashes and a slow wave, floodlight towers with light falling onto the ground, scrolling LED boards, a striped outfield. It is seen through fluted frosted glass, a shader pass over a small render, so the blur is cheap. As you scroll, the site rises over the stadium as a sheet with rounded top corners while the stadium fades away. A still frame (`static/stadium_poster.webp`) shows before it loads and where WebGL2 is missing.
-- Rounded cards, pill buttons, tabs and navigation; section headings carry a small pill above a large heading with coloured accent words.
+- Palette: Ballroom Belle #DAD2C8 (text), Decor Yellow #F6BB02, Blue Sail #2A4C9E, Red Inferno #BD1B1F and Barbera #8B011A on asphalt #0B0B0D. Team A is red, team B blue, highlights yellow.
+- Type: Work Sans light for words, JetBrains Mono for numbers. Weights 300–400; the wordmark is 600. Sentence case.
+- Square cards, inputs and tables; pill buttons, tabs and navigation; numbered, slanted section tags.
+- The landing is the floodlit wordmark: four floodlight towers switch on over it, with a red, yellow and blue livery stripe underneath. Scrolling opens it into the site.
+- Behind every page, the Lab and the auction: a faded moving halftone screen (`web/static/halftone.js`), asphalt with a Blue Sail body and a Red Inferno glow seen through a dot grid, drifting slowly and following the pointer. WebGL at half resolution, at most 30 frames a second, only while the page is visible; a still frame for reduced motion or software-only graphics.
+- The auction uses the same system (`auction/static/style.css`). Team crests are flat: one shape, a two-colour field, a keyline and one emblem, with no shine, gold trim or ornaments. Older saved crests still load.
 - The site's styling lives in `web/static/site.css`; `theme.py` still styles the Streamlit app.
 
 ## Venue

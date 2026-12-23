@@ -1,5 +1,5 @@
 import { html, render, useState, useEffect, useMemo } from './preact-htm.js';
-import { Crest, PRESETS, ICONS, COLOURS as CREST_COLOURS, SHIELDS, PATTERNS, ORNAMENTS, BORDERS, mountSprite, fallbackSpec } from './crest.js';
+import { Crest, PRESETS, ICONS, COLOURS as CREST_COLOURS, SHIELDS, PATTERNS, BORDERS, mountSprite, fallbackSpec } from './crest.js';
 
 // ---------------------------------------------------------------- helpers
 
@@ -46,7 +46,7 @@ function Emblem({ f, lg, size }) {
   if (!f) return null;
   const px = size || (lg ? 64 : 36);
   const spec = f.crest || (f.ipl && IPL_CRESTS[f.ipl] ? presetNamed(IPL_CRESTS[f.ipl]) : fallbackSpec(f));
-  return html`<span class="crest-wrap" style=${`width:${px}px;height:${px * 150 / 160}px`}><${Crest} spec=${spec} size=${px} title=${f.name} /></span>`;
+  return html`<span class="crest-wrap" style=${`width:${px}px;height:${px * 126 / 134}px`}><${Crest} spec=${spec} size=${px} title=${f.name} /></span>`;
 }
 
 const CATS = [['all', 'All'], ['lion tiger cat panther lynx sabre', 'Big cats'], ['wolf fox bear bull bison boar stag elephant horse gorilla ape', 'Wild'],
@@ -54,7 +54,7 @@ const CATS = [['all', 'All'], ['lion tiger cat panther lynx sabre', 'Big cats'],
   ['dragon griffin pegasus unicorn hydra wings', 'Mythic'], ['crown king royal sword knight spear axe helmet warrior fist titan', 'Royal and arms'],
   ['sun fire flame lightning thunder storm tornado star chakra lotus torch feather', 'Elements'], ['cricket bat trophy', 'Cricket']];
 const ICON_CATS = [...new Set(ICONS.map(i => i.cat))];
-const SPEC_KEYS = { s: SHIELDS, p: PATTERNS, o: ORNAMENTS, b: BORDERS };
+const SPEC_KEYS = { s: SHIELDS, p: PATTERNS, b: BORDERS };
 
 function Swatches({ value, onPick }) {
   return html`<div class="swatches small-sw">${CREST_COLOURS.map(([n, c]) => html`<button title=${n} class=${`swatch ${value === c ? 'on' : ''}`} style=${`background:${c}`} onClick=${() => onPick(c)}></button>`)}</div>`;
@@ -75,7 +75,7 @@ function LogoPicker({ crest, name, onChange }) {
   const random = () => {
     const pick = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
     const col = () => CREST_COLOURS[Math.floor(Math.random() * CREST_COLOURS.length)][1];
-    onChange({ s: pick(SHIELDS), p: pick(PATTERNS), c: [col(), col(), col()], e: ICONS[Math.floor(Math.random() * ICONS.length)].id, ec: col(), o: pick(ORNAMENTS), oc: '#f2b705', b: pick(BORDERS) });
+    onChange({ s: pick(SHIELDS), p: pick(PATTERNS), c: [col(), col(), col()], e: ICONS[Math.floor(Math.random() * ICONS.length)].id, ec: col(), o: 'none', oc: '#f2b705', b: pick(BORDERS) });
   };
   return html`<div class="logo-picker">
     <button class="logo-current" onClick=${() => setOpen(!open)} aria-expanded=${open}>
@@ -100,7 +100,7 @@ function LogoPicker({ crest, name, onChange }) {
       : html`<div class="builder">
         <div class="builder-preview"><${Crest} spec=${spec} size=${180} /></div>
         <div class="stack builder-controls">
-          ${Object.entries(SPEC_KEYS).map(([k, opts]) => html`<div><label>${{ s: 'Shield', p: 'Pattern', o: 'Ornament', b: 'Border' }[k]}</label>
+          ${Object.entries(SPEC_KEYS).map(([k, opts]) => html`<div><label>${{ s: 'Shape', p: 'Pattern', b: 'Keyline' }[k]}</label>
             <div class="row">${Object.entries(opts).map(([id, v]) => html`<button class=${`chip ${spec[k] === id ? 'on' : ''}`} onClick=${() => set(k, id)}>
               ${k === 's' ? html`<svg viewBox="0 0 120 132" width="16" height="18"><path d=${v[1]} fill="currentColor" /></svg> ${v[0]}` : v}</button>`)}</div></div>`)}
           <div><label>Emblem</label>
@@ -109,7 +109,6 @@ function LogoPicker({ crest, name, onChange }) {
               <svg viewBox="0 0 512 512" width="30" height="30"><use href=${`#gi-${i.id}`} fill="currentColor" /></svg></button>`)}</div></div>
           ${[['Field', 0], ['Second colour', 1], ['Trim', 2]].map(([label, i]) => html`<div><label>${label}</label><${Swatches} value=${spec.c[i]} onPick=${v => setColour(i, v)} /></div>`)}
           <div><label>Emblem colour</label><${Swatches} value=${spec.ec} onPick=${v => set('ec', v)} /></div>
-          <div><label>Ornament colour</label><${Swatches} value=${spec.oc} onPick=${v => set('oc', v)} /></div>
         </div></div>`}
     </div></div>`}
   </div>`;
@@ -190,7 +189,7 @@ function TeamGrid({ identities, value, onPick, claimed = {} }) {
     return html`<button class=${`teamtile ${value === t.name ? 'on' : ''}`} disabled=${!!who && !who.ai && value !== t.name} onClick=${() => onPick(t, who)}>
       <${Crest} spec=${crest} size=${40} />
       <span>${cityOf(t.name)}</span>
-      ${who ? html`<span class=${`who ${who.ai ? 'ai' : ''}`}>${who.ai ? 'AI' : who.name}</span>` : html`<span class="who">Free</span>`}
+      ${who ? html`<span class=${`who ${who.ai ? 'ai' : ''}`}>${who.ai ? 'AI' : who.name}</span>` : null}
     </button>`;
   })}</div>`;
 }

@@ -24,8 +24,9 @@ function Nav({ path }) {
   const i = pageOf(path);
   return html`<nav class="nav">
     <a class="brand" href="/">CricpredAI</a>
-    <div class="links">${PAGES.map((p, k) => html`<a href=${p.href} class=${k === i ? 'on' : ''}>${p.label}</a>`)}</div>
-    <div class="right"><a class="sitelink" href="https://annay-de.github.io/" target="_blank" rel="noopener noreferrer">annay-de.github.io ↗</a></div>
+    <div class="links"><div class="seg" style=${`--n:${PAGES.length};--i:${i}`}>
+      ${PAGES.map((p, k) => html`<a href=${p.href} class=${k === i ? 'on' : ''}>${p.label}</a>`)}</div></div>
+    <div class="right"><a class="sitelink" href="https://annay-de.github.io/" target="_blank" rel="noopener noreferrer">annay-de.github.io</a></div>
   </nav>`;
 }
 
@@ -61,7 +62,7 @@ function Matchups() {
   const set = patch => setQ({ ...q, ...patch });
   return html`<div class="wrap"><div class="page-top"></div><main>
     <${Seg} options=${meta ? meta.profiles : [{ value: 'modern', label: 'Modern' }, { value: 'lifetime', label: 'Lifetime' }]} value=${profile} onChange=${setProfile} />
-    <${Section} eyebrow="Head to head" title="Batter against *bowler*" lede="What the model expects from each ball of one matchup." />
+    <${Section} title="Matchup" />
     ${meta && q ? html`
       <div class="row">
         <${Select} label="Batter" value=${q.batter} options=${meta.batters} onChange=${v => set({ batter: v })} />
@@ -88,7 +89,6 @@ function Model() {
     modelPage.then(r => setBlocks(r.blocks)).catch(e => { modelPage = null; setError(e.message); });
   }, []);
   return html`<div class="wrap"><div class="page-top"></div><main>
-    <${Section} eyebrow="The model" title="How it was *built*, and how well it does" lede="Two data profiles, checked on seasons the model never saw." />
     ${error ? html`<p class="warn err">${error}</p>` : blocks ? html`<${Blocks} blocks=${blocks} />` : html`<p class="cap">Loading…</p>`}
   </main><${Footer} /></div>`;
 }
