@@ -192,8 +192,6 @@ function pendingIdentity(t, name, short, crest) {
   return { name: name.trim(), short: short.trim(), colours: [crest.c[0], crest.c[1]], crest, home: t.home, ipl: t.own ? null : t.name };
 }
 
-// 'Royal Challengers Bengaluru' -> 'Bengaluru', 'Mumbai Indians' -> 'Mumbai'
-const cityOf = n => (/^(Royal|Sunrisers)/.test(n) ? n.split(' ').slice(-1)[0] : n.split(' ')[0]);
 
 function TeamGrid({ identities, value, onPick, claimed = {}, onOwn, own }) {
   return html`<div class="teamgrid">${identities.map(t => {
@@ -201,7 +199,7 @@ function TeamGrid({ identities, value, onPick, claimed = {}, onOwn, own }) {
     // a claimed side shows the name and logo its owner gave it
     const f = who && who.f;
     const crest = (f && f.crest) || iplCrest(t.name);
-    const label = f && f.name !== t.name ? f.name : cityOf(t.name);
+    const label = f ? f.name : t.name;
     return html`<button class=${`teamtile ${value === t.name ? 'on' : ''}`} disabled=${!!who && !who.ai && value !== t.name} title=${t.name} onClick=${() => onPick(t, who)}>
       <${Crest} spec=${crest} size=${40} />
       <span class="tname">${label}</span>

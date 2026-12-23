@@ -167,7 +167,8 @@ tr.click:hover td { background: rgba(218,210,200,0.04); }
 .teamtile:disabled { cursor: default; opacity: 0.85; }
 .teamtile .who { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .teamtile .who.ai { color: var(--blu-l); }
-.teamtile .tname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teamtile .tname { max-width: 100%; font-size: 12px; line-height: 1.3; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .teamtile { padding: 12px 6px 10px; } .teamtile .tname { font-size: 11px; } }
 .teamtile.own { justify-content: center; border-style: dashed; color: var(--mut); }
 .teamtile.own .plus { font-size: 26px; line-height: 1; color: var(--ink); }
 .teamtile.own.on { border-style: solid; color: var(--ink); }
