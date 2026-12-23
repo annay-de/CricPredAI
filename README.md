@@ -44,6 +44,10 @@ The resource-allocation problem: a franchise has a squad of ~20 players and must
 
 ---
 
+## Paper
+
+`paper/paper.pdf` evaluates the simulator out of sample on 2024, 2025 and 2026 with proper scoring rules, match-clustered inference and simple benchmarks (details and reproduction steps in `paper/README.md`). Per ball it is clearly better than outcome frequencies in every season. Its forecasts of first-innings totals have no skill over last season's distribution of totals, and its pre-match win probabilities are no better than a coin flip or Elo ratings and are overconfident. Where this README describes skill on totals or win probabilities, the paper's pooled three-season results take precedence. The paper also tests whether 2027 auction prices reflect simulated player value (they do not) and pre-registers a forward test on the 2027 season.
+
 ## What changed in version 9
 
 **Only data-based effects.** Every adjustment to a ball is learned from data and
