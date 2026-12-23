@@ -64,7 +64,7 @@ IPL_NAMES = {name for name, *_ in IPL_IDENTITIES}
 PUBLIC_EVENTS = {"join", "franchise", "add_ai", "auction_start", "lot", "bid", "sold", "unsold", "skip", "pause", "resume",
                  "rtm_offer", "rtm_use", "rtm_raise", "rtm_decline", "accelerated_start", "main_round_done", "auction_end",
                  "fill", "fixtures", "lineup_window", "window_change", "window_close", "match_start", "result", "season_end", "chat",
-                 "host", "kick"}
+                 "host", "kick", "takeover"}
 LIVE_OVER = 1.6      # seconds per over in a live match
 MANAGED_WINDOW = float(os.environ.get("AUCTION_MANAGED_WINDOW", 25))  # seconds for a decision between overs
 LIVE_OVER = float(os.environ.get("AUCTION_LIVE_OVER", LIVE_OVER))
@@ -345,6 +345,31 @@ class Room:
             self.log("add_ai", member_id, franchise=franchise["id"], name=name)
             return
         raise RoomError("no more AI identities")
+
+    def fill_ai(self, member_id: str) -> None:
+        """Give every empty place to an AI manager."""
+        self.require_host(member_id)
+        while len(self.franchises) < self.settings.max_franchises:
+            try:
+                self.add_ai(member_id)
+            except RoomError:
+                break
+
+    def take_over(self, member_id: str, fid: str) -> None:
+        """Run an AI franchise yourself, before or during the auction: someone
+        who arrives late does not have to watch."""
+        member = self.members[member_id]
+        franchise = self.franchises.get(fid)
+        if not franchise or not franchise["ai"] or franchise.get("owner"):
+            raise RoomError("only an AI franchise can be taken over")
+        if self.franchise_of(member_id):
+            raise RoomError("you already run a franchise")
+        if self.phase not in ("lobby", "auction"):
+            raise RoomError("franchises are settled once the season starts")
+        franchise.update({"owner": member_id, "ai": False, "autopilot": False})
+        member["franchise"] = fid
+        member["spectator"] = False
+        self.log("takeover", member_id, franchise=fid, name=franchise["name"])
 
     def remove_franchise(self, member_id: str, fid: str) -> None:
         self.require_host(member_id)

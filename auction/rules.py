@@ -39,6 +39,7 @@ class Settings:
     nominations: int = 5               # accelerated-round picks per franchise
     lineup_window: int = 60            # seconds to submit lineups before each match
     rtm_cards: int = 6                 # right-to-match cards per IPL franchise (mega auction)
+    listed: bool = False               # listed on the auction home page for anyone to join
 
     def public(self) -> dict:
         data = asdict(self)

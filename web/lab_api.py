@@ -38,7 +38,7 @@ from lab_core import (
 )
 from replay import build_payload, build_replay_html
 from simulator import available_profiles
-from theme import PALETTE
+from theme import WEB_PALETTE as PALETTE
 from web.blocks import caption, columns, figure, h4, metrics, section, table
 
 router = APIRouter(prefix="/api/lab")
@@ -81,12 +81,15 @@ def meta_info(profile: str = "modern"):
     venues = meta.get("venues", [])
     preset_a, preset_b = profile_presets(profile, players)
     teams = cached_teams()
+    counts, latest = captain_history()
     franchises = []
     if profile == "modern":
         for name in teams.get("teams", {}):
             team = franchise_team(name, players)
             if team:
-                franchises.append({**team, "short": SHORT_NAMES.get(name, name)})
+                captain = latest.get(name)
+                franchises.append({**team, "short": SHORT_NAMES.get(name, name),
+                                   "captain": captain if captain in team["xi"] else None})
     defaults = []
     for side, label, preset, franchise in (("a", "Bengaluru", preset_a, "Royal Challengers Bengaluru"),
                                           ("b", "Gujarat", preset_b, "Gujarat Titans")):
@@ -99,7 +102,6 @@ def meta_info(profile: str = "modern"):
     for team in defaults:
         if not team.get("bowlers"):
             team["bowlers"] = recommended_bowlers(team["xi"], meta)
-    counts, latest = captain_history()
     habits = sorted((meta.get("bowling_choice") or {}).get("captains", {}))
     tuned = float((meta.get("layer_strengths") or {}).get("venue", 0.25))
     ground_default = min(GROUND_LEVELS, key=lambda level: abs(level - min(tuned, GROUND_LEVELS[-1])))
@@ -129,8 +131,29 @@ def meta_info(profile: str = "modern"):
         "ground": ground_default,
         "max_simulations": MAX_SIMULATIONS,
         "batters": batters,
+        "facts": facts(meta),
         "bowlers": bowlers,
     }
+
+
+def facts(meta: dict) -> dict:
+    """Numbers for the landing, all from the shipped data and evaluations."""
+    out = {"deliveries": int(meta.get("n_rows", 0)), "matches": int(meta.get("n_matches", 0)),
+           "span": f"{str(meta.get('data_start_date', ''))[:4]}–{str(meta.get('data_end_date', ''))[:4]}"}
+    backtest = cached_backtest()
+    if backtest is not None and not backtest.empty:
+        out["favourites_won"] = round(float(backtest["fav_won"].mean()), 3)
+        out["backtest_matches"] = int(len(backtest))
+    evaluation = cached_evaluation()
+    if evaluation:
+        shipped = evaluation["match_level"].get("no_era_model") or {}
+        if "coverage_80" in shipped:
+            out["coverage_80"] = round(float(shipped["coverage_80"]), 3)
+            out["holdout_season"] = evaluation.get("season")
+        base = evaluation["match_level"].get("baselines") or {}
+        if "batting_first_rate" in base:
+            out["batting_first_rate"] = round(float(base["batting_first_rate"]), 3)
+    return out
 
 
 @router.post("/derive")
@@ -618,7 +641,7 @@ def matchup(profile: str = "modern", batter: str = "", bowler: str = "", phase: 
         ]),
         figure(chart_layout(bars, height=280)),
         table(pd.DataFrame(rows, columns=["", " "])),
-        section("Phases"),
+        section("By *phase*", "Powerplay, middle, death"),
         table(pd.DataFrame(phase_rows)),
     ]}
 
@@ -657,7 +680,7 @@ def model_blocks() -> list[dict]:
 
     evaluation = cached_evaluation()
     if evaluation:
-        blocks.append(section(f"{evaluation['season']} holdout"))
+        blocks.append(section(f"{evaluation['season']} *holdout*", "Tested on a season it never saw"))
         variant_labels = {"no_era_model": "Shipped", "full": "Era features", "era_blind": "Era features, set to 2022"}
         match_level = evaluation["match_level"]
         rows = []
@@ -761,7 +784,7 @@ def model_blocks() -> list[dict]:
             if len(group):
                 rows.append({"Simulated favourite": f"{100 * low:.0f}–{min(100, 100 * high):.0f}%",
                              "Matches": len(group), "Favourite won": pct(group["fav_won"].mean())})
-        blocks += [section("Favourites"), table(pd.DataFrame(rows)), caption(
+        blocks += [section("How *favourites* fared", "Backtest"), table(pd.DataFrame(rows)), caption(
             f"{len(backtest)} matches, {backtest['season'].min()}–{backtest['season'].max()} · favourites won {pct(backtest['fav_won'].mean())}")]
 
     season_players = cached_evaluation_players()
@@ -794,7 +817,7 @@ def model_blocks() -> list[dict]:
                 "Actual": leaders["actual"].round(0).astype(int), "Predicted": leaders["predicted"].round(0).astype(int),
             }))]
             cols.append(col)
-        blocks += [section("Players"), columns(*cols)]
+        blocks += [section("Season *players*", "Runs and wickets"), columns(*cols)]
 
     meta, _, _ = cached_artifacts(profiles()[0])
     strengths = meta.get("layer_strengths") or {}
@@ -804,7 +827,7 @@ def model_blocks() -> list[dict]:
                  "venue": "Venue", "matchup": "Player matchup", "position": "Batting position",
                  "chase": "Chase calibration"}
         alone = tuning.get("log_loss_single_layer", {})
-        blocks += [section("Layers"), table(pd.DataFrame([
+        blocks += [section("The *layers*", "On top of the model"), table(pd.DataFrame([
             {"Layer": label, "Strength": f"{float(strengths.get(key, 0.0)):.2f}",
              f"Log loss alone ({tuning.get('season', '')})": f"{alone[key]:.4f}" if key in alone else "–"}
             for key, label in names.items()
@@ -827,7 +850,7 @@ def model_blocks() -> list[dict]:
             hovertemplate="%{x}: %{y:.2f} per over · first innings %{customdata:.0f}<extra></extra>",
         ))
         chart.update_yaxes(title="Runs per over", range=[7, 10.5])
-        blocks += [section("Eras"), figure(chart_layout(chart, height=300))]
+        blocks += [section("Scoring by *era*", "Runs per over"), figure(chart_layout(chart, height=300))]
 
     frame = pd.concat(reports, ignore_index=True)
     frame["model"] = frame["model"].map(lambda v: MODEL_LABELS.get(str(v), str(v)))
@@ -836,7 +859,7 @@ def model_blocks() -> list[dict]:
     for column, places in {"Log loss": 4, "Accuracy": 3, "Balanced": 3, "Macro F1": 3}.items():
         if column in frame:
             frame[column] = frame[column].map(lambda v, p=places: f"{float(v):.{p}f}")
-    blocks += [section("Validation"), table(frame)]
+    blocks += [section("Per-ball *validation*", "Every model"), table(frame)]
     return blocks
 
 

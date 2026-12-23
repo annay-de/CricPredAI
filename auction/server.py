@@ -421,10 +421,44 @@ async def create_room(body: dict):
     pool = body.get("pool")
     if pool in {"next", "legends"}:
         room.settings.pool = pool
+    if body.get("auction_type") in {"mega", "mini"}:
+        room.settings.auction_type = body["auction_type"]
+    room.settings.listed = bool(body.get("public", False))
     room.join(token, str(body.get("player") or "Host"))
     hub.rooms[code] = room
     await hub.save(room)
     return {"code": code}
+
+
+@router.get("/api/open-rooms")
+async def open_rooms():
+    """Public rooms anyone can join: waiting in the lobby, or mid-auction with
+    an AI franchise free to take over."""
+    rows = []
+    for room in list(hub.rooms.values()):
+        s = room.settings
+        if not s.listed or s.password or room.locked or room.phase not in ("lobby", "auction"):
+            continue
+        free_ai = sum(1 for f in room.franchises.values() if f["ai"] and not f.get("owner"))
+        places = s.max_franchises - len(room.franchises)
+        if room.phase == "auction" and not free_ai:
+            continue
+        if room.phase == "lobby" and places <= 0 and not free_ai:
+            continue
+        people = sum(1 for m in room.members.values() if room.sockets.get(m["id"]))
+        host = room.members.get(room.host or "", {}).get("name", "")
+        rows.append({"code": room.code, "name": room.name, "host": host, "phase": room.phase,
+                     "pool": s.pool, "auction_type": s.auction_type, "franchises": len(room.franchises),
+                     "max": s.max_franchises, "free_ai": free_ai, "places": max(0, places), "online": people})
+    rows.sort(key=lambda r: (r["phase"] != "lobby", -r["online"]))
+    return {"rooms": rows[:40], "waiting": sum(1 for r in rows if r["phase"] == "lobby")}
+
+
+@router.get("/api/identities")
+async def identities():
+    """The ten IPL sides people can play as, before a room exists."""
+    from auction.room import IPL_IDENTITIES
+    return [{"name": n, "short": sh, "colours": c, "home": h} for n, sh, c, h in IPL_IDENTITIES]
 
 
 @router.get("/api/rooms/{code}")
@@ -539,6 +573,7 @@ async def my_rooms(token: str):
 HOST_ACTIONS = {
     "settings": lambda r, m, d: r.change_settings(m, d.get("changes") or {}),
     "add_ai": lambda r, m, d: r.add_ai(m, d.get("level")),
+    "fill_ai": lambda r, m, d: r.fill_ai(m),
     "remove_franchise": lambda r, m, d: r.remove_franchise(m, d.get("franchise")),
     "kick": lambda r, m, d: r.kick(m, d.get("member")),
     "transfer_host": lambda r, m, d: r.transfer_host(m, d.get("member")),
@@ -556,6 +591,7 @@ HOST_ACTIONS = {
 }
 MEMBER_ACTIONS = {
     "franchise": lambda r, m, d: r.set_franchise(m, d.get("identity") or {}),
+    "takeover": lambda r, m, d: r.take_over(m, str(d.get("franchise") or "")),
     "ready": lambda r, m, d: (r.members[m].__setitem__("ready", bool(d.get("ready"))), r.log("ready", m, ready=bool(d.get("ready")))),
     "autopilot": lambda r, m, d: r.set_autopilot(m, d.get("franchise"), d.get("on")),
     "nominate": lambda r, m, d: r.nominate(m, d.get("players") or []),

@@ -20,13 +20,13 @@ async function fetchRun(id, sim) {
 }
 
 function Verdict({ v, sims }) {
-  return html`<div class="verdict">
+  return html`<div class="card"><div class="verdict">
       <div><div class="vk">Simulation ${v.sim}</div><div class="vh"><em>${v.winner}</em> ${v.verb} ${v.margin}</div></div>
       <div style="margin-left:auto;text-align:right"><div class="vk">Win probability · ${sims} sims</div>
         <div class="vp"><small>${v.favourite}</small>${v.p.toFixed(1)}%</div></div>
     </div>
     <div class="tug"><div class="tugbar"><div class="a" style=${`width:${v.p_first}%`}></div><div class="t" style=${`width:${v.p_tie}%`}></div><div class="b" style=${`width:${v.p_second}%`}></div></div>
-      <div class="tuglbl"><span>${v.first} ${Math.round(v.p_first)}%</span>${v.p_tie >= 0.5 ? html`<span>tie ${Math.round(v.p_tie)}%</span>` : null}<span>${v.second} ${Math.round(v.p_second)}%</span></div></div>`;
+      <div class="tuglbl"><span>${v.first} ${Math.round(v.p_first)}%</span>${v.p_tie >= 0.5 ? html`<span>tie ${Math.round(v.p_tie)}%</span>` : null}<span>${v.second} ${Math.round(v.p_second)}%</span></div></div></div>`;
 }
 
 export function Results({ id }) {
@@ -53,7 +53,7 @@ export function Results({ id }) {
     return () => { alive = false; };
   }, [runId, sim]);
 
-  if (!runId) return html`<div class="wrap"><div class="page-top"></div><div class="empty">No simulation yet.</div></div>`;
+  if (!runId) return html`<div class="wrap"><div class="page-top"></div><div class="empty">No <em>simulation</em> yet.</div><a class="btn white" href="/">Build a match</a></div>`;
   if (error) return html`<div class="wrap"><div class="page-top"></div><p class="warn err">${error}</p><a class="btn" href="/">Back to the Lab</a></div>`;
   if (!view) return html`<div class="wrap"><div class="page-top"></div><p class="cap">Loading the run…</p></div>`;
 
@@ -61,14 +61,14 @@ export function Results({ id }) {
   const pick = n => { const k = Math.max(1, Math.min(view.sims, Math.round(n) || 1)); if (k !== view.sim) setSim(k); };
   const rows = history.filter(x => x.row).map(x => COMPARE.map(k => String(x.row[k])));
   return html`<div class="wrap"><div class="page-top"></div><main>
-    <${Section} title="Replay" />
+    <${Section} eyebrow="Replay" title="Watch a match *unfold*" />
     <div class="row" style="--cols:4">
       <label class="field"><span>Simulation</span><input type="number" min="1" max=${view.sims} value=${view.sim} onChange=${e => pick(Number(e.target.value))} /></label>
       <button type="button" class="btn" disabled=${view.sim === view.typical} onClick=${() => pick(view.typical)}>Typical</button>
       <button type="button" class="btn" onClick=${() => { navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => toast('Link copied')); }}>Copy link</button>
     </div>
     ${view.replay ? html`<iframe class="replay" src=${view.replay} title="Ball-by-ball replay" key=${view.replay}></iframe>` : null}
-    <${Section} title="Result" />
+    <${Section} eyebrow="Result" title="Who *wins*, and how often" />
     <${Verdict} v=${view.verdict} sims=${view.sims} />
     ${view.record ? html`<p class="cap">${view.record}</p>` : null}
     <${Metrics} items=${view.metrics.items} />

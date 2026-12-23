@@ -54,8 +54,17 @@ export function Metrics({ items }) {
   return html`<div class="metrics">${items.map(m => html`<div class="metric"><div class="k">${m.label}</div><div class="v">${m.value}</div></div>`)}</div>`;
 }
 
-export function Section({ title }) {
-  return html`<div class="sect"><h2>${title}</h2></div>`;
+// "Build your *match*": words between asterisks are set in serif italic.
+export function rich(text) {
+  return String(text || '').split(/(\*[^*]+\*)/).map(part =>
+    part.startsWith('*') && part.endsWith('*') && part.length > 2 ? html`<em>${part.slice(1, -1)}</em>` : part);
+}
+
+export function Section({ title, eyebrow, lede, center = false }) {
+  return html`<div class=${`sect ${center ? 'center' : ''}`}>
+    ${eyebrow ? html`<div class="eyebrow">${eyebrow}</div>` : null}
+    <h2>${rich(title)}</h2>
+    ${lede ? html`<p class="lede">${lede}</p>` : null}</div>`;
 }
 
 function Switch({ options }) {
@@ -68,7 +77,7 @@ function Switch({ options }) {
 
 export function Block({ b }) {
   switch (b.type) {
-    case 'section': return html`<${Section} title=${b.title} />`;
+    case 'section': return html`<${Section} title=${b.title} eyebrow=${b.eyebrow} lede=${b.lede} />`;
     case 'h4': return html`<h4 class="sub">${b.text}</h4>`;
     case 'caption': return html`<p class="cap">${b.text}</p>`;
     case 'table': return html`<${Table} columns=${b.columns} rows=${b.rows} />`;

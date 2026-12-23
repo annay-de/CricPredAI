@@ -356,3 +356,39 @@ def test_crest_specs_are_cleaned():
     f = room.franchises["f1"]
     assert f["crest"]["e"] == "lion" and f["colours"] == ["#0b1a3c", "#1f4fd1"]
     assert room.view("m1")["franchises"][0]["crest"]["s"] == "heater"
+
+
+def test_fill_ai_takeover_and_open_rooms():
+    """Empty places can go to AI managers; a latecomer can run an AI side,
+    even during the auction; listed rooms appear for anyone to join."""
+    from fastapi.testclient import TestClient
+    from auction import server
+
+    room = Room("FILLAI", "Fill")
+    host = room.join("h" * 20, "Host")["id"]
+    room.fill_ai(host)
+    assert len(room.franchises) == room.settings.max_franchises
+    assert all(f["ai"] for f in room.franchises.values())
+    with pytest.raises(RoomError):
+        room.fill_ai("nobody")
+
+    late = room.join("l" * 20, "Late")["id"]
+    fid = next(iter(room.franchises))
+    room.take_over(late, fid)
+    f = room.franchises[fid]
+    assert f["owner"] == late and not f["ai"] and room.members[late]["franchise"] == fid
+    with pytest.raises(RoomError):
+        room.take_over(late, list(room.franchises)[1])  # already runs one
+    other = room.join("o" * 20, "Other")["id"]
+    with pytest.raises(RoomError):
+        room.take_over(other, fid)  # not an AI side any more
+
+    with TestClient(server.app) as client:
+        made = client.post("/api/rooms", json={"name": "Listed", "player": "A", "token": "a" * 20,
+                                               "pool": "legends", "auction_type": "mini", "public": True}).json()
+        hidden = client.post("/api/rooms", json={"name": "Hidden", "player": "B", "token": "b" * 20}).json()
+        rooms = client.get("/api/open-rooms").json()["rooms"]
+        codes = {r["code"]: r for r in rooms}
+        assert made["code"] in codes and hidden["code"] not in codes
+        assert codes[made["code"]]["pool"] == "legends" and codes[made["code"]]["auction_type"] == "mini"
+        assert len(client.get("/api/identities").json()) == 10

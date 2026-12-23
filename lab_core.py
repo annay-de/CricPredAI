@@ -25,7 +25,7 @@ from engine import (
     simulate_match_batch,
 )
 from simulator import default_era, representative_seed, shared_artifacts
-from theme import PALETTE
+from theme import WEB_PALETTE as PALETTE
 
 ROOT = Path(__file__).resolve().parent
 MONO_FONT = "JetBrains Mono, ui-monospace, monospace"

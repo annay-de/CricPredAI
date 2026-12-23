@@ -41,8 +41,9 @@ def figure(fig: go.Figure) -> dict:
     return {"type": "figure", "spec": json.loads(fig.to_json())}
 
 
-def section(title: str) -> dict:
-    return {"type": "section", "title": title}
+def section(title: str, eyebrow: str = "") -> dict:
+    """A heading; words between asterisks are set in serif italic."""
+    return {"type": "section", "title": title, "eyebrow": eyebrow}
 
 
 def h4(text: str) -> dict:

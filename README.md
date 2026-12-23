@@ -210,12 +210,13 @@ effect in player matchups was inverted.
 
 ## Design
 
-- Dark asphalt base with the race palette: Ballroom Belle #DAD2C8 (text), Red Inferno #BD1B1F (team A, navigation, main action), Blue Sail #2A4C9E (team B, selections, tabs, section tags, card and table lines; #5E80D6 for lines on dark), Decor Yellow #F6BB02 (numbers, highlights, wickets), Barbera #8B011A (stands, depth).
-- Race-broadcast details: numbered slanted section tags, skewed headings, a skewed win-probability bar and a carbon weave behind everything. No coloured accent borders or call-out stripes.
-- Type is Work Sans for words and JetBrains Mono for numbers. Both are served from `static/fonts`, with weights 300–400 only.
-- Cards and inputs have square corners. Buttons and tags are pills. Motion uses `cubic-bezier(0.19,1,0.22,1)`.
-- The Lab opens on a liquid-metal surface (`liquid_metal.py`): a WebGL shader of domain-warped noise shaded as dark chrome, drifting slowly, with a ripple where you click and a slight shift as you scroll. It renders at a third of screen resolution, at most 30 frames a second and only while visible, and holds a still frame for reduced motion or software-only graphics (a static dark gradient where WebGL is missing). Four floodlights (`render_floodlights.py`) stand behind the wordmark and switch on one by one, the livery stripe sweeps in, the title lifts away as you scroll and the rest of the page rises over it as a sheet with rounded top corners (CSS scroll-driven animation).
-- The site's styling lives in `web/static/site.css`, ported from `theme.py` (which still styles the Streamlit app; its static files need `server.enableStaticServing = true` in `.streamlit/config.toml`).
+- Palette: royal blue #1E4FD8, navy #0B1650 and gold #E3B24F (gold-light #F4D58A) on a deep violet ground, with ink #F5F2EA for text. Team A is gold, team B royal blue, wickets magenta.
+- Behind every page: a moving halftone screen (`web/static/halftone.js`), a navy-to-violet gradient with a magenta glow seen through a dot grid, drifting slowly and following the pointer. WebGL at half resolution, at most 30 frames a second, only while the page is visible; a still frame for reduced motion or software-only graphics.
+- The landing is a night match at a full stadium, rendered live with three.js (`web/static/stadium.js`): two tiers of crowd with phone flashes and a slow wave, floodlight towers with light falling onto the ground, scrolling LED boards, a striped outfield. It is seen through fluted frosted glass, a shader pass over a small render, so the blur is cheap. The wordmark sits over it, and as you scroll the site rises over the stadium as a sheet with rounded top corners while the stadium fades away. A still frame (`static/stadium_poster.webp`) shows before it loads and where WebGL2 is missing.
+- Type: Work Sans for words and numbers, Instrument Serif italic for accent words in headings, JetBrains Mono in tables. Weights 300–400; the wordmark is 600.
+- Rounded glass cards, pill buttons, tabs and navigation. Section headings carry a small eyebrow pill above a large sans heading with a serif italic accent.
+- The auction uses the same system (`auction/static/style.css`).
+- The site's styling lives in `web/static/site.css`; `theme.py` still styles the Streamlit app.
 
 ## Venue
 

@@ -77,9 +77,9 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --void:#0B0B0D; --bone:#DAD2C8; --silver:#DAD2C8; --ash:rgba(218,210,200,.62); --dim:rgba(218,210,200,.38); --honey:#BD1B1F; --coffee:#15161C;
-  --iris:#BD1B1F; --saffron:#F6BB02; --verdant:#F6BB02; --magenta:#5E80D6;
-  --ctrl:rgba(218,210,200,0.16);
+  --void:#070A26; --bone:#F5F2EA; --silver:#F5F2EA; --ash:rgba(245,242,234,.66); --dim:rgba(245,242,234,.40); --honey:#E3B24F; --coffee:#101544;
+  --iris:#E3B24F; --saffron:#F4D58A; --verdant:#F4D58A; --magenta:#7FA2FF;
+  --ctrl:rgba(245,242,234,0.16);
   --mono:"JetBrains Mono",ui-monospace,monospace;
   --disp:"Work Sans",system-ui,sans-serif;
   --sans:"Work Sans",system-ui,sans-serif;
@@ -90,8 +90,8 @@ _TEMPLATE = r"""<!DOCTYPE html>
 html,body{background:transparent;color:var(--silver);font-family:var(--sans);height:100%}
 .stage{
   position:relative;height:100%;min-height:640px;display:flex;flex-direction:column;
-  background:var(--void);
-  border-radius:0;
+  background:rgba(9,13,48,0.78);
+  border-radius:24px;
   overflow:hidden;
 }
 
@@ -150,7 +150,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .commwrap{display:flex;flex-direction:column;min-height:0;background:transparent}
 .commhead{font:400 10px/1 var(--sans);color:var(--dim);
   padding:12px 12px 8px}
-.comm{flex:1;overflow-y:auto;padding:0 12px 14px;scrollbar-width:thin;scrollbar-color:#8B011A transparent}
+.comm{flex:1;overflow-y:auto;padding:0 12px 14px;scrollbar-width:thin;scrollbar-color:#1E4FD8 transparent}
 .centry{padding:7px 0;animation:rise .3s ease-out}
 .centry .cb{font:400 11px/1 var(--mono);font-feature-settings:"tnum" 1,"zero" 0;color:var(--dim);margin-right:9px}
 .centry .ct{font:300 13px/1.5 var(--sans);color:var(--ash)}
@@ -163,7 +163,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 
 /* ---------- flash overlay ---------- */
 .flash{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;
-  pointer-events:none;z-index:5;background:rgba(11,11,13,0.72)}
+  pointer-events:none;z-index:5;background:rgba(7,10,38,0.72)}
 .flash.show{display:flex;animation:flashin .8s ease-out both}
 .flash .fw{font:400 clamp(44px,8vw,76px)/1.1 var(--disp);letter-spacing: 0;color:var(--bone)}
 .flash.wkt .fw{color:var(--bone)}
@@ -174,7 +174,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 
 /* ---------- interstitial cards ---------- */
 .card{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;flex-direction:column;
-  background:rgba(11,11,13,0.95);text-align:center;padding:24px}
+  background:rgba(7,10,38,0.95);text-align:center;padding:24px}
 .card.show{display:flex;animation:rise .3s ease-out}
 .card .k{font:400 12px/1 var(--sans);color:var(--saffron);}
 .card .h{font:400 clamp(30px,5vw,52px)/1.1 var(--disp);color:var(--bone);margin:20px 0 14px}
@@ -189,7 +189,7 @@ button{font:400 12px/1 var(--sans);color:var(--ash);
   background:transparent;border:none;border-radius:22.5px;padding:0 18px;height:44px;cursor:pointer;
   transition:color var(--t)}
 button:hover{color:var(--bone)}
-button.primary{background:var(--iris);color:var(--bone);padding:0 26px}
+button.primary{background:var(--iris);color:#0a0f33;padding:0 26px}
 button.primary:hover{background:var(--bone);color:var(--void)}
 /* segmented speed control: boxed, sliding violet pill */
 .seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;
@@ -204,7 +204,7 @@ button.primary:hover{background:var(--bone);color:var(--void)}
 .seg button:hover{color:var(--bone)}
 .seg button.on{color:var(--void)}
 .scrub{flex:1;display:flex;align-items:center;gap:12px;min-width:120px}
-.scrub input{flex:1;appearance:none;-webkit-appearance:none;height:2px;background:rgba(218,210,200,0.16);outline:none;cursor:pointer}
+.scrub input{flex:1;appearance:none;-webkit-appearance:none;height:2px;background:rgba(245,242,234,0.16);outline:none;cursor:pointer}
 .scrub input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:14px;height:14px;background:var(--iris);border:none;border-radius:9999px;cursor:pointer}
 .scrub input::-moz-range-thumb{width:14px;height:14px;background:var(--iris);border:none;border-radius:9999px;cursor:pointer}
 .clock{font:400 11px/1 var(--mono);font-feature-settings:"tnum" 1,"zero" 0;color:var(--ash);white-space:nowrap}
@@ -272,8 +272,8 @@ button.primary:hover{background:var(--bone);color:var(--void)}
 <script>
 const M = __PAYLOAD__;
 const TB = M.totalBalls || 120;
-const IRIS="#BD1B1F", SILVER="#5E80D6", WKT="#F6BB02", SIX="#F6BB02", FOUR="#DAD2C8",
-      INK="#DAD2C8", MUT="rgba(218,210,200,0.62)", DIM="rgba(218,210,200,0.4)";
+const IRIS="#E3B24F", SILVER="#7FA2FF", WKT="#D35FE0", SIX="#F4D58A", FOUR="#F5F2EA",
+      INK="#F5F2EA", MUT="rgba(245,242,234,0.66)", DIM="rgba(245,242,234,0.4)";
 const TEAMC=[IRIS, SILVER];
 
 /* deterministic picker */
@@ -414,13 +414,13 @@ function drawWorm(cursor){
   const X=b=>padL+(b/TB)*(w-padL-padR);
   const Y=r=>h-padB-(r/maxRuns)*(h-padT-padB);
   /* grid */
-  ctx.strokeStyle="rgba(218,210,200,0.08)";ctx.lineWidth=1;ctx.setLineDash([]);
+  ctx.strokeStyle="rgba(245,242,234,0.08)";ctx.lineWidth=1;ctx.setLineDash([]);
   ctx.font="400 10px 'JetBrains Mono',monospace";ctx.fillStyle=DIM;ctx.textAlign="center";
   for(let ov=0;ov<=20;ov+=5){const x=X(ov*6);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,h-padB);ctx.stroke();ctx.fillText(ov+" ov",x,h-9);}
   ctx.textAlign="right";
   for(let r=50;r<maxRuns;r+=50){const y=Y(r);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(String(r),padL-6,y+3);}
   /* phase bands */
-  ctx.fillStyle="rgba(218,210,200,0.025)";
+  ctx.fillStyle="rgba(245,242,234,0.025)";
   ctx.fillRect(X(0),padT,X(36)-X(0),h-padT-padB);
   ctx.fillRect(X(TB*0.75),padT,X(TB)-X(TB*0.75),h-padT-padB);
   /* how far has the cursor advanced in each innings */

@@ -8,7 +8,15 @@ const SITE = 'https://annay-de.github.io/';
 const BASE = document.documentElement.dataset.base || '';
 const HOME = BASE ? `${BASE}` : '/';
 // inside the main site, the nav also links back to the Lab
-const SiteLinks = () => BASE ? html`<span class="sitelinks">${[['Lab', '/'], ['Matchups', '/matchups'], ['Model', '/model']].map(([t, h]) => html`<a class="tab" href=${h}>${t}</a>`)}</span>` : null;
+// The site's navigation; inside the main site it links to every page.
+const SITE_PAGES = [['Lab', '/'], ['Results', '/results'], ['Matchups', '/matchups'], ['Model', '/model'], ['Auction', BASE || '/']];
+function SiteNav() {
+  return html`<nav class="nav">
+    <a class="brand" href=${BASE ? '/' : HOME}><span class="mark"></span>CricpredAI</a>
+    ${BASE ? html`<span class="sitelinks">${SITE_PAGES.map(([t, h]) => html`<a class=${t === 'Auction' ? 'on' : ''} href=${h}>${t}</a>`)}</span>` : html`<span class="grow"></span>`}
+    <a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io ↗</a>
+  </nav>`;
+}
 const ROLE = { batter: 'Batter', wicketkeeper: 'Wicketkeeper', 'all-rounder': 'All-rounder', pace: 'Pace', spin: 'Spin' };
 const KIND = { right_pace: 'right-arm pace', left_pace: 'left-arm pace', off_spin: 'off spin', wrist_spin: 'wrist spin', left_spin: 'left-arm spin', unknown: '' };
 const DEFAULT_RULE = 'Not submitted when the window closes: your saved default plays; no default, the automatic pick.';
@@ -159,64 +167,134 @@ function useTick(ms = 200) {
 
 // ---------------------------------------------------------------- home
 
+const MODES = [
+  { id: 'mega', pool: 'next', type: 'mega', title: html`Mega <em>auction</em>`, text: 'Every side starts empty. Everyone from the last three IPL seasons.', foot: '₹120 cr purse · right-to-match cards' },
+  { id: 'mini', pool: 'next', type: 'mini', title: html`Mini <em>auction</em>`, text: 'The same players under mini-auction rules: overseas pay capped at ₹18 cr.', foot: '₹120 cr purse · overseas fee cap' },
+  { id: 'legends', pool: 'legends', type: 'mega', title: html`<em>Legends</em>`, text: 'Every IPL player since 2008, each at his peak.', foot: '₹120 cr purse · all eras' },
+];
+
+// The identity someone picked on the home page, applied once they are in the room.
+function pendingIdentity(t, grounds) {
+  if (!t) return null;
+  const crest = presetNamed(IPL_CRESTS[t.name]);
+  return { name: t.name, short: t.short, colours: [crest.c[0], crest.c[1]], crest, home: t.home, ipl: t.name };
+}
+
+// 'Royal Challengers Bengaluru' -> 'Bengaluru', 'Mumbai Indians' -> 'Mumbai'
+const cityOf = n => (/^(Royal|Sunrisers)/.test(n) ? n.split(' ').slice(-1)[0] : n.split(' ')[0]);
+
+function TeamGrid({ identities, value, onPick, claimed = {} }) {
+  return html`<div class="teamgrid">${identities.map(t => {
+    const who = claimed[t.name];
+    const crest = presetNamed(IPL_CRESTS[t.name]);
+    return html`<button class=${`teamtile ${value === t.name ? 'on' : ''}`} disabled=${!!who && !who.ai && value !== t.name} onClick=${() => onPick(t, who)}>
+      <${Crest} spec=${crest} size=${40} />
+      <span>${cityOf(t.name)}</span>
+      ${who ? html`<span class=${`who ${who.ai ? 'ai' : ''}`}>${who.ai ? 'AI' : who.name}</span>` : html`<span class="who">Free</span>`}
+    </button>`;
+  })}</div>`;
+}
+
 function Home() {
   const [name, setName] = useState(store.get('cpa_name', ''));
-  const [room, setRoom] = useState('');
-  const [pool, setPool] = useState('next');
+  const [step, setStep] = useState(store.get('cpa_name', '') ? 1 : 0);
+  const [team, setTeam] = useState(null);
+  const [mode, setMode] = useState('mega');
+  const [visibility, setVisibility] = useState('private');
+  const [identities, setIdentities] = useState([]);
+  const [open, setOpen] = useState({ rooms: [], waiting: 0 });
   const [code, setCode] = useState('');
   const [mine, setMine] = useState([]);
-  useEffect(() => { fetch(`${BASE}/api/my-rooms?token=${token()}`).then(r => r.json()).then(setMine).catch(() => {}); }, []);
-  async function create() {
-    if (!name.trim()) return toast('Add your name first', true);
+  useEffect(() => {
+    fetch(`${BASE}/api/my-rooms?token=${token()}`).then(r => r.json()).then(setMine).catch(() => {});
+    fetch(`${BASE}/api/identities`).then(r => r.json()).then(setIdentities).catch(() => {});
+    const load = () => !document.hidden && fetch(`${BASE}/api/open-rooms`).then(r => r.json()).then(setOpen).catch(() => {});
+    load();
+    const id = setInterval(load, 8000);
+    return () => clearInterval(id);
+  }, []);
+  const chosen = MODES.find(m => m.id === mode);
+  const remember = code => {
     store.set('cpa_name', name.trim());
+    if (team) sessionStorage.setItem(`cpa_pick_${code}`, JSON.stringify(pendingIdentity(team)));
+  };
+  async function create() {
+    if (!name.trim()) { setStep(0); return toast('Add your name first', true); }
     const r = await fetch(`${BASE}/api/rooms`, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ name: room || `${name.trim()}'s room`, player: name.trim(), token: token(), pool }) });
+      body: JSON.stringify({ name: `${name.trim()}'s room`, player: name.trim(), token: token(), pool: chosen.pool, auction_type: chosen.type, public: visibility === 'public' }) });
     const data = await r.json();
     if (!r.ok) return toast(data.detail || 'Could not create the room', true);
+    remember(data.code);
     location.href = `${BASE}/r/${data.code}`;
   }
-  function join() {
-    if (!name.trim()) return toast('Add your name first', true);
-    store.set('cpa_name', name.trim());
-    const c = code.trim().toUpperCase();
+  function go(c) {
+    if (!name.trim()) { setStep(0); return toast('Add your name first', true); }
+    c = (c || '').trim().toUpperCase();
     if (c.length !== 6) return toast('Codes have six letters', true);
+    remember(c);
     location.href = `${BASE}/r/${c}`;
   }
+  const waiting = open.rooms.filter(r => r.phase === 'lobby' && r.pool === chosen.pool && r.auction_type === chosen.type);
   return html`<main>
     <div class="hero">
-      <h1>Auction</h1>
-      <p class="mut">Bid for real IPL players with friends, pick your XI before every match, and play the season ball by ball on the CricpredAI engine.</p>
+      <div class="eyebrow">Auction · up to ten sides</div>
+      <h1>Run your own <em>auction</em></h1>
+      <p class="mut">Bid with friends under IPL rules, pick your eleven before every match without the others seeing it, then play the season ball by ball on the CricpredAI engine.</p>
     </div>
-    <div class="grid g2">
+    <div class="card wizard stack">
+      <div class="steps">${[0, 1, 2, 3].map(k => html`<i class=${k <= step ? 'on' : ''}></i>`)}</div>
+      ${step === 0 && html`<div class="stack">
+        <h2>Your <em>name</em></h2>
+        <input value=${name} maxlength="24" placeholder="How others will see you" onInput=${e => setName(e.target.value)} onKeyDown=${e => e.key === 'Enter' && name.trim() && setStep(1)} />
+        <div class="row"><button class="btn primary" disabled=${!name.trim()} onClick=${() => setStep(1)}>Next</button></div>
+      </div>`}
+      ${step === 1 && html`<div class="stack">
+        <div class="row between"><h2 style="margin:0">Pick your <em>team</em></h2><button class="link" onClick=${() => setStep(0)}>${name} · change</button></div>
+        <${TeamGrid} identities=${identities} value=${team && team.name} onPick=${t => setTeam(t)} />
+        <p class="cap">An IPL side holds right-to-match cards for its former players in a mega auction. You can also make your own franchise, crest and all, in the room.</p>
+        <div class="row"><button class="btn primary" onClick=${() => setStep(2)}>${team ? `Next: play as ${team.short}` : 'Next: make my own in the room'}</button></div>
+      </div>`}
+      ${step === 2 && html`<div class="stack">
+        <div class="row between"><h2 style="margin:0">Pick the <em>auction</em></h2><button class="link" onClick=${() => setStep(1)}>Back</button></div>
+        <div class="modes">${MODES.map(m => html`<button class=${`mode ${mode === m.id ? 'on' : ''}`} onClick=${() => { setMode(m.id); setStep(3); }}>
+          <div class="t">${m.title}</div><div class="d">${m.text}</div><div class="f">${m.foot}</div></button>`)}</div>
+      </div>`}
+      ${step === 3 && html`<div class="stack">
+        <div class="row between"><h2 style="margin:0">Who can <em>join</em>?</h2><button class="link" onClick=${() => setStep(2)}>Back</button></div>
+        <div class="modes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <button class=${`mode ${visibility === 'private' ? 'on' : ''}`} onClick=${() => setVisibility('private')}><div class="t">Private</div><div class="d">Only people with your link or code.</div></button>
+          <button class=${`mode ${visibility === 'public' ? 'on' : ''}`} onClick=${() => setVisibility('public')}><div class="t">Public</div><div class="d">Listed below for anyone to join.</div></button>
+        </div>
+        <div class="row">
+          <button class="btn primary" onClick=${create}>Start my own room</button>
+          ${waiting.length ? html`<button class="btn blue" onClick=${() => go(waiting[0].code)}>Join a waiting room (${waiting.length})</button>` : null}
+        </div>
+        <p class="cap">${chosen.foot}. Empty places can go to AI managers before you start.</p>
+      </div>`}
+    </div>
+
+    <div class="grid g2" style="margin-top:18px">
       <div class="card stack">
-        <h2>New room</h2>
-        <div class="field"><label>Your name</label><input value=${name} maxlength="24" onInput=${e => setName(e.target.value)} /></div>
-        <div class="field"><label>Room name</label><input value=${room} maxlength="48" placeholder="Optional" onInput=${e => setRoom(e.target.value)} /></div>
-        <div class="field"><label>Player pool</label>
-          <select value=${pool} onChange=${e => setPool(e.target.value)}>
-            <option value="next">Next season: everyone from the last three seasons</option>
-            <option value="legends">Legends: every IPL player at their peak</option>
-          </select></div>
-        <button class="btn primary" onClick=${create}>Create room</button>
+        <div class="row between"><h2 style="margin:0">Open <em>rooms</em></h2><span class="tag ${open.rooms.length ? 'good' : ''}"><span class=${`dot ${open.rooms.length ? 'on' : ''}`}></span>${open.rooms.length} open</span></div>
+        ${open.rooms.length ? html`<div class="rooms">${open.rooms.slice(0, 8).map(r => html`<div class="roomrow">
+          <div style="min-width:0"><div>${r.name}</div><div class="cap">${r.pool === 'legends' ? 'Legends' : r.auction_type === 'mini' ? 'Mini' : 'Mega'} · ${r.phase === 'lobby' ? `${r.franchises}/${r.max} sides` : `bidding, ${r.free_ai} AI side${r.free_ai === 1 ? '' : 's'} free`} · ${r.online} online</div></div>
+          <span class="mono cap">${r.code}</span>
+          <button class="btn small white" onClick=${() => go(r.code)}>${r.phase === 'lobby' ? 'Join' : 'Take a side'}</button></div>`)}</div>`
+          : html`<p class="mut">No public rooms right now. Start one and pick Public.</p>`}
       </div>
       <div class="card stack">
-        <h2>Join a room</h2>
-        <div class="field"><label>Your name</label><input value=${name} maxlength="24" onInput=${e => setName(e.target.value)} /></div>
-        <div class="field"><label>Room code</label><input value=${code} maxlength="6" placeholder="ABC123" onInput=${e => setCode(e.target.value)} onKeyDown=${e => e.key === 'Enter' && join()} /></div>
-        <button class="btn blue" onClick=${join}>Join</button>
+        <h2>Join with a <em>code</em></h2>
+        <div class="row" style="flex-wrap:nowrap"><input value=${code} maxlength="6" placeholder="ABC123" style="text-transform:uppercase" onInput=${e => setCode(e.target.value)} onKeyDown=${e => e.key === 'Enter' && go(code)} />
+          <button class="btn blue" onClick=${() => go(code)}>Join</button></div>
+        ${mine.length ? html`<h3 style="margin-top:14px">Your rooms</h3><div class="tablewrap"><table><tr><th>Room</th><th>Code</th><th>Stage</th><th>Champion</th></tr>
+          ${mine.map(r => html`<tr class="click" onClick=${() => location.href = `${BASE}/r/${r.code}`}><td>${r.name}</td><td class="mono">${r.code}</td><td>${r.phase}</td><td>${r.champion || ''}</td></tr>`)}</table></div>` : null}
       </div>
     </div>
-    ${mine.length ? html`<div class="card" style="margin-top:16px"><h2>Your rooms</h2>
-      <table><tr><th>Room</th><th>Code</th><th>Stage</th><th>Champion</th></tr>
-      ${mine.map(r => html`<tr class="click" onClick=${() => location.href = `${BASE}/r/${r.code}`}><td>${r.name}</td><td class="mono">${r.code}</td><td>${r.phase}</td><td>${r.champion || ''}</td></tr>`)}</table></div>` : null}
-    <div class="card" style="margin-top:16px">
-      <h2>How it works</h2>
-      <ol class="mut" style="margin:0;padding-left:18px">
-        <li>Each person picks a franchise name, colours and a home ground. Empty places can go to AI managers.</li>
-        <li>The host runs a live auction with IPL rules: purse, squad size, overseas limits and bid steps.</li>
-        <li>Before every match both sides submit an XI that nobody else sees. When the window closes the lineups lock and the match is simulated.</li>
-        <li>League, playoffs, a champion and awards, all from the season's own matches.</li>
-      </ol>
+
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card solid"><h3>Live <em>bidding</em></h3><p class="mut small">IPL purse, squad sizes, overseas limits and bid steps. Sets in order, unsold players, an accelerated round and right-to-match cards. Space bar to bid.</p></div>
+      <div class="card"><h3>Hidden <em>lineups</em></h3><p class="mut small">Before every match each side picks an eleven nobody else sees. When the window closes, both lock and the match is played.</p></div>
+      <div class="card light"><h3 style="color:#0B1650">A real <em style="color:#1E4FD8">season</em></h3><p class="small mut">Fixtures, playoffs, a champion and awards, every ball simulated by the same engine as the Lab. AI managers fill empty places.</p></div>
     </div>
   </main>`;
 }
@@ -236,6 +314,18 @@ function RoomApp({ code }) {
     }
     setFatal(msg);
   }), [code]);
+  useEffect(() => {
+    if (!state || state.room.phase !== 'lobby' || state.you.franchise || state.you.spectator) return;
+    const key = `cpa_pick_${code}`, raw = sessionStorage.getItem(key);
+    if (!raw) return;
+    sessionStorage.removeItem(key);
+    const pick = JSON.parse(raw);
+    const held = state.franchises.find(f => f.ipl === pick.ipl);
+    if (held) { if (held.ai && !held.owner) send('takeover', { franchise: held.id }); else toast(`${pick.name} is taken; pick another side`, true); return; }
+    const taken = new Set(state.franchises.map(f => f.home));
+    if (!state.grounds.includes(pick.home) || (taken.has(pick.home) && !state.room.settings.share_grounds)) pick.home = state.grounds.find(g => !taken.has(g)) || state.grounds[0];
+    send('franchise', { identity: pick });
+  }, [state && state.room.phase, state && state.you.franchise]);
   const poolKey = state ? `${state.room.settings.pool}:${state.room.settings.show_value}` : null;
   useEffect(() => {
     if (!poolKey) return;
@@ -248,14 +338,16 @@ function RoomApp({ code }) {
   const current = tabs.includes(tab) ? tab : tabs[0];
   const ctx = { state, pool, code, openMatch: setMatch };
   return html`
-    <nav class="nav">
-      <a class="brand" href=${HOME}><span class="mark"></span>CricpredAI</a><${SiteLinks} />
-      <span class="mut small">${state.room.name} · <span class="mono">${state.room.code}</span></span>
-      <div class="tabs">${tabs.map(t => html`<button class=${`tab ${t === current ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
+    <${SiteNav} />
+    <div class="roombar">
+      <a class="btn small" href=${HOME}>← Rooms</a>
+      <span>${state.room.name}</span><span class="code">${state.room.code}</span>
+      ${state.room.settings.listed ? html`<span class="tag good">Public</span>` : html`<span class="tag">Private</span>`}
       <span class="grow"></span>
-      <a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io</a>
-    </nav>
+      <div class="tabs">${tabs.map(t => html`<button class=${`tab ${t === current ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
+    </div>
     <main>
+      <${Takeover} state=${state} />
       ${current === 'Lobby' && html`<${Lobby} ...${ctx} />`}
       ${current === 'Auction' && html`<${Auction} ...${ctx} />`}
       ${current === 'Squads' && html`<${Squads} ...${ctx} />`}
@@ -345,8 +437,7 @@ function FranchiseForm({ state }) {
   const taken = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.home));
   const takenIpl = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.ipl));
   const pickIpl = t => setForm(f => { const crest = presetNamed(IPL_CRESTS[t.name]); return { ...f, name: t.name, short: t.short, colours: [crest.c[0], crest.c[1]], crest, home: t.home || f.home, ipl: t.name }; });
-  return html`<div class="card stack">
-    <h2>${mine ? 'Your franchise' : 'Create your franchise'}</h2>
+  return html`<div class="stack">
     <div class="field"><label>Play as an IPL team, or make your own below</label><div class="row">
       ${state.identities.map(t => html`<button class=${`btn small ${form.ipl === t.name ? 'blue' : ''}`} disabled=${takenIpl.has(t.name)} onClick=${() => pickIpl(t)}>${t.short}</button>`)}
       <button class=${`btn small ${!form.ipl ? 'blue' : ''}`} onClick=${() => set('ipl', null)}>Custom</button></div>
@@ -381,7 +472,7 @@ const SETTING_FIELDS = [
   ['match_mode', 'Matches', 'select', [['instant', 'Instant'], ['live', 'Watch live, over by over'], ['managed', 'Managed, decisions between overs']]],
   ['lineup_window', 'Seconds to submit lineups', 'int'],
   ['impact_player', 'Impact Player', 'bool'], ['spectators', 'Spectators', 'bool'], ['share_grounds', 'Shared home grounds', 'bool'],
-  ['show_value', 'Show simulated value', 'bool'], ['helpers', 'Helpers', 'bool'],
+  ['show_value', 'Show simulated value', 'bool'], ['helpers', 'Helpers', 'bool'], ['listed', 'Listed publicly', 'bool'],
 ];
 
 function Settings({ state }) {
@@ -403,39 +494,76 @@ function Settings({ state }) {
   </div>`;
 }
 
+// Someone without a side can run a free AI franchise, even mid-auction.
+function Takeover({ state }) {
+  const free = state.franchises.filter(f => f.ai && !f.owner);
+  if (state.you.franchise || !free.length || !['lobby', 'auction'].includes(state.room.phase)) return null;
+  if (state.room.phase === 'lobby' && !state.you.spectator) return null;
+  return html`<div class="card solid row between" style="margin-bottom:18px">
+    <div><h3 style="margin:0">Take an AI <em>side</em></h3><p class="cap" style="margin:4px 0 0">You joined late. Run one of these franchises from here on, with its squad and purse as they stand.</p></div>
+    <div class="row">${free.map(f => html`<button class="btn small white" onClick=${() => send('takeover', { franchise: f.id })}><${Emblem} f=${f} /> ${f.short}</button>`)}</div>
+  </div>`;
+}
+
 function Lobby({ state }) {
   const host = state.you.host;
   const ready = state.franchises.length >= 2;
   const link = `${location.origin}${BASE}/r/${state.room.code}`;
+  const mine = fby(state, state.you.franchise);
+  const claimed = {};
+  state.franchises.forEach(f => { if (f.ipl) claimed[f.ipl] = { ai: f.ai && !f.owner, id: f.id, name: (state.members.find(m => m.id === f.owner) || {}).name || '' }; });
+  const pick = (t, who) => {
+    if (state.you.spectator) return toast('You are watching this room', true);
+    if (who && who.ai) { if (mine) return toast('You already run a franchise', true); return send('takeover', { franchise: who.id }); }
+    const identity = pendingIdentity(t);
+    const taken = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.home));
+    if (!state.grounds.includes(identity.home) || (taken.has(identity.home) && !state.room.settings.share_grounds)) identity.home = state.grounds.find(g => !taken.has(g)) || state.grounds[0];
+    send('franchise', { identity });
+  };
+  const share = async () => {
+    if (navigator.share) { try { await navigator.share({ title: 'Join my auction', text: `Room ${state.room.code}`, url: link }); return; } catch { /* closed */ } }
+    navigator.clipboard?.writeText(link); toast('Invite link copied');
+  };
+  const free = state.room.settings.max_franchises - state.franchises.length;
   return html`
-    <div class="row between" style="margin-bottom:16px">
-      <div><h1>Lobby</h1><p class="mut">Share the code <span class="mono">${state.room.code}</span> or the link. ${state.room.pool_label} pool.</p></div>
-      <div class="row">
-        <button class="btn" onClick=${() => { navigator.clipboard?.writeText(link); toast('Invite link copied'); }}>Copy invite link</button>
-        ${host && html`<button class="btn primary" disabled=${!ready} onClick=${() => send('start_auction')}>Start auction</button>`}
-      </div>
+    <div class="row between" style="margin-bottom:18px">
+      <div><div class="eyebrow">${state.room.pool_label} pool · ${state.room.settings.auction_type === 'mini' ? 'Mini' : 'Mega'} auction</div>
+        <h1>The <em>lobby</em></h1><p class="mut">${state.franchises.length} of ${state.room.settings.max_franchises} sides. The host starts the auction when everyone is in.</p></div>
+      ${host && html`<div class="row">
+        ${free > 0 && html`<button class="btn" onClick=${() => send('fill_ai')}>Fill ${free} place${free === 1 ? '' : 's'} with AI</button>`}
+        ${ready ? html`<button class="btn primary" onClick=${() => send('start_auction')}>Start auction</button>`
+          : html`<button class="btn primary" onClick=${async () => { if (await send('fill_ai')) send('start_auction'); }}>Fill with AI and start</button>`}
+      </div>`}
     </div>
     <div class="grid g2">
-      ${state.you.spectator ? html`<div class="card"><h2>Watching</h2><p class="mut">The room was locked or the auction had started when you joined, so you are a spectator.</p></div>` : html`<${FranchiseForm} state=${state} key=${state.you.franchise || 'new'} />`}
       <div class="card stack">
-        <h2>Franchises <span class="tag">${state.franchises.length} of ${state.room.settings.max_franchises}</span></h2>
-        ${state.franchises.length === 0 && html`<p class="mut">Nobody yet.</p>`}
-        ${state.franchises.map(f => html`<div class="fcard">
-          <${Emblem} f=${f} />
-          <div class="meta grow"><div class="name">${f.name}</div><div class="cap">${f.home}</div></div>
-          ${f.ai ? html`<span class="tag blue">AI, ${f.level}</span>` : html`<span class="tag"><span class=${`dot ${f.connected ? 'on' : ''}`}></span>${(state.members.find(m => m.id === f.owner) || {}).name}</span>`}
-          ${host && html`<button class="icon" title="Remove" onClick=${() => send('remove_franchise', { franchise: f.id })}>×</button>`}
-        </div>`)}
-        ${host && html`<div class="row"><button class="btn small" onClick=${() => send('add_ai')}>Add an AI franchise</button>
-          <label class="check small"><input type="checkbox" checked=${state.room.locked} onChange=${e => send('lock', { locked: e.target.checked })} /> Lock the room</label></div>`}
-        <h3 style="margin-top:16px">People</h3>
+        <h2>Invite <em>friends</em></h2>
+        <p class="mut small">${free > 0 ? `${free} place${free === 1 ? '' : 's'} free.` : 'The room is full.'} Share the link or the code <span class="mono" style="color:var(--gold-l)">${state.room.code}</span>.</p>
+        <div class="share"><input readonly value=${link} onFocus=${e => e.target.select()} />
+          <button class="btn small" onClick=${() => { navigator.clipboard?.writeText(link); toast('Invite link copied'); }}>Copy</button></div>
+        <div class="row"><a class="btn small wa" target="_blank" rel="noopener" href=${`https://wa.me/?text=${encodeURIComponent(`Join my CricpredAI auction: ${link}`)}`}>WhatsApp</a>
+          <button class="btn small" onClick=${share}>Share…</button>
+          ${host && html`<label class="check small"><input type="checkbox" checked=${state.room.settings.listed} onChange=${e => send('settings', { changes: { listed: e.target.checked } })} /> List publicly</label>`}</div>
+        <h3 style="margin-top:10px">People</h3>
         ${state.members.map(m => html`<div class="row between small">
           <span><span class=${`dot ${m.connected ? 'on' : ''}`}></span> ${m.name}${m.id === state.room.host ? ' · host' : ''}${m.spectator ? ' · watching' : ''}${m.ready ? ' · ready' : ''}</span>
           ${host && m.id !== state.you.id && html`<span class="row"><button class="link" onClick=${() => send('transfer_host', { member: m.id })}>Make host</button><button class="link" onClick=${() => send('kick', { member: m.id })}>Remove</button></span>`}
         </div>`)}
+        ${host && html`<label class="check small"><input type="checkbox" checked=${state.room.locked} onChange=${e => send('lock', { locked: e.target.checked })} /> Lock the room</label>`}
+      </div>
+      <div class="card stack">
+        <div class="row between"><h2 style="margin:0">Pick a <em>side</em></h2>${host && html`<button class="btn small" onClick=${() => send('add_ai')}>Add one AI side</button>`}</div>
+        <${TeamGrid} identities=${state.identities} value=${mine && mine.ipl} onPick=${pick} claimed=${claimed} />
+        ${state.franchises.filter(f => !f.ipl).length ? html`<div class="strip">${state.franchises.filter(f => !f.ipl).map(f => html`<div class="fcard"><${Emblem} f=${f} />
+          <div class="meta grow"><div class="name">${f.name}</div><div class="cap">${f.home}</div></div></div>`)}</div>` : null}
+        ${host && html`<div class="strip">${state.franchises.map(f => html`<div class="fcard"><${Emblem} f=${f} /><div class="meta grow"><div class="name">${f.short}</div>
+          <div class="cap">${f.ai ? `AI, ${f.level}` : (state.members.find(m => m.id === f.owner) || {}).name}</div></div>
+          <button class="icon" title="Remove" onClick=${() => send('remove_franchise', { franchise: f.id })}>×</button></div>`)}</div>`}
       </div>
     </div>
-    <div style="margin-top:16px"><${Settings} state=${state} /></div>`;
+    ${!state.you.spectator && html`<details class="card" style="margin-top:18px" open=${!mine}><summary style="cursor:pointer"><h2 style="display:inline">${mine ? html`Your <em>franchise</em>` : html`Or make your <em>own</em>`}</h2></summary>
+      <div style="margin-top:14px"><${FranchiseForm} state=${state} key=${state.you.franchise || 'new'} /></div></details>`}
+    <div style="margin-top:18px"><${Settings} state=${state} /></div>`;
 }
 
 // ---------------------------------------------------------------- player card
@@ -601,7 +729,7 @@ function Auction({ state, pool }) {
   const step = lot && lot.bid ? lot.next_bid - lot.bid : null;
   return html`
     <div class="row between" style="margin-bottom:12px">
-      <div class="row"><h1 style="margin:0">Auction</h1><span class=${`tag ${a.status === 'running' ? 'red' : ''}`}>${statusText}</span>
+      <div class="row"><h1 style="margin:0">Live <em>auction</em></h1><span class=${`tag ${a.status === 'running' ? 'red' : ''}`}>${statusText}</span>
         <span class="tag">${s.auction_type === 'mini' ? 'Mini auction rules' : 'Mega auction rules'}</span>
         <span class="cap">${a.round === 'accelerated' ? 'Accelerated round · ' : lot ? `${lot.set} · ` : ''}${a.queue_left} left · ${Object.keys(a.sold).length} sold · ${a.unsold.length} unsold</span></div>
       ${host && state.room.phase === 'auction' && html`<div class="row">
@@ -632,12 +760,12 @@ function Auction({ state, pool }) {
               <div class="row" style="align-items:stretch;gap:10px">
                 <div style="text-align:right"><div class="cap">${lot.bid ? 'Bid' : 'Base'}</div><div class="bigbid" style="font-size:34px">${money(lot.bid || lot.base)}</div>
                   ${leader ? html`<span class="row" style="justify-content:flex-end;margin-top:4px"><${Emblem} f=${leader} /><span class="small">${leader.short}</span></span>` : html`<span class="cap">no bids</span>`}</div>
-                <div class="card tight" style="text-align:center;min-width:64px;padding:8px"><div class="mono" style="font-size:28px;line-height:1">${a.rtm ? '–' : left != null ? Math.ceil(left) : '–'}</div><div class="cap">sec</div></div>
+                <div class=${`secs ${!a.rtm && left != null && left < 4 ? 'low' : ''}`}><div class="mono">${a.rtm ? '–' : left != null ? Math.ceil(left) : '–'}</div><div class="cap">sec</div></div>
               </div>
             </div>
             ${me && html`<div class="row" style="margin-top:14px;flex-wrap:nowrap">
               <span class="cap" style="white-space:nowrap">Purse <span class="mono">${money(me.purse)}</span></span>
-              <button class="btn primary" style="flex:1;font-size:18px;padding:12px" disabled=${!!reason} onClick=${bid}>${reason || (lot.bid ? `Bid ${money(lot.next_bid)} (+${money(step)})` : `Bid ${money(lot.next_bid)}`)}</button>
+              <button class="btn primary bid" disabled=${!!reason} onClick=${bid}>${reason || (lot.bid ? `Bid ${money(lot.next_bid)} (+${money(step)})` : `Bid ${money(lot.next_bid)}`)}</button>
               <button class="icon" title="Coming up" onClick=${() => setShowNext(!showNext)}>≡</button>
             </div>`}
             ${showNext && html`<div class="small" style="margin-top:10px">${a.upcoming.map(n => html`<div class="row between"><span>${n}</span><span class="cap">${ROLE[pool.byName[n]?.role]} · ${money(pool.byName[n]?.base)}</span></div>`)}</div>`}
@@ -970,4 +1098,4 @@ function Records({ state, code }) {
 
 mountSprite();
 const match = location.pathname.slice(BASE.length).match(/^\/r\/([A-Za-z0-9]{6})/);
-render(match ? html`<${RoomApp} code=${match[1].toUpperCase()} />` : html`<nav class="nav"><a class="brand" href=${HOME}><span class="mark"></span>CricpredAI</a><${SiteLinks} /><span class="grow"></span><a class="site" href=${SITE} target="_blank" rel="noopener">annay-de.github.io</a></nav><${Home} /><${Toast} />`, document.getElementById('app'));
+render(match ? html`<${RoomApp} code=${match[1].toUpperCase()} />` : html`<${SiteNav} /><${Home} /><${Toast} />`, document.getElementById('app'));
