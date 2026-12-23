@@ -1,5 +1,8 @@
 """Artifacts and match conditions for each player pool.
 
+- "mini2027": the official 2027 mini-auction list, on the modern profile at
+  next season's scoring level (auction/pool_2027.py).
+
 - "next": the modern profile, next season's scoring level, Impact Player on.
 - "legends": the all-time profile with every player at their peak (legends.py)
   and the all-era average scoring level, as the Lab's Legends era.
@@ -20,8 +23,8 @@ if str(ROOT) not in sys.path:
 from engine import Conditions  # noqa: E402
 from simulator import default_era, load_artifacts, shared_artifacts  # noqa: E402
 
-POOLS = {"next": "modern", "legends": "lifetime"}
-POOL_LABELS = {"next": "Next season", "legends": "Legends"}
+POOLS = {"next": "modern", "legends": "lifetime", "mini2027": "modern"}
+POOL_LABELS = {"next": "Next season", "legends": "Legends", "mini2027": "2027 mini auction"}
 MODEL_NAME = "xgboost"
 
 

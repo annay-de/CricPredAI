@@ -1,0 +1,182 @@
+team,name,model_name,matched_by,role,how,price_lakh,overseas
+Chennai Super Kings,Ruturaj Gaikwad,RD Gaikwad,cricsheet id,Batter,Retained,1800,no
+Chennai Super Kings,Sanju Samson,SV Samson,cricsheet id,Wicketkeeper,Retained,1800,no
+Chennai Super Kings,Kartik Sharma,Kartik Sharma,cricsheet id,Wicketkeeper,Retained,1420,no
+Chennai Super Kings,Shivam Dube,S Dube,cricsheet id,All-rounder,Retained,1200,no
+Chennai Super Kings,Noor Ahmad,Noor Ahmad,cricsheet id,Bowler,Retained,1000,yes
+Chennai Super Kings,Rahul Chahar,RD Chahar,cricsheet id,Bowler,Retained,520,no
+Chennai Super Kings,Anshul Kamboj,A Kamboj,cricsheet id,All-rounder,Retained,340,no
+Chennai Super Kings,Dewald Brevis,D Brevis,cricsheet id,Batter,Retained,220,yes
+Chennai Super Kings,Gurjapneet Singh,Gurjapneet Singh,cricsheet id,Bowler,Retained,220,no
+Chennai Super Kings,Akeal Hosein,AJ Hosein,cricsheet id,Bowler,Retained,200,yes
+Chennai Super Kings,Jamie Overton,J Overton,cricsheet id,All-rounder,Retained,150,yes
+Chennai Super Kings,Sarfaraz Khan,SN Khan,cricsheet id,Batter,Retained,75,no
+Chennai Super Kings,Ayush Mhatre,A Mhatre,cricsheet id,Batter,Retained,30,no
+Chennai Super Kings,Mukesh Choudhary,Mukesh Choudhary,cricsheet id,Bowler,Retained,30,no
+Chennai Super Kings,Ramakrishna Ghosh,RS Ghosh,cricsheet id,All-rounder,Retained,30,no
+Chennai Super Kings,Shreyas Gopal,S Gopal,cricsheet id,Bowler,Retained,30,no
+Chennai Super Kings,Urvil Patel,Urvil Patel,cricsheet id,Wicketkeeper,Retained,30,no
+Chennai Super Kings,Jack Edwards,,,All-rounder,Traded from SRH,300,yes
+Delhi Capitals,Axar Patel,AR Patel,cricsheet id,All-rounder,Retained,1650,no
+Delhi Capitals,KL Rahul,KL Rahul,cricsheet id,Wicketkeeper,Retained,1400,no
+Delhi Capitals,Tristan Stubbs,T Stubbs,cricsheet id,Wicketkeeper,Retained,1000,yes
+Delhi Capitals,Auqib Nabi,Auqib Nabi,cricsheet id,Bowler,Retained,840,no
+Delhi Capitals,Mukesh Kumar,Mukesh Kumar,cricsheet id,Bowler,Retained,800,no
+Delhi Capitals,Ashutosh Sharma,Ashutosh Sharma,cricsheet id,All-rounder,Retained,380,no
+Delhi Capitals,David Miller,DA Miller,cricsheet id,Batter,Retained,200,yes
+Delhi Capitals,Kyle Jamieson,KA Jamieson,cricsheet id,Bowler,Retained,200,yes
+Delhi Capitals,Lungi Ngidi,L Ngidi,cricsheet id,Bowler,Retained,200,yes
+Delhi Capitals,Sameer Rizvi,Sameer Rizvi,cricsheet id,Batter,Retained,95,no
+Delhi Capitals,Prithvi Shaw,PP Shaw,cricsheet id,Batter,Retained,75,no
+Delhi Capitals,Vipraj Nigam,V Nigam,cricsheet id,All-rounder,Retained,50,no
+Delhi Capitals,Madhav Tiwari,M Tiwari,cricsheet id,All-rounder,Retained,40,no
+Delhi Capitals,Tripurana Vijay,T Vijay,cricsheet id,All-rounder,Retained,30,no
+Delhi Capitals,Rishabh Pant,RR Pant,cricsheet id,Wicketkeeper,Traded from LSG,1500,no
+Delhi Capitals,Zeeshan Ansari,Zeeshan Ansari,cricsheet id,Bowler,Traded from SRH,40,no
+Gujarat Titans,Rashid Khan,Rashid Khan,cricsheet id,All-rounder,Retained,1800,yes
+Gujarat Titans,Shubman Gill,Shubman Gill,cricsheet id,Batter,Retained,1650,no
+Gujarat Titans,Jos Buttler,JC Buttler,cricsheet id,Wicketkeeper,Retained,1575,yes
+Gujarat Titans,Mohammed Siraj,Mohammed Siraj,cricsheet id,Bowler,Retained,1225,no
+Gujarat Titans,Kagiso Rabada,K Rabada,cricsheet id,Bowler,Retained,1075,yes
+Gujarat Titans,Prasidh Krishna,M Prasidh Krishna,cricsheet id,Bowler,Retained,950,no
+Gujarat Titans,Sai Sudharsan,B Sai Sudharsan,cricsheet id,Batter,Retained,850,no
+Gujarat Titans,Jason Holder,JO Holder,cricsheet id,All-rounder,Retained,700,yes
+Gujarat Titans,Rahul Tewatia,R Tewatia,cricsheet id,All-rounder,Retained,400,no
+Gujarat Titans,Washington Sundar,Washington Sundar,cricsheet id,All-rounder,Retained,320,no
+Gujarat Titans,Glenn Phillips,GD Phillips,cricsheet id,All-rounder,Retained,200,yes
+Gujarat Titans,Ravisrinivasan Sai Kishore,R Sai Kishore,cricsheet id,All-rounder,Retained,200,no
+Gujarat Titans,Tom Banton,T Banton,cricsheet id,Wicketkeeper,Retained,200,yes
+Gujarat Titans,Arshad Khan,Arshad Khan,cricsheet id,All-rounder,Retained,130,no
+Gujarat Titans,Ashok Sharma,Ashok Sharma,cricsheet id,Bowler,Retained,90,no
+Gujarat Titans,Jayant Yadav,J Yadav,cricsheet id,Bowler,Retained,75,no
+Gujarat Titans,Kumar Kushagra,Kumar Kushagra,cricsheet id,Wicketkeeper,Retained,65,no
+Gujarat Titans,Anuj Rawat,Anuj Rawat,cricsheet id,Wicketkeeper,Retained,30,no
+Gujarat Titans,Manav Suthar,MJ Suthar,cricsheet id,All-rounder,Retained,30,no
+Gujarat Titans,Nishant Sindhu,N Sindhu,cricsheet id,All-rounder,Retained,30,no
+Gujarat Titans,Harshal Patel,HV Patel,cricsheet id,Bowler,Traded from SRH,400,no
+Gujarat Titans,Suryansh Shedge,Suryansh Shedge,cricsheet id,All-rounder,Traded from PBKS,100,no
+Kolkata Knight Riders,Cameron Green,C Green,cricsheet id,All-rounder,Retained,2520,yes
+Kolkata Knight Riders,Rinku Singh,RK Singh,cricsheet id,Batter,Retained,1300,no
+Kolkata Knight Riders,Sunil Narine,SP Narine,cricsheet id,All-rounder,Retained,1200,yes
+Kolkata Knight Riders,Varun Chakaravarthy,CV Varun,cricsheet id,Bowler,Retained,1200,no
+Kolkata Knight Riders,Harshit Rana,Harshit Rana,cricsheet id,Bowler,Retained,400,no
+Kolkata Knight Riders,Ramandeep Singh,Ramandeep Singh,cricsheet id,All-rounder,Retained,400,no
+Kolkata Knight Riders,Angkrish Raghuvanshi,A Raghuvanshi,cricsheet id,Batter,Retained,300,no
+Kolkata Knight Riders,Finn Allen,FH Allen,cricsheet id,Batter,Retained,200,yes
+Kolkata Knight Riders,Vaibhav Arora,VG Arora,cricsheet id,Bowler,Retained,180,no
+Kolkata Knight Riders,Rovman Powell,R Powell,cricsheet id,Batter,Retained,150,yes
+Kolkata Knight Riders,Tim Seifert,TL Seifert,cricsheet id,Wicketkeeper,Retained,150,yes
+Kolkata Knight Riders,Manish Pandey,MK Pandey,cricsheet id,Batter,Retained,75,no
+Kolkata Knight Riders,Anukul Roy,AS Roy,cricsheet id,All-rounder,Retained,40,no
+Kolkata Knight Riders,Kartik Tyagi,Kartik Tyagi,cricsheet id,Bowler,Retained,30,no
+Kolkata Knight Riders,Prashant Solanki,PH Solanki,cricsheet id,Bowler,Retained,30,no
+Kolkata Knight Riders,Sarthak Ranjan,,,Batter,Retained,30,no
+Kolkata Knight Riders,Saurabh Dubey,SR Dubey,cricsheet id,Bowler,Retained,30,no
+Lucknow Super Giants,Nicholas Pooran,N Pooran,cricsheet id,Wicketkeeper,Retained,2100,yes
+Lucknow Super Giants,Mayank Yadav,MP Yadav,cricsheet id,Bowler,Retained,1100,no
+Lucknow Super Giants,Josh Inglis,JP Inglis,cricsheet id,Wicketkeeper,Retained,860,yes
+Lucknow Super Giants,Abdul Samad,Abdul Samad,cricsheet id,All-rounder,Retained,420,no
+Lucknow Super Giants,Ayush Badoni,A Badoni,cricsheet id,All-rounder,Retained,400,no
+Lucknow Super Giants,Mohsin Khan,Mohsin Khan,cricsheet id,Bowler,Retained,400,no
+Lucknow Super Giants,Mukul Choudhary,MD Choudhary,cricsheet id,Wicketkeeper,Retained,260,no
+Lucknow Super Giants,Shahbaz Ahmed,Shahbaz Ahmed,cricsheet id,All-rounder,Retained,240,no
+Lucknow Super Giants,Akshat Raghuwanshi,Akshat Raghuwanshi,cricsheet id,Batter,Retained,220,no
+Lucknow Super Giants,Aiden Markram,AK Markram,cricsheet id,Batter,Retained,200,yes
+Lucknow Super Giants,Akash Maharaj Singh,Akash Singh,cricsheet id,Bowler,Retained,30,no
+Lucknow Super Giants,Arjun Tendulkar,Arjun Tendulkar,cricsheet id,All-rounder,Retained,30,no
+Lucknow Super Giants,Arshin Kulkarni,AA Kulkarni,cricsheet id,All-rounder,Retained,30,no
+Lucknow Super Giants,Digvesh Singh Rathi,DS Rathi,cricsheet id,Bowler,Retained,30,no
+Lucknow Super Giants,Prince Yadav,Prince Yadav,cricsheet id,Bowler,Retained,30,no
+Lucknow Super Giants,Kuldeep Yadav,Kuldeep Yadav,cricsheet id,Bowler,Traded from DC,1325,no
+Lucknow Super Giants,Sam Curran,SM Curran,cricsheet id,All-rounder,Traded from RR,240,yes
+Mumbai Indians,Jasprit Bumrah,JJ Bumrah,cricsheet id,Bowler,Retained,1800,no
+Mumbai Indians,Suryakumar Yadav,SA Yadav,cricsheet id,Batter,Retained,1635,no
+Mumbai Indians,Rohit Sharma,RG Sharma,cricsheet id,Batter,Retained,1630,no
+Mumbai Indians,Tilak Varma,Tilak Varma,cricsheet id,Batter,Retained,800,no
+Mumbai Indians,Naman Dhir,Naman Dhir,cricsheet id,Batter,Retained,525,no
+Mumbai Indians,Will Jacks,WG Jacks,cricsheet id,All-rounder,Retained,525,yes
+Mumbai Indians,Sherfane Rutherford,SE Rutherford,cricsheet id,All-rounder,Retained,260,yes
+Mumbai Indians,Mitchell Santner,MJ Santner,cricsheet id,All-rounder,Retained,200,yes
+Mumbai Indians,Shardul Thakur,SN Thakur,cricsheet id,All-rounder,Retained,200,no
+Mumbai Indians,Quinton de Kock,Q de Kock,cricsheet id,Wicketkeeper,Retained,100,yes
+Mumbai Indians,Ryan Rickelton,RD Rickelton,cricsheet id,Wicketkeeper,Retained,100,yes
+Mumbai Indians,Corbin Bosch,C Bosch,cricsheet id,All-rounder,Retained,75,yes
+Mumbai Indians,Ashwani Kumar,Ashwani Kumar,cricsheet id,Bowler,Retained,30,no
+Mumbai Indians,Raghu Sharma,Raghu Sharma,cricsheet id,Bowler,Retained,30,no
+Mumbai Indians,Raj Bawa,RA Bawa,cricsheet id,All-rounder,Retained,30,no
+Mumbai Indians,Arshdeep Singh,Arshdeep Singh,cricsheet id,Bowler,Traded from PBKS,1800,no
+Punjab Kings,Shreyas Iyer,SS Iyer,cricsheet id,Batter,Retained,2675,no
+Punjab Kings,Yuzvendra Chahal,YS Chahal,cricsheet id,Bowler,Retained,1800,no
+Punjab Kings,Marcus Stoinis,MP Stoinis,cricsheet id,All-rounder,Retained,1100,yes
+Punjab Kings,Shashank Singh,Shashank Singh,cricsheet id,All-rounder,Retained,550,no
+Punjab Kings,Ben Dwarshuis,BJ Dwarshuis,cricsheet id,Bowler,Retained,440,yes
+Punjab Kings,Prabhsimran Singh,P Simran Singh,cricsheet id,Wicketkeeper,Retained,400,no
+Punjab Kings,Priyansh Arya,Priyansh Arya,cricsheet id,Batter,Retained,380,no
+Punjab Kings,Cooper Connolly,C Connolly,cricsheet id,All-rounder,Retained,300,yes
+Punjab Kings,Azmatullah Omarzai,Azmatullah Omarzai,cricsheet id,All-rounder,Retained,240,yes
+Punjab Kings,Vijaykumar Vyshak,Vijaykumar Vyshak,cricsheet id,Bowler,Retained,180,no
+Punjab Kings,Yash Thakur,Yash Thakur,cricsheet id,Bowler,Retained,160,no
+Punjab Kings,Harpreet Brar,Harpreet Brar,cricsheet id,Bowler,Retained,150,no
+Punjab Kings,Vishnu Vinod,Vishnu Vinod,cricsheet id,Wicketkeeper,Retained,95,no
+Punjab Kings,Xavier Bartlett,XC Bartlett,cricsheet id,Bowler,Retained,80,yes
+Punjab Kings,Harnoor Pannu,,,Batter,Retained,30,no
+Punjab Kings,Musheer Khan,Musheer Khan,cricsheet id,All-rounder,Retained,30,no
+Punjab Kings,Hardik Pandya,HH Pandya,cricsheet id,All-rounder,Traded from MI,1800,no
+Punjab Kings,Gurnoor Brar,Gurnoor Brar,cricsheet id,Bowler,Traded from GT,130,no
+Rajasthan Royals,Yashasvi Jaiswal,YBK Jaiswal,cricsheet id,Batter,Retained,1800,no
+Rajasthan Royals,Dhruv Jurel,Dhruv Jurel,cricsheet id,Wicketkeeper,Retained,1400,no
+Rajasthan Royals,Ravindra Jadeja,RA Jadeja,cricsheet id,All-rounder,Retained,1400,no
+Rajasthan Royals,Riyan Parag,R Parag,cricsheet id,All-rounder,Retained,1400,no
+Rajasthan Royals,Jofra Archer,JC Archer,cricsheet id,Bowler,Retained,1250,yes
+Rajasthan Royals,Ravi Bishnoi,Ravi Bishnoi,cricsheet id,Bowler,Retained,720,no
+Rajasthan Royals,Sandeep Sharma,Sandeep Sharma,cricsheet id,Bowler,Retained,400,no
+Rajasthan Royals,Nandre Burger,N Burger,cricsheet id,Bowler,Retained,350,yes
+Rajasthan Royals,Dasun Shanaka,MD Shanaka,cricsheet id,All-rounder,Retained,200,yes
+Rajasthan Royals,Vaibhav Sooryavanshi,V Suryavanshi,cricsheet id,Batter,Retained,110,no
+Rajasthan Royals,Donovan Ferreira,D Ferreira,cricsheet id,Wicketkeeper,Retained,100,yes
+Rajasthan Royals,Sushant Mishra,SS Mishra,cricsheet id,Bowler,Retained,90,no
+Rajasthan Royals,Shubham Dubey,SB Dubey,cricsheet id,Batter,Retained,80,no
+Rajasthan Royals,Aman Rao Perala,,,Batter,Retained,30,no
+Rajasthan Royals,Brijesh Sharma,Brijesh Sharma,cricsheet id,Bowler,Retained,30,no
+Rajasthan Royals,Lhuan-dre Pretorius,LG Pretorius,cricsheet id,Wicketkeeper,Retained,30,yes
+Rajasthan Royals,Yash Raj Punja,Yash Raj Punja,cricsheet id,Bowler,Retained,30,no
+Rajasthan Royals,Mohammed Shami,Mohammed Shami,cricsheet id,Bowler,Traded from LSG,800,no
+Rajasthan Royals,Manimaran Siddharth,M Siddharth,cricsheet id,Bowler,Traded from LSG,75,no
+Royal Challengers Bengaluru,Virat Kohli,V Kohli,cricsheet id,Batter,Retained,2100,no
+Royal Challengers Bengaluru,Josh Hazlewood,JR Hazlewood,cricsheet id,Bowler,Retained,1250,yes
+Royal Challengers Bengaluru,Philip Salt,PD Salt,cricsheet id,Wicketkeeper,Retained,1150,yes
+Royal Challengers Bengaluru,Jitesh Sharma,JM Sharma,cricsheet id,Wicketkeeper,Retained,1100,no
+Royal Challengers Bengaluru,Rajat Patidar,RM Patidar,cricsheet id,Batter,Retained,1100,no
+Royal Challengers Bengaluru,Bhuvneshwar Kumar,B Kumar,cricsheet id,Bowler,Retained,1075,no
+Royal Challengers Bengaluru,Venkatesh Iyer,VR Iyer,cricsheet id,All-rounder,Retained,700,no
+Royal Challengers Bengaluru,Rasikh Salam Dar,Rasikh Salam,cricsheet id,Bowler,Retained,600,no
+Royal Challengers Bengaluru,Krunal Pandya,KH Pandya,cricsheet id,All-rounder,Retained,575,no
+Royal Challengers Bengaluru,Yash Dayal,Yash Dayal,cricsheet id,Bowler,Retained,500,no
+Royal Challengers Bengaluru,Tim David,TH David,cricsheet id,Batter,Retained,300,yes
+Royal Challengers Bengaluru,Suyash Sharma,Suyash Sharma,cricsheet id,Bowler,Retained,260,no
+Royal Challengers Bengaluru,Devdutt Padikkal,D Padikkal,cricsheet id,Batter,Retained,200,no
+Royal Challengers Bengaluru,Jacob Duffy,JA Duffy,cricsheet id,Bowler,Retained,200,yes
+Royal Challengers Bengaluru,Nuwan Thushara,N Thushara,cricsheet id,Bowler,Retained,160,yes
+Royal Challengers Bengaluru,Romario Shepherd,R Shepherd,cricsheet id,All-rounder,Retained,150,yes
+Royal Challengers Bengaluru,Jordan Cox,JM Cox,cricsheet id,Wicketkeeper,Retained,75,yes
+Royal Challengers Bengaluru,Abhinandan Singh,Abhinandan Singh,cricsheet id,Bowler,Retained,30,no
+Royal Challengers Bengaluru,Kanishk Chouhan,,,All-rounder,Retained,30,no
+Royal Challengers Bengaluru,Vicky Ostwal,,,Bowler,Retained,30,no
+Sunrisers Hyderabad,Heinrich Klaasen,H Klaasen,cricsheet id,Wicketkeeper,Retained,2300,yes
+Sunrisers Hyderabad,Pat Cummins,PJ Cummins,cricsheet id,Bowler,Retained,1800,yes
+Sunrisers Hyderabad,Abhishek Sharma,Abhishek Sharma,cricsheet id,All-rounder,Retained,1400,no
+Sunrisers Hyderabad,Ishan Kishan,Ishan Kishan,cricsheet id,Wicketkeeper,Retained,1125,no
+Sunrisers Hyderabad,Nitish Kumar Reddy,Nithish Kumar Reddy,cricsheet id,All-rounder,Retained,600,no
+Sunrisers Hyderabad,Salil Arora,S Arora,cricsheet id,Wicketkeeper,Retained,150,no
+Sunrisers Hyderabad,Eshan Malinga,E Malinga,cricsheet id,Bowler,Retained,120,yes
+Sunrisers Hyderabad,Brydon Carse,,,Bowler,Retained,100,yes
+Sunrisers Hyderabad,Aniket Verma,Aniket Verma,cricsheet id,Batter,Retained,30,no
+Sunrisers Hyderabad,Harsh Dubey,Harsh Dubey,cricsheet id,All-rounder,Retained,30,no
+Sunrisers Hyderabad,Krains Fuletra,,,Bowler,Retained,30,no
+Sunrisers Hyderabad,Praful Hinge,PP Hinge,cricsheet id,Bowler,Retained,30,no
+Sunrisers Hyderabad,Sakib Hussain,Sakib Hussain,cricsheet id,Bowler,Retained,30,no
+Sunrisers Hyderabad,Shivang Kumar,Shivang Kumar,cricsheet id,All-rounder,Retained,30,no
+Sunrisers Hyderabad,Smaran Ravichandran,R Smaran,cricsheet id,Batter,Retained,30,no
+Sunrisers Hyderabad,T Natarajan,T Natarajan,cricsheet id,Bowler,Traded from DC,500,no
+Sunrisers Hyderabad,Khaleel Ahmed,KK Ahmed,cricsheet id,Bowler,Traded from CSK,480,no
+Sunrisers Hyderabad,Nathan Ellis,NT Ellis,cricsheet id,Bowler,Traded from CSK,200,yes

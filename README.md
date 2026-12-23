@@ -279,6 +279,7 @@ environment variables:
 | `LAB_WORKERS` | `1` | one simulation at a time |
 | `RUN_LIMIT` | `12` | finished runs kept in memory |
 | `ARTIFACT_CACHE` | `2` | player sets kept loaded (the Lab and the auction share them) |
+| `ADMIN_TOKEN` | a long random secret | lets an operator delete an auction room outright |
 
 The health check path is `/health`. With these settings the site peaked at
 about 410 MB locally with both player sets loaded and two 1000-simulation runs.
@@ -436,6 +437,26 @@ code or assets were taken from any of them.
   (home sides won 50.0% against 49.4% predicted on 2024 to 2026), so none is
   added.
 - `value_check.py`: on 2026, values from a model trained before 2026 rank players' actual contribution at 0.06 to 0.09 (Spearman), against 0.03 to 0.13 for the previous season and 0.10 to 0.17 for the last three seasons. A season barely agrees with itself (odd against even matches: 0.10), so this test cannot separate them; value is a model estimate, not a proven ranking.
+
+### The 2027 mini auction
+
+A third pool plays the real 2027 mini auction (16 December 2026): the
+official list of 296 players in the IPL's set order (set 1 of capped
+batters, all-rounders, wicketkeepers, fast bowlers and spinners, then the
+uncapped sets, then set 2, and so on), official base prices, mini-auction
+rules, and every side starting with the players it kept and the purse it
+had left. Sides must be one of the ten teams. Data: the iplt20players.com
+IPL auction dataset (CC BY 4.0); see `Data/README.md`. Players with no T20
+record in our data play as a typical player of the league in their role.
+
+### Closing rooms
+
+The host can close a room: bidding and matches stop, it leaves the public
+list and takes no one new, and its squads, results and records stay
+readable. The public list also leaves out rooms with nobody connected. An
+operator can delete a room outright with
+`DELETE /auction/api/admin/rooms/{code}` and the `X-Admin-Token` header,
+when `ADMIN_TOKEN` is set on the server.
 
 ### Running and hosting
 

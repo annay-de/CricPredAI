@@ -112,6 +112,30 @@ class Store:
                 raise
         return []
 
+    def delete(self, code: str) -> bool:
+        """Remove a room, its events and its matches. True if it existed."""
+        for attempt in range(2):
+            try:
+                with self.lock:
+                    cur = self.conn.cursor()
+                    cur.execute(self._sql("DELETE FROM rooms WHERE code = ?"), (code,))
+                    existed = cur.rowcount > 0
+                    cur.execute(self._sql("DELETE FROM events WHERE room = ?"), (code,))
+                    cur.execute(self._sql("DELETE FROM matches WHERE room = ?"), (code,))
+                    self.conn.commit()
+                return existed
+            except Exception:
+                with self.lock:
+                    try:
+                        self.conn.rollback()
+                    except Exception:
+                        pass
+                    if attempt == 0 and self.kind == "postgres":
+                        self._reconnect()
+                        continue
+                raise
+        return False
+
     def rooms(self, since: float = 0.0) -> list[dict]:
         rows = self._read("SELECT data FROM rooms WHERE updated_at >= ?", (since,))
         return [json.loads(r[0]) for r in rows]

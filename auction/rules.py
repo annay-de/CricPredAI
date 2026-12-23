@@ -63,7 +63,7 @@ LIMITS = {
     "rtm_cards": (0, 6),
 }
 CHOICES = {
-    "pool": {"next", "legends"},
+    "pool": {"next", "legends", "mini2027"},
     "auction_type": {"mega", "mini"},
     "ai_level": {"casual", "standard", "sharp"},
     "format": {"single", "double"},
@@ -99,6 +99,8 @@ def apply_settings(settings: Settings, changes: dict) -> list[str]:
                 problems.append(f"{key} must be one of {sorted(CHOICES[key])}")
                 continue
             setattr(settings, key, text[:64])
+    if settings.pool == "mini2027":  # the real mini auction's rules
+        settings.auction_type = "mini"
     if settings.squad_min > settings.squad_max:
         problems.append("the smallest squad is larger than the largest")
         settings.squad_min = settings.squad_max

@@ -19,7 +19,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -419,10 +419,12 @@ async def create_room(body: dict):
     code = new_code(set(hub.rooms))
     room = Room(code, str(body.get("name") or "Auction room"))
     pool = body.get("pool")
-    if pool in {"next", "legends"}:
+    if pool in {"next", "legends", "mini2027"}:
         room.settings.pool = pool
     if body.get("auction_type") in {"mega", "mini"}:
         room.settings.auction_type = body["auction_type"]
+    if room.settings.pool == "mini2027":
+        room.settings.auction_type = "mini"
     room.settings.listed = bool(body.get("public", False))
     room.join(token, str(body.get("player") or "Host"))
     hub.rooms[code] = room
@@ -437,7 +439,7 @@ async def open_rooms():
     rows = []
     for room in list(hub.rooms.values()):
         s = room.settings
-        if not s.listed or s.password or room.locked or room.phase not in ("lobby", "auction"):
+        if room.closed or not s.listed or s.password or room.locked or room.phase not in ("lobby", "auction"):
             continue
         free_ai = sum(1 for f in room.franchises.values() if f["ai"] and not f.get("owner"))
         places = s.max_franchises - len(room.franchises)
@@ -446,12 +448,37 @@ async def open_rooms():
         if room.phase == "lobby" and places <= 0 and not free_ai:
             continue
         people = sum(1 for m in room.members.values() if room.sockets.get(m["id"]))
+        if not people:
+            continue  # nobody there: an abandoned room is not worth joining
         host = room.members.get(room.host or "", {}).get("name", "")
         rows.append({"code": room.code, "name": room.name, "host": host, "phase": room.phase,
                      "pool": s.pool, "auction_type": s.auction_type, "franchises": len(room.franchises),
                      "max": s.max_franchises, "free_ai": free_ai, "places": max(0, places), "online": people})
     rows.sort(key=lambda r: (r["phase"] != "lobby", -r["online"]))
     return {"rooms": rows[:40], "waiting": sum(1 for r in rows if r["phase"] == "lobby")}
+
+
+@router.delete("/api/admin/rooms/{code}")
+async def admin_delete_room(code: str, x_admin_token: str = Header(default="")):
+    """Remove a room for good: from memory and from the database. Only with
+    the ADMIN_TOKEN set on the server."""
+    expected = os.environ.get("ADMIN_TOKEN", "")
+    if not expected or not secrets.compare_digest(x_admin_token, expected):
+        raise HTTPException(403, "not allowed")
+    code = code.upper()
+    room = hub.rooms.pop(code, None)
+    if room:
+        for sockets in list(room.sockets.values()):
+            for ws in list(sockets):
+                try:
+                    await ws.send_text(json.dumps({"type": "fatal", "message": "this room was removed"}))
+                    await ws.close()
+                except Exception:
+                    pass
+    removed = await asyncio.to_thread(hub.store.delete, code)
+    if not room and not removed:
+        raise HTTPException(404, "no such room")
+    return {"removed": code}
 
 
 @router.get("/api/identities")
@@ -473,7 +500,8 @@ async def room_info(code: str):
 async def room_pool(code: str):
     room = await hub.get(code)
     pool = load_pool(room.settings.pool)
-    keep = {"name", "role", "hand", "bowling", "country", "overseas", "age", "base", "records"}
+    keep = {"name", "role", "hand", "bowling", "country", "overseas", "age", "base", "records",
+            "official_name", "new", "set", "list_no", "retained_by", "retained_price"}
     if room.settings.show_value:
         keep |= {"value", "runs_batting", "runs_bowling"}
     return JSONResponse({"pool": room.settings.pool, "label": pool["label"], "latest_season": pool["latest_season"],
@@ -561,7 +589,7 @@ async def my_rooms(token: str):
     found = []
     for room in hub.rooms.values():
         if any(m["token"] == token for m in room.members.values()):
-            found.append({"code": room.code, "name": room.name, "phase": room.phase, "created": room.created,
+            found.append({"code": room.code, "name": room.name, "phase": "closed" if room.closed else room.phase, "created": room.created,
                           "champion": room.franchises.get(room.season.get("champion") or "", {}).get("name")})
     return sorted(found, key=lambda r: -r["created"])
 
@@ -574,6 +602,7 @@ HOST_ACTIONS = {
     "settings": lambda r, m, d: r.change_settings(m, d.get("changes") or {}),
     "add_ai": lambda r, m, d: r.add_ai(m, d.get("level")),
     "fill_ai": lambda r, m, d: r.fill_ai(m),
+    "close_room": lambda r, m, d: r.close(m),
     "remove_franchise": lambda r, m, d: r.remove_franchise(m, d.get("franchise")),
     "kick": lambda r, m, d: r.kick(m, d.get("member")),
     "transfer_host": lambda r, m, d: r.transfer_host(m, d.get("member")),

@@ -387,8 +387,85 @@ def test_fill_ai_takeover_and_open_rooms():
         made = client.post("/api/rooms", json={"name": "Listed", "player": "A", "token": "a" * 20,
                                                "pool": "legends", "auction_type": "mini", "public": True}).json()
         hidden = client.post("/api/rooms", json={"name": "Hidden", "player": "B", "token": "b" * 20}).json()
+        for code in (made["code"], hidden["code"]):  # someone is connected to each
+            listed = server.hub.rooms[code]
+            listed.sockets[listed.host] = {object()}
         rooms = client.get("/api/open-rooms").json()["rooms"]
         codes = {r["code"]: r for r in rooms}
         assert made["code"] in codes and hidden["code"] not in codes
         assert codes[made["code"]]["pool"] == "legends" and codes[made["code"]]["auction_type"] == "mini"
         assert len(client.get("/api/identities").json()) == 10
+
+
+def test_close_room_and_admin_delete(monkeypatch):
+    """The host can close a room: it stops, leaves the public list and takes
+    no one new. With ADMIN_TOKEN set, a room can be removed for good."""
+    from fastapi.testclient import TestClient
+    from auction import server
+
+    room = Room("CLOSE1", "Close")
+    host = room.join("h" * 20, "Host")["id"]
+    other = room.join("o" * 20, "Other")["id"]
+    with pytest.raises(RoomError):
+        room.close(other)
+    room.settings.listed = True
+    room.close(host)
+    assert room.closed and room.locked and not room.settings.listed
+    with pytest.raises(RoomError):
+        room.join("n" * 20, "New")
+    assert room.join("o" * 20, "Other")["id"] == other  # members can still look
+    again = Room.restore(room.snapshot())
+    assert again.closed
+
+    monkeypatch.setenv("ADMIN_TOKEN", "s3cret-token-for-tests")
+    with TestClient(server.app) as client:
+        made = client.post("/api/rooms", json={"name": "Gone", "player": "A", "token": "a" * 20, "public": True}).json()
+        code = made["code"]
+        # listed, but nobody is connected: an abandoned room is not shown
+        assert code not in {r["code"] for r in client.get("/api/open-rooms").json()["rooms"]}
+        assert client.delete(f"/api/admin/rooms/{code}").status_code == 403
+        assert client.delete(f"/api/admin/rooms/{code}", headers={"x-admin-token": "wrong"}).status_code == 403
+        assert client.delete(f"/api/admin/rooms/{code}", headers={"x-admin-token": "s3cret-token-for-tests"}).json() == {"removed": code}
+        assert client.get(f"/api/rooms/{code}").status_code == 404
+
+
+def test_official_2027_mini_auction():
+    """The 2027 mode: real retained squads and purses, the official list in
+    the IPL's set order, mini-auction rules, IPL sides only, and matches that
+    include players with no record in the data."""
+    from auction.match import play, team_plan
+
+    pool = load_pool("mini2027")
+    room = Room("MINI27", "2027")
+    host = room.join("h" * 20, "Host")["id"]
+    room.change_settings(host, {"pool": "mini2027"})
+    assert room.settings.auction_type == "mini"
+    with pytest.raises(RoomError):
+        room.set_franchise(host, {"name": "My XI", "home": home_grounds("mini2027")[0]})
+    for _ in range(3):
+        room.add_ai(host)
+    room.start_auction(host)
+    for f in room.franchises.values():
+        kept = pool["retained"][f["ipl"]]
+        assert f["players"] == [k["name"] for k in kept]
+        assert f["purse"] == pool["purses"][f["ipl"]]
+        assert f["rtm_left"] == 0
+    queue = [q["name"] for q in room.auction["queue"]]
+    retained = {k["name"] for v in pool["retained"].values() for k in v}
+    assert not retained & set(queue)
+    assert len(queue) == sum(1 for p in pool["players"] if "list_no" in p)
+    assert room.auction["sets"][0]["name"] == "Capped batters 1"
+    asyncio.run(_auction_until_done(room, 60))
+    for f in room.franchises.values():
+        bought = [n for n in f["players"] if n not in f["retained"]]
+        assert f["purse"] == pool["purses"][f["ipl"]] - sum(f["prices"][n] for n in bought) >= 0
+        assert not set(bought) & retained
+
+    by_name = pool["by_name"]
+    new = [p["name"] for p in pool["players"] if p.get("new")][:6]
+    sides = list(room.franchises.values())[:2]
+    a = auto_lineup(sides[0]["players"][:14] + new[:3], by_name, "mini2027", room.settings)
+    b = auto_lineup(sides[1]["players"][:14] + new[3:6], by_name, "mini2027", room.settings)
+    r = play(team_plan("f1", a), team_plan("f2", b), pool="mini2027", venue=home_grounds("mini2027")[0], seed=3,
+             toss_winner="f1", decision="bat")
+    assert r["winner"] in {"f1", "f2", "Tie"} and r["innings"][0]["balls"]

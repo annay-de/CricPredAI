@@ -64,7 +64,7 @@ IPL_NAMES = {name for name, *_ in IPL_IDENTITIES}
 PUBLIC_EVENTS = {"join", "franchise", "add_ai", "auction_start", "lot", "bid", "sold", "unsold", "skip", "pause", "resume",
                  "rtm_offer", "rtm_use", "rtm_raise", "rtm_decline", "accelerated_start", "main_round_done", "auction_end",
                  "fill", "fixtures", "lineup_window", "window_change", "window_close", "match_start", "result", "season_end", "chat",
-                 "host", "kick", "takeover"}
+                 "host", "kick", "takeover", "room_closed"}
 LIVE_OVER = 1.6      # seconds per over in a live match
 MANAGED_WINDOW = float(os.environ.get("AUCTION_MANAGED_WINDOW", 25))  # seconds for a decision between overs
 LIVE_OVER = float(os.environ.get("AUCTION_LIVE_OVER", LIVE_OVER))
@@ -97,7 +97,8 @@ def last_teams() -> dict:
 
 def home_grounds(pool: str) -> list[str]:
     """Grounds in the model's venue list with at least three IPL matches."""
-    return context()["grounds"][pool]
+    grounds = context()["grounds"]
+    return grounds.get(pool) or grounds["next"]
 
 
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
@@ -151,6 +152,7 @@ class Room:
         self.settings = Settings()
         self.phase = "lobby"            # lobby, auction, season, done
         self.locked = False
+        self.closed = False             # closed by the host: kept for the record, no longer played
         self.host: Optional[str] = None
         self.members: dict = {}
         self.franchises: dict = {}
@@ -180,7 +182,7 @@ class Room:
     def snapshot(self) -> dict:
         return {
             "code": self.code, "name": self.name, "created": self.created, "settings": asdict(self.settings),
-            "phase": self.phase, "locked": self.locked, "host": self.host, "members": self.members,
+            "phase": self.phase, "locked": self.locked, "closed": self.closed, "host": self.host, "members": self.members,
             "franchises": self.franchises, "auction": self.auction,
             "season": {k: v for k, v in self.season.items() if k not in {"live", "managed", "window", "managed_overrides"}},
             "seq": self.seq, "activity": self.activity[-80:],
@@ -192,6 +194,7 @@ class Room:
         room.created = data["created"]
         room.settings = Settings(**{k: v for k, v in data["settings"].items() if hasattr(Settings, k)})
         room.phase, room.locked, room.host = data["phase"], data["locked"], data["host"]
+        room.closed = bool(data.get("closed", False))
         room.members, room.franchises = data["members"], data["franchises"]
         room.auction = {**cls._fresh_auction(), **data["auction"]}
         room.season.update(data["season"])
@@ -244,6 +247,8 @@ class Room:
                 if name and name != m["name"]:
                     m["name"] = name[:24]
                 return m
+        if self.closed:
+            raise RoomError("the host closed this room")
         if self.settings.password and password != self.settings.password:
             raise RoomError("wrong password")
         spectator = self.locked or self.phase != "lobby"
@@ -272,6 +277,8 @@ class Room:
     # ------------------------------------------------------------- franchises
 
     def _check_identity(self, data: dict, fid: Optional[str]) -> dict:
+        if self.settings.pool == "mini2027" and data.get("ipl") not in IPL_NAMES:
+            raise RoomError("in the 2027 mini auction, pick one of the ten IPL teams")
         name = str(data.get("name", "")).strip()[:32]
         short = str(data.get("short", "")).strip()[:4] or name[:3]
         if not name:
@@ -345,6 +352,21 @@ class Room:
             self.log("add_ai", member_id, franchise=franchise["id"], name=name)
             return
         raise RoomError("no more AI identities")
+
+    def close(self, member_id: str) -> None:
+        """The host ends the room: bidding and matches stop, it leaves the
+        public list and takes no one new. Results stay readable."""
+        self.require_host(member_id)
+        if self.closed:
+            return
+        self.closed = True
+        self.locked = True
+        self.settings.listed = False
+        if self.phase == "auction":
+            self.auction["status"] = "closed"
+            self.auction["lot"] = None
+        self.season["running"] = False
+        self.log("room_closed", member_id)
 
     def fill_ai(self, member_id: str) -> None:
         """Give every empty place to an AI manager."""
@@ -436,16 +458,51 @@ class Room:
         return SquadState(purse=f["purse"], players=[(n, f["prices"][n], bool(players[n].get("overseas")))
                                                      for n in f["players"]])
 
+    def auction_players(self) -> list:
+        """Players who can be bought: in the official mode, the list only."""
+        return [p for p in self.pool["players"] if "retained_by" not in p]
+
     def cheapest_left(self) -> int:
         sold = self.auction["sold"]
-        prices = [p["base"] for p in self.pool["players"] if p["name"] not in sold]
+        prices = [p["base"] for p in self.auction_players() if p["name"] not in sold]
         return min(prices) if prices else 0
 
     def _fair_prices(self) -> dict:
         target = min(self.settings.squad_max, max(self.settings.squad_min, 22))
-        return ai_mod.fair_prices(self.pool["players"], max(1, len(self.franchises)), self.settings.purse, target)
+        purse = self.settings.purse
+        if self.pool.get("official"):  # what the teams actually bring
+            purses = [self.pool["purses"].get(f.get("ipl"), 0) for f in self.franchises.values()] or [0]
+            purse = int(sum(purses) / len(purses))
+            target = max(1, target - min(len(v) for v in self.pool["retained"].values()))
+        return ai_mod.fair_prices(self.auction_players(), max(1, len(self.franchises)), purse, target)
+
+    def build_official_sets(self) -> None:
+        """The 2027 list in the IPL's order: set 1 of each role (capped
+        batters, all-rounders, wicketkeepers, fast bowlers, spinners, then
+        the same uncapped), then set 2, and so on; by list number within a
+        set. Retained players are not auctioned."""
+        order = {"BA": 0, "AL": 1, "WK": 2, "FA": 3, "SP": 4}
+
+        def key(p):
+            code = p["set_code"]
+            uncapped = code.startswith("U")
+            stem = code[1:] if uncapped else code
+            letters = "".join(ch for ch in stem if ch.isalpha())
+            number = int("".join(ch for ch in stem if ch.isdigit()) or 0)
+            return (number, uncapped, order.get(letters, 9), p["list_no"])
+        listed = sorted((p for p in self.pool["players"] if "list_no" in p), key=key)
+        sets: list = []
+        for p in listed:
+            if not sets or sets[-1]["name"] != p["set"]:
+                sets.append({"name": p["set"], "players": []})
+            sets[-1]["players"].append(p["name"])
+        self.auction["sets"] = [{"name": s["name"], "count": len(s["players"])} for s in sets]
+        self.auction["queue"] = [{"name": n, "set": s["name"]} for s in sets for n in s["players"]]
+        self.auction["reserve"] = []
 
     def build_sets(self) -> None:
+        if self.pool.get("official"):
+            return self.build_official_sets()
         players = sorted(self.pool["players"], key=lambda p: p["value"], reverse=True)
         n = len(self.franchises)
         size = self.settings.main_list or min(len(players), int(round(n * self.settings.squad_max * 1.3)))
@@ -470,14 +527,26 @@ class Room:
             raise RoomError("the auction has already started")
         if len(self.franchises) < 2:
             raise RoomError("an auction needs at least two franchises")
-        problem = pool_can_fill(self.settings, self.pool["players"], len(self.franchises))
-        if problem:
-            raise RoomError(problem)
+        official = self.pool.get("official")
+        if official:
+            if any(not f.get("ipl") for f in self.franchises.values()):
+                raise RoomError("in the 2027 mini auction every side is one of the ten IPL teams")
+        else:
+            problem = pool_can_fill(self.settings, self.pool["players"], len(self.franchises))
+            if problem:
+                raise RoomError(problem)
         self.phase = "auction"
         self.locked = True
         for f in self.franchises.values():
             f["purse"] = self.settings.purse
             f["rtm_left"] = self.settings.rtm_cards if (self.settings.auction_type == "mega" and f.get("ipl")) else 0
+            if official:  # the squad each team kept, and the money it had left
+                kept = self.pool["retained"].get(f["ipl"], [])
+                f["players"] = [k["name"] for k in kept]
+                f["prices"] = {k["name"]: k["price"] for k in kept}
+                f["retained"] = [k["name"] for k in kept]
+                f["purse"] = self.pool["purses"].get(f["ipl"], 0)
+                f["rtm_left"] = 0
         self.fair = self._fair_prices()
         self.build_sets()
         self.auction["status"] = "running"
@@ -773,7 +842,7 @@ class Room:
         a = self.auction
         if a["status"] not in {"main_done", "done"}:
             raise RoomError("fill squads after the bidding")
-        left = sorted((p for p in self.pool["players"] if p["name"] not in a["sold"]),
+        left = sorted((p for p in self.auction_players() if p["name"] not in a["sold"]),
                       key=lambda p: p["value"], reverse=True)
         for f in sorted(self.franchises.values(), key=lambda f: len(f["players"])):
             while True:
@@ -1058,7 +1127,7 @@ class Room:
                 "home": f["home"], "owner": f["owner"], "ai": f["ai"], "level": f["level"] if f["ai"] else None,
                 "autopilot": f["autopilot"], "purse": f["purse"], "size": state.size, "overseas": state.overseas,
                 "ipl": f.get("ipl"), "rtm_left": f.get("rtm_left", 0),
-                "players": [{"name": n, "price": f["prices"][n]} for n in f["players"]],
+                "players": [{"name": n, "price": f["prices"][n], "retained": n in f.get("retained", [])} for n in f["players"]],
                 "max_bid": max_bid(self.settings, state, cheapest) if self.phase == "auction" else None,
                 "connected": bool(f["owner"] and self.members.get(f["owner"], {}).get("connected")),
             })
@@ -1077,7 +1146,7 @@ class Room:
         return {
             "seq": self.seq,
             "room": {"code": self.code, "name": self.name, "phase": self.phase, "host": self.host,
-                     "locked": self.locked, "settings": self.settings.public(), "pool_label": POOL_LABELS[self.settings.pool]},
+                     "locked": self.locked, "closed": self.closed, "settings": self.settings.public(), "pool_label": POOL_LABELS[self.settings.pool]},
             "you": {"id": member_id, "name": member["name"] if member else None,
                     "franchise": member["franchise"] if member else None, "host": self.is_host(member_id) if member_id else False,
                     "spectator": member["spectator"] if member else True,

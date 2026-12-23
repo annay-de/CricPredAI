@@ -169,7 +169,7 @@ function useTick(ms = 200) {
 
 const MODES = [
   { id: 'mega', pool: 'next', type: 'mega', title: html`Mega <em>auction</em>`, text: 'Every side starts empty. Everyone from the last three IPL seasons.', foot: '₹120 cr purse · right-to-match cards' },
-  { id: 'mini', pool: 'next', type: 'mini', title: html`Mini <em>auction</em>`, text: 'The same players under mini-auction rules: overseas pay capped at ₹18 cr.', foot: '₹120 cr purse · overseas fee cap' },
+  { id: 'mini2027', pool: 'mini2027', type: 'mini', title: html`Mini auction <em>2027</em>`, text: 'The official 2027 list in the official order. Teams keep their real retained players and purses.', foot: '296 players · real purses · overseas fee cap' },
   { id: 'legends', pool: 'legends', type: 'mega', title: html`<em>Legends</em>`, text: 'Every IPL player since 2008, each at his peak.', foot: '₹120 cr purse · all eras' },
 ];
 
@@ -234,7 +234,7 @@ function Home() {
     remember(c);
     location.href = `${BASE}/r/${c}`;
   }
-  const waiting = open.rooms.filter(r => r.phase === 'lobby' && r.pool === chosen.pool && r.auction_type === chosen.type);
+  const waiting = open.rooms.filter(r => r.phase === 'lobby' && r.pool === chosen.pool && (chosen.pool === 'mini2027' || r.auction_type === chosen.type));
   return html`<main>
     <div class="hero">
       <div class="eyebrow">Auction · up to ten sides</div>
@@ -277,7 +277,7 @@ function Home() {
       <div class="card stack">
         <div class="row between"><h2 style="margin:0">Open <em>rooms</em></h2><span class="tag ${open.rooms.length ? 'good' : ''}"><span class=${`dot ${open.rooms.length ? 'on' : ''}`}></span>${open.rooms.length} open</span></div>
         ${open.rooms.length ? html`<div class="rooms">${open.rooms.slice(0, 8).map(r => html`<div class="roomrow">
-          <div style="min-width:0"><div>${r.name}</div><div class="cap">${r.pool === 'legends' ? 'Legends' : r.auction_type === 'mini' ? 'Mini' : 'Mega'} · ${r.phase === 'lobby' ? `${r.franchises}/${r.max} sides` : `bidding, ${r.free_ai} AI side${r.free_ai === 1 ? '' : 's'} free`} · ${r.online} online</div></div>
+          <div style="min-width:0"><div>${r.name}</div><div class="cap">${r.pool === 'legends' ? 'Legends' : r.pool === 'mini2027' ? 'Mini 2027' : r.auction_type === 'mini' ? 'Mini' : 'Mega'} · ${r.phase === 'lobby' ? `${r.franchises}/${r.max} sides` : `bidding, ${r.free_ai} AI side${r.free_ai === 1 ? '' : 's'} free`} · ${r.online} online</div></div>
           <span class="mono cap">${r.code}</span>
           <button class="btn small white" onClick=${() => go(r.code)}>${r.phase === 'lobby' ? 'Join' : 'Take a side'}</button></div>`)}</div>`
           : html`<p class="mut">No public rooms right now. Start one and pick Public.</p>`}
@@ -342,12 +342,15 @@ function RoomApp({ code }) {
     <div class="roombar">
       <a class="btn small" href=${HOME}>← Rooms</a>
       <span>${state.room.name}</span><span class="code">${state.room.code}</span>
-      ${state.room.settings.listed ? html`<span class="tag good">Public</span>` : html`<span class="tag">Private</span>`}
+      ${state.room.closed ? html`<span class="tag red">Closed</span>` : state.room.settings.listed ? html`<span class="tag good">Public</span>` : html`<span class="tag">Private</span>`}
       <span class="grow"></span>
+      ${state.you.host && !state.room.closed && html`<button class="btn small" onClick=${() => { if (confirm('Close this room for everyone? Bidding and matches stop, and it leaves the public list. Results stay here.')) send('close_room'); }}>Close room</button>`}
       <div class="tabs">${tabs.map(t => html`<button class=${`tab ${t === current ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
     </div>
     <main>
-      <${Takeover} state=${state} />
+      ${state.room.closed && html`<div class="card solid" style="margin-bottom:18px"><h3 style="margin:0">This room is <em>closed</em></h3>
+        <p class="cap" style="margin:4px 0 0">The host closed it. Squads, results and records stay readable; nothing more will be played.</p></div>`}
+      ${!state.room.closed && html`<${Takeover} state=${state} />`}
       ${current === 'Lobby' && html`<${Lobby} ...${ctx} />`}
       ${current === 'Auction' && html`<${Auction} ...${ctx} />`}
       ${current === 'Squads' && html`<${Squads} ...${ctx} />`}
@@ -459,7 +462,7 @@ function FranchiseForm({ state }) {
 }
 
 const SETTING_FIELDS = [
-  ['pool', 'Player pool', 'select', [['next', 'Next season'], ['legends', 'Legends']]],
+  ['pool', 'Player pool', 'select', [['next', 'Next season'], ['mini2027', '2027 mini auction (official list)'], ['legends', 'Legends']]],
   ['auction_type', 'Auction rules', 'select', [['mega', 'Mega: right-to-match cards'], ['mini', 'Mini: overseas pay capped at ₹18 cr']]],
   ['rtm_cards', 'Right-to-match cards', 'int'],
   ['purse', 'Purse (crore)', 'crore'], ['squad_min', 'Smallest squad', 'int'], ['squad_max', 'Largest squad', 'int'],
@@ -527,7 +530,7 @@ function Lobby({ state }) {
   const free = state.room.settings.max_franchises - state.franchises.length;
   return html`
     <div class="row between" style="margin-bottom:18px">
-      <div><div class="eyebrow">${state.room.pool_label} pool · ${state.room.settings.auction_type === 'mini' ? 'Mini' : 'Mega'} auction</div>
+      <div><div class="eyebrow">${state.room.settings.pool === 'mini2027' ? 'The official 2027 list · each side starts with its retained players and purse' : `${state.room.pool_label} pool · ${state.room.settings.auction_type === 'mini' ? 'Mini' : 'Mega'} auction`}</div>
         <h1>The <em>lobby</em></h1><p class="mut">${state.franchises.length} of ${state.room.settings.max_franchises} sides. The host starts the auction when everyone is in.</p></div>
       ${host && html`<div class="row">
         ${free > 0 && html`<button class="btn" onClick=${() => send('fill_ai')}>Fill ${free} place${free === 1 ? '' : 's'} with AI</button>`}
@@ -570,6 +573,9 @@ function Lobby({ state }) {
 
 function PlayerFacts({ p, showValue = true }) {
   if (!p) return null;
+  if (p.new) return html`<div class="stack"><div class="row small mut"><span class="tag">${ROLE[p.role]}</span>
+      <span class=${`tag ${p.overseas ? 'blue' : ''}`}>${p.country || ''}</span>${p.set ? html`<span class="tag">${p.set}</span>` : null}</div>
+    <p class="mut small">No T20 record in our data. In matches he plays as a typical player of the league in his role.</p></div>`;
   const r = p.records || {};
   const bat = r.bat, bowl = r.bowl, last = r.latest || {};
   return html`<div class="stack">
@@ -629,6 +635,8 @@ function activityText(e, state) {
     case 'franchise': return `${e.who} is ${e.identity?.name}`;
     case 'add_ai': return `${e.name} joined as an AI manager`;
     case 'auction_start': return 'The auction has started';
+    case 'room_closed': return 'The host closed the room';
+    case 'takeover': return `${e.who} took over ${e.name}`;
     case 'lot': return `${e.player} is up, base ${money(e.base)}`;
     case 'bid': return `${F(e.franchise)} bid ${money(e.amount)} for ${e.player}`;
     case 'sold': return `${e.player} sold to ${F(e.franchise)} for ${money(e.price)}${e.rtm ? ' with a right-to-match card' : ''}${e.fee < e.price ? `; the player is paid ${money(e.fee)}, the rest goes to the welfare fund` : ''}`;
@@ -732,7 +740,7 @@ function Auction({ state, pool }) {
       <div class="row"><h1 style="margin:0">Live <em>auction</em></h1><span class=${`tag ${a.status === 'running' ? 'red' : ''}`}>${statusText}</span>
         <span class="tag">${s.auction_type === 'mini' ? 'Mini auction rules' : 'Mega auction rules'}</span>
         <span class="cap">${a.round === 'accelerated' ? 'Accelerated round · ' : lot ? `${lot.set} · ` : ''}${a.queue_left} left · ${Object.keys(a.sold).length} sold · ${a.unsold.length} unsold</span></div>
-      ${host && state.room.phase === 'auction' && html`<div class="row">
+      ${host && state.room.phase === 'auction' && !state.room.closed && html`<div class="row">
         ${a.status === 'running' && html`<button class="btn small" onClick=${() => send('pause')}>Pause</button>`}
         ${a.status === 'paused' && html`<button class="btn small" onClick=${() => send('resume')}>Resume</button>`}
         ${lot && !lot.leader && html`<button class="btn small" onClick=${() => send('skip')}>Skip player</button>`}
@@ -753,7 +761,7 @@ function Auction({ state, pool }) {
                 <div style="min-width:0">
                   <div class="row small"><span class="tag">${ROLE[p.role]}</span><span class=${`tag ${p.overseas ? 'blue' : ''}`}>${p.country || 'country not recorded'}</span>
                     ${s.helpers && me && html`<button class=${`star ${watch.has(p.name) ? 'on' : ''}`} onClick=${() => toggleWatch(p.name)} title="Watchlist">★</button>`}</div>
-                  <h2 class="lot-name" style="margin-top:6px">${p.name}</h2>
+                  <h2 class="lot-name" style="margin-top:6px">${p.official_name || p.name}</h2>
                   <div class="cap">Lot ${lot.number} · base ${money(lot.base)}${p.last_team ? '' : ''}</div>
                 </div>
               </div>
@@ -779,7 +787,7 @@ function Auction({ state, pool }) {
         <div class="card">
           <div class="tabs" style="margin-bottom:12px">${['Activity', 'Squad', 'Teams', 'Settings'].map(t => html`<button class=${`tab ${t === tab ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
           ${tab === 'Activity' && html`<${Activity} state=${state} />`}
-          ${tab === 'Squad' && (me ? html`<table class="small"><tr><th>Player</th><th>Role</th><th class="n">Price</th></tr>${me.players.map(x => html`<tr><td>${x.name}</td><td>${ROLE[pool.byName[x.name]?.role]}</td><td class="n">${money(x.price)}</td></tr>`)}</table>${me.players.length === 0 && html`<p class="mut">No players yet.</p>`}` : html`<p class="mut">Watching.</p>`)}
+          ${tab === 'Squad' && (me ? html`<table class="small"><tr><th>Player</th><th>Role</th><th class="n">Price</th></tr>${me.players.map(x => html`<tr><td>${pool.byName[x.name]?.official_name || x.name}${x.retained ? html` <span class="tag">kept</span>` : null}</td><td>${ROLE[pool.byName[x.name]?.role]}</td><td class="n">${money(x.price)}</td></tr>`)}</table>${me.players.length === 0 && html`<p class="mut">No players yet.</p>`}` : html`<p class="mut">Watching.</p>`)}
           ${tab === 'Teams' && html`<div class="strip">${state.franchises.map(f => html`<div class=${`fcard ${lot && lot.leader === f.id ? 'lead' : ''}`}>
             <${Emblem} f=${f} /><div class="meta"><div class="name">${f.name}${f.id === state.you.franchise ? ' (you)' : ''}</div>
             <div class="cap mono">${money(f.purse)} · ${f.size}/${s.squad_max} · ${f.overseas} os${f.rtm_left ? ` · ${f.rtm_left} rtm` : ''}</div></div></div>`)}</div>`}

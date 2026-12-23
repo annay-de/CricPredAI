@@ -57,3 +57,20 @@ python context_data.py --zip <ipl_male_json.zip>
 ```
 
 Then follow "Retraining" in the top-level README.
+
+## IPL 2027 mini auction (official list)
+
+`ipl2027_auction_list.csv` (the official list: number, set, base price,
+origin, result), `ipl2027_retained.csv` (each team's players kept going into
+the auction, with prices) and `ipl2027_purses.csv` (each team's purse going
+in) come from the IPL auction dataset by iplt20players.com, version 1
+(17 December 2026), licensed CC BY 4.0: https://iplt20players.com/data
+(DOI 10.5281/zenodo.25362035). Match figures in that dataset are from
+Cricsheet (ODC-BY). Rebuild with `python -m auction.tools.ipl2027_data DIR`,
+where DIR holds the dataset's players.csv and the site's 2027 auction pages.
+
+Players are matched to the model's names by Cricsheet ID only; 96 of the
+296 listed players and 173 of the 181 retained ones match. The rest (mostly
+uncapped) have no T20 record in our data and play as a typical player of
+the league in their role. `python -m auction.pool_2027` builds
+`artifacts/auction/pool_mini2027.json` from these files.
