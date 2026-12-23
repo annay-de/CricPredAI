@@ -167,6 +167,13 @@ tr.click:hover td { background: rgba(218,210,200,0.04); }
 .teamtile:disabled { cursor: default; opacity: 0.85; }
 .teamtile .who { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .teamtile .who.ai { color: var(--blu-l); }
+.teamtile .tname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teamtile.own { justify-content: center; border-style: dashed; color: var(--mut); }
+.teamtile.own .plus { font-size: 26px; line-height: 1; color: var(--ink); }
+.teamtile.own.on { border-style: solid; color: var(--ink); }
+.mode:disabled { opacity: 0.45; cursor: not-allowed; }
+.teamform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
+@media (max-width: 700px) { .teamform { grid-template-columns: minmax(0, 1fr); } }
 
 /* home: steps, modes, open rooms */
 .wizard { max-width: 860px; margin: 0 auto; }

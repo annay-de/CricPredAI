@@ -45,11 +45,11 @@ const pct = v => `${Math.round(100 * v)}%`;
 function Emblem({ f, lg, size }) {
   if (!f) return null;
   const px = size || (lg ? 64 : 36);
-  const spec = f.crest || (f.ipl && IPL_CRESTS[f.ipl] ? presetNamed(IPL_CRESTS[f.ipl]) : fallbackSpec(f));
+  const spec = f.crest || (f.ipl && IPL_SPECS[f.ipl] ? iplCrest(f.ipl) : fallbackSpec(f));
   return html`<span class="crest-wrap" style=${`width:${px}px;height:${px * 126 / 134}px`}><${Crest} spec=${spec} size=${px} title=${f.name} /></span>`;
 }
 
-const CATS = [['all', 'All'], ['lion tiger cat panther lynx sabre', 'Big cats'], ['wolf fox bear bull bison boar stag elephant horse gorilla ape', 'Wild'],
+const CATS = [['all', 'All'], ['ipl', 'IPL sides'], ['lion tiger cat panther lynx sabre', 'Big cats'], ['wolf fox bear bull bison boar stag elephant horse gorilla ape', 'Wild'],
   ['bird eagle hawk falcon crow raven owl rooster phoenix', 'Birds'], ['sea shark dolphin octopus wave anchor trident', 'Sea'],
   ['dragon griffin pegasus unicorn hydra wings', 'Mythic'], ['crown king royal sword knight spear axe helmet warrior fist titan', 'Royal and arms'],
   ['sun fire flame lightning thunder storm tornado star chakra lotus torch feather', 'Elements'], ['cricket bat trophy', 'Cricket']];
@@ -61,14 +61,15 @@ function Swatches({ value, onPick }) {
 }
 
 function LogoPicker({ crest, name, onChange }) {
+  const ALL_PRESETS = [...TEAM_PRESETS, ...PRESETS];
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('Presets');
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
   const [iconCat, setIconCat] = useState(ICON_CATS[0]);
   const spec = crest || PRESETS[0].spec;
-  const preset = PRESETS.find(p => JSON.stringify(p.spec) === JSON.stringify(spec));
-  const shown = useMemo(() => PRESETS.filter(p => (cat === 'all' || cat.split(' ').some(t => p.tags.includes(t)))
+  const preset = ALL_PRESETS.find(p => JSON.stringify(p.spec) === JSON.stringify(spec));
+  const shown = useMemo(() => ALL_PRESETS.filter(p => (cat === 'all' || cat.split(' ').some(t => p.tags.includes(t)))
     && (!q || `${p.name} ${p.tags}`.toLowerCase().includes(q.toLowerCase()))), [cat, q]);
   const set = (k, v) => onChange({ ...spec, [k]: v });
   const setColour = (i, v) => { const c = [...spec.c]; c[i] = v; onChange({ ...spec, c }); };
@@ -96,7 +97,7 @@ function LogoPicker({ crest, name, onChange }) {
         <div class="preset-grid">${shown.map(p => html`<button class=${`preset ${preset && preset.id === p.id ? 'on' : ''}`} onClick=${() => onChange(p.spec)} title=${p.name}>
           <${Crest} spec=${p.spec} size=${68} title=${p.name} /><span>${p.name}</span></button>`)}</div>
         ${shown.length === 0 && html`<p class="mut">No crest matches that.</p>`}
-        <p class="cap">${PRESETS.length} presets. Pick one, then fine-tune it under Make your own.</p>`
+        <p class="cap">${ALL_PRESETS.length} presets. Pick one, then fine-tune it under Make your own.</p>`
       : html`<div class="builder">
         <div class="builder-preview"><${Crest} spec=${spec} size=${180} /></div>
         <div class="stack builder-controls">
@@ -114,10 +115,23 @@ function LogoPicker({ crest, name, onChange }) {
   </div>`;
 }
 
-const IPL_CRESTS = { 'Chennai Super Kings': 'Yellow Thunder', 'Mumbai Indians': 'Golden Eagles', 'Royal Challengers Bengaluru': 'Crimson Lions',
-  'Kolkata Knight Riders': 'Purple Reign', 'Sunrisers Hyderabad': 'Orange Army', 'Rajasthan Royals': 'Unicorns', 'Delhi Capitals': 'Blue Thunder',
-  'Punjab Kings': 'Red Storm', 'Gujarat Titans': 'Teal Titans', 'Lucknow Super Giants': 'Teal Hawks' };
-const presetNamed = n => (PRESETS.find(p => p.name === n) || PRESETS[0]).spec;
+// Crests for the ten IPL sides: each team's colours and motif, drawn in our
+// own flat style. Not the official logos, which belong to the franchises.
+const T = (s, p, c, e, ec, b = 'thin') => ({ s, p, c, e, ec, o: 'none', oc: '#f2b705', b });
+const IPL_SPECS = {
+  'Chennai Super Kings': T('roundel', 'solid', ['#F9CD05', '#0A4595', '#0A4595'], 'lion', '#0A4595'),
+  'Mumbai Indians': T('heater', 'solid', ['#004BA0', '#D1AB3E', '#D1AB3E'], 'chakram', '#D1AB3E'),
+  'Royal Challengers Bengaluru': T('heater', 'split', ['#2B2A29', '#D11D26', '#C9A34E'], 'lion', '#C9A34E', 'double'),
+  'Kolkata Knight Riders': T('heater', 'solid', ['#3A225D', '#B3A123', '#B3A123'], 'spartan-helmet', '#D4BE3A'),
+  'Sunrisers Hyderabad': T('roundel', 'ring', ['#FF822A', '#1A1A1A', '#1A1A1A'], 'eagle-head', '#1A1A1A'),
+  'Rajasthan Royals': T('heater', 'fade', ['#EA1A85', '#254AA5', '#F6C744'], 'imperial-crown', '#F6C744'),
+  'Delhi Capitals': T('roundel', 'solid', ['#17479E', '#EF1B23', '#EF1B23'], 'tiger-head', '#F6F4EF'),
+  'Punjab Kings': T('heater', 'solid', ['#DD1F2D', '#D7D7D7', '#D7D7D7'], 'lion', '#D7D7D7'),
+  'Gujarat Titans': T('diamond', 'solid', ['#1B2133', '#DBBE6E', '#DBBE6E'], 'polar-star', '#DBBE6E'),
+  'Lucknow Super Giants': T('pentagon', 'band', ['#0057E2', '#F28B00', '#F6F4EF'], 'steelwing-emblem', '#F6F4EF'),
+};
+const iplCrest = n => (IPL_SPECS[n] ? { ...IPL_SPECS[n], c: [...IPL_SPECS[n].c] } : PRESETS[0].spec);
+const TEAM_PRESETS = Object.entries(IPL_SPECS).map(([n, spec], i) => ({ id: `t${i + 1}`, name: n, tags: 'ipl team', spec }));
 
 // ---------------------------------------------------------------- connection
 
@@ -173,31 +187,38 @@ const MODES = [
 ];
 
 // The identity someone picked on the home page, applied once they are in the room.
-function pendingIdentity(t, grounds) {
+function pendingIdentity(t, name, short, crest) {
   if (!t) return null;
-  const crest = presetNamed(IPL_CRESTS[t.name]);
-  return { name: t.name, short: t.short, colours: [crest.c[0], crest.c[1]], crest, home: t.home, ipl: t.name };
+  return { name: name.trim(), short: short.trim(), colours: [crest.c[0], crest.c[1]], crest, home: t.home, ipl: t.own ? null : t.name };
 }
 
 // 'Royal Challengers Bengaluru' -> 'Bengaluru', 'Mumbai Indians' -> 'Mumbai'
 const cityOf = n => (/^(Royal|Sunrisers)/.test(n) ? n.split(' ').slice(-1)[0] : n.split(' ')[0]);
 
-function TeamGrid({ identities, value, onPick, claimed = {} }) {
+function TeamGrid({ identities, value, onPick, claimed = {}, onOwn, own }) {
   return html`<div class="teamgrid">${identities.map(t => {
     const who = claimed[t.name];
-    const crest = presetNamed(IPL_CRESTS[t.name]);
-    return html`<button class=${`teamtile ${value === t.name ? 'on' : ''}`} disabled=${!!who && !who.ai && value !== t.name} onClick=${() => onPick(t, who)}>
+    // a claimed side shows the name and logo its owner gave it
+    const f = who && who.f;
+    const crest = (f && f.crest) || iplCrest(t.name);
+    const label = f && f.name !== t.name ? f.name : cityOf(t.name);
+    return html`<button class=${`teamtile ${value === t.name ? 'on' : ''}`} disabled=${!!who && !who.ai && value !== t.name} title=${t.name} onClick=${() => onPick(t, who)}>
       <${Crest} spec=${crest} size=${40} />
-      <span>${cityOf(t.name)}</span>
+      <span class="tname">${label}</span>
       ${who ? html`<span class=${`who ${who.ai ? 'ai' : ''}`}>${who.ai ? 'AI' : who.name}</span>` : null}
     </button>`;
-  })}</div>`;
+  })}
+  ${onOwn && html`<button class=${`teamtile own ${own ? 'on' : ''}`} onClick=${onOwn}><span class="plus">+</span><span>Make your own</span></button>`}
+  </div>`;
 }
 
 function Home() {
   const [name, setName] = useState(store.get('cpa_name', ''));
   const [step, setStep] = useState(store.get('cpa_name', '') ? 1 : 0);
   const [team, setTeam] = useState(null);
+  const [teamName, setTeamName] = useState('');
+  const [short, setShort] = useState('');
+  const [crest, setCrest] = useState(PRESETS[0].spec);
   const [mode, setMode] = useState('mega');
   const [visibility, setVisibility] = useState('private');
   const [identities, setIdentities] = useState([]);
@@ -215,7 +236,7 @@ function Home() {
   const chosen = MODES.find(m => m.id === mode);
   const remember = code => {
     store.set('cpa_name', name.trim());
-    if (team) sessionStorage.setItem(`cpa_pick_${code}`, JSON.stringify(pendingIdentity(team)));
+    if (team && teamName.trim()) sessionStorage.setItem(`cpa_pick_${code}`, JSON.stringify(pendingIdentity(team, teamName, short, crest)));
   };
   async function create() {
     if (!name.trim()) { setStep(0); return toast('Add your name first', true); }
@@ -233,6 +254,9 @@ function Home() {
     remember(c);
     location.href = `${BASE}/r/${c}`;
   }
+  const pickTeam = t => { setTeam(t); setTeamName(t.name); setShort(t.short); setCrest(iplCrest(t.name)); };
+  const pickOwn = () => { setTeam({ own: true }); setTeamName(''); setShort(''); setCrest(PRESETS[0].spec); if (mode === 'mini2027') setMode('mega'); };
+  const own = !!(team && team.own);
   const waiting = open.rooms.filter(r => r.phase === 'lobby' && r.pool === chosen.pool && (chosen.pool === 'mini2027' || r.auction_type === chosen.type));
   return html`<main>
     <div class="hero">
@@ -249,14 +273,23 @@ function Home() {
       </div>`}
       ${step === 1 && html`<div class="stack">
         <div class="row between"><h2 style="margin:0">Pick your <em>team</em></h2><button class="link" onClick=${() => setStep(0)}>${name} · change</button></div>
-        <${TeamGrid} identities=${identities} value=${team && team.name} onPick=${t => setTeam(t)} />
-        <p class="cap">An IPL side holds right-to-match cards for its former players in a mega auction. You can also make your own franchise, crest and all, in the room.</p>
-        <div class="row"><button class="btn primary" onClick=${() => setStep(2)}>${team ? `Next: play as ${team.short}` : 'Next: make my own in the room'}</button></div>
+        <${TeamGrid} identities=${identities} value=${team && team.name} onPick=${pickTeam} onOwn=${pickOwn} own=${own} />
+        ${team && html`<div class="teamform">
+          <div class="fields">
+            <div class="field"><label>Team name</label><input value=${teamName} maxlength="32" placeholder="Call your side anything" onInput=${e => setTeamName(e.target.value)} /></div>
+            <div class="field"><label>Short name</label><input value=${short} maxlength="4" placeholder=${teamName.trim().slice(0, 3).toUpperCase() || 'ABC'} onInput=${e => setShort(e.target.value.toUpperCase())} /></div>
+          </div>
+          <${LogoPicker} crest=${crest} name=${teamName} onChange=${setCrest} />
+        </div>`}
+        <p class="cap">${own ? 'A side of your own starts with no right-to-match cards and cannot play the 2027 mini auction.'
+          : team ? `Whatever you call it, you play as ${team.short}: its right-to-match cards in a mega auction, its retained players in the 2027 mini auction.`
+          : 'Pick an IPL side or make your own. You can also choose in the room.'}</p>
+        <div class="row"><button class="btn primary" disabled=${team && !teamName.trim()} onClick=${() => setStep(2)}>${team ? `Next: play as ${teamName.trim() || '…'}` : 'Next: choose in the room'}</button></div>
       </div>`}
       ${step === 2 && html`<div class="stack">
         <div class="row between"><h2 style="margin:0">Pick the <em>auction</em></h2><button class="link" onClick=${() => setStep(1)}>Back</button></div>
-        <div class="modes">${MODES.map(m => html`<button class=${`mode ${mode === m.id ? 'on' : ''}`} onClick=${() => { setMode(m.id); setStep(3); }}>
-          <div class="t">${m.title}</div><div class="d">${m.text}</div><div class="f">${m.foot}</div></button>`)}</div>
+        <div class="modes">${MODES.map(m => { const off = own && m.id === 'mini2027'; return html`<button class=${`mode ${mode === m.id ? 'on' : ''}`} disabled=${off} onClick=${() => { setMode(m.id); setStep(3); }}>
+          <div class="t">${m.title}</div><div class="d">${m.text}</div><div class="f">${off ? 'Needs one of the ten IPL sides' : m.foot}</div></button>`; })}</div>
       </div>`}
       ${step === 3 && html`<div class="stack">
         <div class="row between"><h2 style="margin:0">Who can <em>join</em>?</h2><button class="link" onClick=${() => setStep(2)}>Back</button></div>
@@ -319,8 +352,12 @@ function RoomApp({ code }) {
     if (!raw) return;
     sessionStorage.removeItem(key);
     const pick = JSON.parse(raw);
-    const held = state.franchises.find(f => f.ipl === pick.ipl);
-    if (held) { if (held.ai && !held.owner) send('takeover', { franchise: held.id }); else toast(`${pick.name} is taken; pick another side`, true); return; }
+    const held = pick.ipl && state.franchises.find(f => f.ipl === pick.ipl);
+    if (held) {
+      if (held.ai && !held.owner) send('takeover', { franchise: held.id }).then(ok => ok && send('franchise', { identity: { ...pick, home: held.home } }));
+      else toast(`${pick.ipl} is taken; pick another side`, true);
+      return;
+    }
     const taken = new Set(state.franchises.map(f => f.home));
     if (!state.grounds.includes(pick.home) || (taken.has(pick.home) && !state.room.settings.share_grounds)) pick.home = state.grounds.find(g => !taken.has(g)) || state.grounds[0];
     send('franchise', { identity: pick });
@@ -434,11 +471,11 @@ const fname = (state, id) => (fby(state, id) || {}).name || id;
 
 function FranchiseForm({ state }) {
   const mine = fby(state, state.you.franchise);
-  const [form, setForm] = useState(() => mine ? { ...mine, crest: mine.crest || (mine.ipl && IPL_CRESTS[mine.ipl] ? presetNamed(IPL_CRESTS[mine.ipl]) : fallbackSpec(mine)) } : { name: '', short: '', colours: [PRESETS[0].spec.c[0], PRESETS[0].spec.c[1]], crest: PRESETS[0].spec, home: state.grounds[0] });
+  const [form, setForm] = useState(() => mine ? { ...mine, crest: mine.crest || (mine.ipl && IPL_SPECS[mine.ipl] ? iplCrest(mine.ipl) : fallbackSpec(mine)) } : { name: '', short: '', colours: [PRESETS[0].spec.c[0], PRESETS[0].spec.c[1]], crest: PRESETS[0].spec, home: state.grounds[0] });
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const taken = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.home));
   const takenIpl = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.ipl));
-  const pickIpl = t => setForm(f => { const crest = presetNamed(IPL_CRESTS[t.name]); return { ...f, name: t.name, short: t.short, colours: [crest.c[0], crest.c[1]], crest, home: t.home || f.home, ipl: t.name }; });
+  const pickIpl = t => setForm(f => { const crest = iplCrest(t.name); return { ...f, name: t.name, short: t.short, colours: [crest.c[0], crest.c[1]], crest, home: t.home || f.home, ipl: t.name }; });
   return html`<div class="stack">
     <div class="field"><label>Play as an IPL team, or make your own below</label><div class="row">
       ${state.identities.map(t => html`<button class=${`btn small ${form.ipl === t.name ? 'blue' : ''}`} disabled=${takenIpl.has(t.name)} onClick=${() => pickIpl(t)}>${t.short}</button>`)}
@@ -513,7 +550,7 @@ function Lobby({ state }) {
   const link = `${location.origin}${BASE}/r/${state.room.code}`;
   const mine = fby(state, state.you.franchise);
   const claimed = {};
-  state.franchises.forEach(f => { if (f.ipl) claimed[f.ipl] = { ai: f.ai && !f.owner, id: f.id, name: (state.members.find(m => m.id === f.owner) || {}).name || '' }; });
+  state.franchises.forEach(f => { if (f.ipl) claimed[f.ipl] = { ai: f.ai && !f.owner, id: f.id, f, name: (state.members.find(m => m.id === f.owner) || {}).name || '' }; });
   const pick = (t, who) => {
     if (state.you.spectator) return toast('You are watching this room', true);
     if (who && who.ai) { if (mine) return toast('You already run a franchise', true); return send('takeover', { franchise: who.id }); }
@@ -558,8 +595,8 @@ function Lobby({ state }) {
         <${TeamGrid} identities=${state.identities} value=${mine && mine.ipl} onPick=${pick} claimed=${claimed} />
         ${state.franchises.filter(f => !f.ipl).length ? html`<div class="strip">${state.franchises.filter(f => !f.ipl).map(f => html`<div class="fcard"><${Emblem} f=${f} />
           <div class="meta grow"><div class="name">${f.name}</div><div class="cap">${f.home}</div></div></div>`)}</div>` : null}
-        ${host && html`<div class="strip">${state.franchises.map(f => html`<div class="fcard"><${Emblem} f=${f} /><div class="meta grow"><div class="name">${f.short}</div>
-          <div class="cap">${f.ai ? `AI, ${f.level}` : (state.members.find(m => m.id === f.owner) || {}).name}</div></div>
+        ${host && html`<div class="strip">${state.franchises.map(f => html`<div class="fcard"><${Emblem} f=${f} /><div class="meta grow"><div class="name">${f.name}</div>
+          <div class="cap">${f.short} · ${f.ai ? `AI, ${f.level}` : (state.members.find(m => m.id === f.owner) || {}).name}</div></div>
           <button class="icon" title="Remove" onClick=${() => send('remove_franchise', { franchise: f.id })}>×</button></div>`)}</div>`}
       </div>
     </div>

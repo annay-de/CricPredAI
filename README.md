@@ -372,17 +372,24 @@ simulated ball by ball by this engine.
 
 ### Team logos
 
-Each franchise picks a crest from 94 presets or makes its own: 14 shield
-shapes, 12 patterns, 75 emblems (big cats, wolves, crows, eagles, cobras,
-dragons, crowns, tridents, lightning, chakra, cricket bats and more), 12
-ornaments (wings, laurels, lightning, crown, chakra, rays, flames, stars,
-crossed bats or swords, tridents), four borders and any of 24 colours for the
-field, second colour, trim, emblem and ornament. A crest is a small spec drawn
+Each franchise picks a crest from 104 presets or makes its own: 14 shapes,
+12 patterns, 75 emblems (big cats, wolves, crows, eagles, cobras, dragons,
+crowns, tridents, lightning, chakra, cricket bats and more), four keylines and
+any of 24 colours for the field, second colour, trim and emblem. Crests are
+flat: no shine, gold trim or ornaments; older crests with ornaments still load.
+
+On the home page, the team step offers the ten IPL sides and Make your own.
+Whichever you pick, you name it, give it a short name and choose or make its
+logo there, before the room exists. A renamed IPL side still plays as that
+side: its right-to-match cards in a mega auction, its retained players in the
+2027 mini auction. A side of your own cannot play the 2027 mini auction. A crest is a small spec drawn
 as SVG in the browser (`auction/static/crest.js`), so it is instant, sharp at
 any size and costs nothing to make. Emblem art: [Game-icons](https://game-icons.net)
 by Lorc, Delapouite and contributors, CC BY 3.0 (see `auction/static/THIRD_PARTY.md`).
-Teams playing as an IPL side get an original crest in that side's colours; no
-IPL or team marks are used.
+The ten IPL sides have their own presets that follow each team's colours and
+motif (Chennai's yellow and blue lion, Kolkata's purple and gold helmet,
+Mumbai's blue and gold chakra and so on), drawn in the same flat style. They
+are not copies of the official logos, which belong to the franchises.
 
 ### IPL rules used
 
