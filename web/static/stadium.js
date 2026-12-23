@@ -7,7 +7,7 @@
 import * as THREE from '/static/vendor/three.module.min.js';
 
 const CLEAR = location.search.includes('stadium=clear');  // tuning: no glass
-const BLUE = new THREE.Color('#1e4fd8'), NAVY = new THREE.Color('#0b1650'), GOLD = new THREE.Color('#e3b24f');
+const BLUE = new THREE.Color('#3d5afe'), NAVY = new THREE.Color('#10142b'), GOLD = new THREE.Color('#ff8a1e');
 
 function radialTexture(stops) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -30,7 +30,7 @@ function lampTexture() {
 
 function buildScene() {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x1b1452, 0.0032);
+  scene.fog = new THREE.FogExp2(0x12142a, 0.0032);
 
   // sky: deep navy above, violet and magenta haze at the rim
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
@@ -40,8 +40,8 @@ function buildScene() {
       float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
       void main(){
         float y = clamp(v.y, 0.0, 1.0);
-        vec3 col = mix(vec3(0.30, 0.13, 0.48), vec3(0.03, 0.035, 0.14), pow(y, 0.45));
-        col += vec3(0.20, 0.06, 0.22) * exp(-y * 9.0);
+        vec3 col = mix(vec3(0.14, 0.12, 0.34), vec3(0.02, 0.025, 0.05), pow(y, 0.45));
+        col += vec3(0.26, 0.05, 0.18) * exp(-y * 9.0);
         vec3 cell = floor(v * 260.0);
         float s = step(0.9965, h(cell)) * smoothstep(0.15, 0.6, y);
         gl_FragColor = vec4(col + s * 0.55, 1.0);
@@ -85,7 +85,7 @@ function buildScene() {
     fragmentShader: `uniform float t; varying vec2 vUv;
       void main(){
         float x = fract(vUv.x * 14.0 - t * 0.08);
-        vec3 blue = vec3(0.12, 0.31, 0.85), gold = vec3(0.89, 0.70, 0.31), white = vec3(0.95);
+        vec3 blue = vec3(0.24, 0.35, 1.0), gold = vec3(1.0, 0.54, 0.12), white = vec3(0.96, 0.97, 1.0);
         vec3 col = x < 0.55 ? blue : (x < 0.9 ? gold : white);
         col *= 1.1 + 0.25 * sin(vUv.x * 600.0);
         gl_FragColor = vec4(col * 1.25, 1.0);
@@ -96,7 +96,7 @@ function buildScene() {
   // the bowl: lower and upper tiers with a concourse between, a roof above
   const profile = [[76, 0], [76, 1.6], [79, 2.2], [103, 21], [105, 21.5], [105, 25], [108, 26], [131, 47], [133, 48], [133, 40], [76, -1]]
     .map(([r, y]) => new THREE.Vector2(r, y));
-  const standMat = new THREE.MeshStandardMaterial({ color: 0x1a2258, roughness: 0.9, metalness: 0.0, side: THREE.DoubleSide });
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x161a2e, roughness: 0.9, metalness: 0.0, side: THREE.DoubleSide });
   scene.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 160), standMat));
   const roof = new THREE.Mesh(new THREE.LatheGeometry([[126, 58], [142, 61], [142, 62], [126, 59]].map(([r, y]) => new THREE.Vector2(r, y)), 160),
     new THREE.MeshStandardMaterial({ color: 0x0b0f2c, roughness: 0.6, side: THREE.DoubleSide }));
@@ -106,7 +106,7 @@ function buildScene() {
 
   // the crowd: a point on every seat, mostly blue, some gold and white, phone flashes
   const N = 52000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), seed = new Float32Array(N);
-  const palette = [[BLUE, 0.55], [NAVY.clone().lerp(BLUE, 0.5), 0.15], [GOLD, 0.14], [new THREE.Color('#f2efe6'), 0.1], [new THREE.Color('#c04fd0'), 0.06]];
+  const palette = [[BLUE, 0.55], [NAVY.clone().lerp(BLUE, 0.5), 0.15], [GOLD, 0.14], [new THREE.Color('#f5f7ff'), 0.1], [new THREE.Color('#ff2fa3'), 0.06]];
   for (let i = 0; i < N; i++) {
     const upper = Math.random() < 0.48;
     const k = Math.random();
@@ -203,7 +203,7 @@ const GLASS_FRAG = `
     c *= 1.0 - 0.20 * smoothstep(0.06, 0.0, local) - 0.20 * smoothstep(0.94, 1.0, local);
     // fine grain and a cool tint, like etched glass
     c += (h(frag + t) - 0.5) * 0.03;
-    c = mix(c, vec3(0.07, 0.08, 0.24), 0.10);
+    c = mix(c, vec3(0.03, 0.035, 0.07), 0.12);
     gl_FragColor = vec4(c, 1.0);
   }`;
 

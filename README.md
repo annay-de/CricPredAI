@@ -210,12 +210,12 @@ effect in player matchups was inverted.
 
 ## Design
 
-- Palette: royal blue #1E4FD8, navy #0B1650 and gold #E3B24F (gold-light #F4D58A) on a deep violet ground, with ink #F5F2EA for text. Team A is gold, team B royal blue, wickets magenta.
-- Behind every page: a moving halftone screen (`web/static/halftone.js`), a navy-to-violet gradient with a magenta glow seen through a dot grid, drifting slowly and following the pointer. WebGL at half resolution, at most 30 frames a second, only while the page is visible; a still frame for reduced motion or software-only graphics.
-- The landing is a night match at a full stadium, rendered live with three.js (`web/static/stadium.js`): two tiers of crowd with phone flashes and a slow wave, floodlight towers with light falling onto the ground, scrolling LED boards, a striped outfield. It is seen through fluted frosted glass, a shader pass over a small render, so the blur is cheap. The wordmark sits over it, and as you scroll the site rises over the stadium as a sheet with rounded top corners while the stadium fades away. A still frame (`static/stadium_poster.webp`) shows before it loads and where WebGL2 is missing.
-- Type: Work Sans for words and numbers, Instrument Serif italic for accent words in headings, JetBrains Mono in tables. Weights 300–400; the wordmark is 600.
-- Rounded glass cards, pill buttons, tabs and navigation. Section headings carry a small eyebrow pill above a large sans heading with a serif italic accent.
-- The auction uses the same system (`auction/static/style.css`).
+- Main site palette (DSGN.HOUSE): Void Black #06070A, Electric Cobalt #3D5AFE, Synth Magenta #FF2FA3, Toxic Amber #FF8A1E, Titanium Fog #AEB6C2, Holographic Pearl #F5F7FF. Team A is amber, team B light cobalt, wickets magenta.
+- Auction palette: Yale Blue #0F3B59, Cool Steel #7D929E, Dust Grey #DBD4CC, Goldenrod #DBA12C, Dark Coffee #3E251E. Flat surfaces, thin lines and solid buttons; no glass, glows or gradients (`auction/static/style.css`).
+- Type: Work Sans only, as on aalok-thakkar.github.io, with tabular figures for numbers. Weights 300–400; the wordmark is 600. Sentence case.
+- Behind every main-site page: a moving halftone screen (`web/static/halftone.js`), void black with a cobalt body and a magenta glow seen through a dot grid, drifting slowly and following the pointer. WebGL at half resolution, at most 30 frames a second, only while the page is visible; a still frame for reduced motion or software-only graphics.
+- The landing is a night match at a full stadium, rendered live with three.js (`web/static/stadium.js`): two tiers of crowd with phone flashes and a slow wave, floodlight towers with light falling onto the ground, scrolling LED boards, a striped outfield. It is seen through fluted frosted glass, a shader pass over a small render, so the blur is cheap. As you scroll, the site rises over the stadium as a sheet with rounded top corners while the stadium fades away. A still frame (`static/stadium_poster.webp`) shows before it loads and where WebGL2 is missing.
+- Rounded cards, pill buttons, tabs and navigation; section headings carry a small pill above a large heading with coloured accent words.
 - The site's styling lives in `web/static/site.css`; `theme.py` still styles the Streamlit app.
 
 ## Venue

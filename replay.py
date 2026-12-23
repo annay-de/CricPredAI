@@ -74,13 +74,13 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --void:#070A26; --bone:#F5F2EA; --silver:#F5F2EA; --ash:rgba(245,242,234,.66); --dim:rgba(245,242,234,.40); --honey:#E3B24F; --coffee:#101544;
-  --iris:#E3B24F; --saffron:#F4D58A; --verdant:#F4D58A; --magenta:#7FA2FF;
-  --ctrl:rgba(245,242,234,0.16);
-  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --void:#06070A; --bone:#F5F7FF; --silver:#F5F7FF; --ash:rgba(245,247,255,.66); --dim:rgba(245,247,255,.40); --honey:#FF8A1E; --coffee:#0E1120;
+  --iris:#FF8A1E; --saffron:#FFB46B; --verdant:#FFB46B; --magenta:#8C9DFF;
+  --ctrl:rgba(245,247,255,0.16);
+  --mono:"Work Sans",system-ui,sans-serif;
   --disp:"Work Sans",system-ui,sans-serif;
   --sans:"Work Sans",system-ui,sans-serif;
   --t:150ms ease-out;
@@ -90,7 +90,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
 html,body{background:transparent;color:var(--silver);font-family:var(--sans);height:100%}
 .stage{
   position:relative;height:100%;min-height:640px;display:flex;flex-direction:column;
-  background:rgba(9,13,48,0.78);
+  background:rgba(10,12,22,0.80);
   border-radius:24px;
   overflow:hidden;
 }
@@ -150,7 +150,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 .commwrap{display:flex;flex-direction:column;min-height:0;background:transparent}
 .commhead{font:400 10px/1 var(--sans);color:var(--dim);
   padding:12px 12px 8px}
-.comm{flex:1;overflow-y:auto;padding:0 12px 14px;scrollbar-width:thin;scrollbar-color:#1E4FD8 transparent}
+.comm{flex:1;overflow-y:auto;padding:0 12px 14px;scrollbar-width:thin;scrollbar-color:#3D5AFE transparent}
 .centry{padding:7px 0;animation:rise .3s ease-out}
 .centry .cb{font:400 11px/1 var(--mono);font-feature-settings:"tnum" 1,"zero" 0;color:var(--dim);margin-right:9px}
 .centry .ct{font:300 13px/1.5 var(--sans);color:var(--ash)}
@@ -163,7 +163,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 
 /* ---------- flash overlay ---------- */
 .flash{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;
-  pointer-events:none;z-index:5;background:rgba(7,10,38,0.72)}
+  pointer-events:none;z-index:5;background:rgba(6,7,10,0.72)}
 .flash.show{display:flex;animation:flashin .8s ease-out both}
 .flash .fw{font:400 clamp(44px,8vw,76px)/1.1 var(--disp);letter-spacing: 0;color:var(--bone)}
 .flash.wkt .fw{color:var(--bone)}
@@ -174,7 +174,7 @@ html,body{background:transparent;color:var(--silver);font-family:var(--sans);hei
 
 /* ---------- interstitial cards ---------- */
 .card{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;flex-direction:column;
-  background:rgba(7,10,38,0.95);text-align:center;padding:24px}
+  background:rgba(6,7,10,0.95);text-align:center;padding:24px}
 .card.show{display:flex;animation:rise .3s ease-out}
 .card .k{font:400 12px/1 var(--sans);color:var(--saffron);}
 .card .h{font:400 clamp(30px,5vw,52px)/1.1 var(--disp);color:var(--bone);margin:20px 0 14px}
@@ -189,7 +189,7 @@ button{font:400 12px/1 var(--sans);color:var(--ash);
   background:transparent;border:none;border-radius:22.5px;padding:0 18px;height:44px;cursor:pointer;
   transition:color var(--t)}
 button:hover{color:var(--bone)}
-button.primary{background:var(--iris);color:#0a0f33;padding:0 26px}
+button.primary{background:var(--iris);color:#06070A;padding:0 26px}
 button.primary:hover{background:var(--bone);color:var(--void)}
 /* segmented speed control: boxed, sliding violet pill */
 .seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;
@@ -204,7 +204,7 @@ button.primary:hover{background:var(--bone);color:var(--void)}
 .seg button:hover{color:var(--bone)}
 .seg button.on{color:var(--void)}
 .scrub{flex:1;display:flex;align-items:center;gap:12px;min-width:120px}
-.scrub input{flex:1;appearance:none;-webkit-appearance:none;height:2px;background:rgba(245,242,234,0.16);outline:none;cursor:pointer}
+.scrub input{flex:1;appearance:none;-webkit-appearance:none;height:2px;background:rgba(245,247,255,0.16);outline:none;cursor:pointer}
 .scrub input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:14px;height:14px;background:var(--iris);border:none;border-radius:9999px;cursor:pointer}
 .scrub input::-moz-range-thumb{width:14px;height:14px;background:var(--iris);border:none;border-radius:9999px;cursor:pointer}
 .clock{font:400 11px/1 var(--mono);font-feature-settings:"tnum" 1,"zero" 0;color:var(--ash);white-space:nowrap}
@@ -272,8 +272,8 @@ button.primary:hover{background:var(--bone);color:var(--void)}
 <script>
 const M = __PAYLOAD__;
 const TB = M.totalBalls || 120;
-const IRIS="#E3B24F", SILVER="#7FA2FF", WKT="#D35FE0", SIX="#F4D58A", FOUR="#F5F2EA",
-      INK="#F5F2EA", MUT="rgba(245,242,234,0.66)", DIM="rgba(245,242,234,0.4)";
+const IRIS="#FF8A1E", SILVER="#8C9DFF", WKT="#FF2FA3", SIX="#FFB46B", FOUR="#F5F7FF",
+      INK="#F5F7FF", MUT="rgba(245,247,255,0.66)", DIM="rgba(245,247,255,0.4)";
 const TEAMC=[IRIS, SILVER];
 
 /* deterministic picker */
@@ -414,13 +414,13 @@ function drawWorm(cursor){
   const X=b=>padL+(b/TB)*(w-padL-padR);
   const Y=r=>h-padB-(r/maxRuns)*(h-padT-padB);
   /* grid */
-  ctx.strokeStyle="rgba(245,242,234,0.08)";ctx.lineWidth=1;ctx.setLineDash([]);
-  ctx.font="400 10px 'JetBrains Mono',monospace";ctx.fillStyle=DIM;ctx.textAlign="center";
+  ctx.strokeStyle="rgba(245,247,255,0.08)";ctx.lineWidth=1;ctx.setLineDash([]);
+  ctx.font="400 10px 'Work Sans',sans-serif";ctx.fillStyle=DIM;ctx.textAlign="center";
   for(let ov=0;ov<=20;ov+=5){const x=X(ov*6);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,h-padB);ctx.stroke();ctx.fillText(ov+" ov",x,h-9);}
   ctx.textAlign="right";
   for(let r=50;r<maxRuns;r+=50){const y=Y(r);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(String(r),padL-6,y+3);}
   /* phase bands */
-  ctx.fillStyle="rgba(245,242,234,0.025)";
+  ctx.fillStyle="rgba(245,247,255,0.025)";
   ctx.fillRect(X(0),padT,X(36)-X(0),h-padT-padB);
   ctx.fillRect(X(TB*0.75),padT,X(TB)-X(TB*0.75),h-padT-padB);
   /* how far has the cursor advanced in each innings */
@@ -451,7 +451,7 @@ function drawWorm(cursor){
   line(ptsA,na,snapA,TEAMC[0],mode===1);
   if(mode===1) line(ptsB,nb,snapB,TEAMC[1],false);
   /* legend */
-  ctx.textAlign="left";ctx.font="400 10px 'JetBrains Mono',monospace";
+  ctx.textAlign="left";ctx.font="400 10px 'Work Sans',sans-serif";
   ctx.fillStyle=TEAMC[0];ctx.fillRect(padL,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[0].team,padL+13,13);
   const w1=ctx.measureText(M.innings[0].team).width;
   ctx.fillStyle=TEAMC[1];ctx.fillRect(padL+24+w1,6,8,8);ctx.fillStyle=MUT;ctx.fillText(M.innings[1].team,padL+36+w1,13);

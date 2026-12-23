@@ -30,14 +30,14 @@ PALETTE["team_a"] = PALETTE["red"]
 PALETTE["team_b"] = PALETTE["blue_light"]
 PALETTE["wicket"] = PALETTE["yellow"]
 
-# The web site (web/) uses a royal blue, navy and gold palette; charts built
-# for it read these keys through lab_core.
+# The web site (web/) uses the DSGN.HOUSE palette; charts built for it read
+# these keys through lab_core.
 WEB_PALETTE = dict(PALETTE)
 WEB_PALETTE.update({
-    "bg": "#070A26", "surface": "#101544", "ink": "#F5F2EA",
-    "muted": "rgba(245,242,234,0.66)", "line": "rgba(245,242,234,0.14)", "line2": "rgba(245,242,234,0.06)",
-    "yellow": "#E3B24F", "red": "#3B66F0", "blue_light": "#7FA2FF",
-    "team_a": "#E3B24F", "team_b": "#7FA2FF", "wicket": "#D35FE0",
+    "bg": "#06070A", "surface": "#0E1120", "ink": "#F5F7FF",
+    "muted": "#AEB6C2", "line": "rgba(245,247,255,0.14)", "line2": "rgba(245,247,255,0.06)",
+    "yellow": "#FF8A1E", "red": "#3D5AFE", "blue_light": "#8C9DFF",
+    "team_a": "#FF8A1E", "team_b": "#8C9DFF", "wicket": "#FF2FA3",
 })
 
 FONT = "'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"

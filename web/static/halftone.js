@@ -1,5 +1,5 @@
-// The site's moving background: a deep navy to violet gradient with a
-// magenta glow, drifting slowly, seen through a halftone dot screen.
+// The site's moving background: void black with an electric-cobalt body
+// and a synth-magenta glow, drifting slowly, seen through a halftone dot screen.
 // WebGL1, rendered at half resolution, at most 30 frames a second and only
 // while the page is visible. Holds a still frame for reduced motion,
 // software-only graphics or a slow first few frames; a CSS gradient shows
@@ -36,21 +36,21 @@ vec3 field(vec2 uv){
 
   // vertical body: dark indigo, blue-violet in the middle, dark again below
   float y = uv.y + 0.06 * sin(t * 0.07);
-  vec3 top = vec3(0.055, 0.047, 0.30);
-  vec3 mid = vec3(0.24, 0.17, 0.70);
-  vec3 low = vec3(0.035, 0.03, 0.20);
+  vec3 top = vec3(0.024, 0.027, 0.045);   // void black
+  vec3 mid = vec3(0.13, 0.19, 0.66);      // electric cobalt, dimmed
+  vec3 low = vec3(0.022, 0.024, 0.04);
   vec3 col = mix(low, mid, smoothstep(0.05, 0.55, y));
   col = mix(col, top, smoothstep(0.62, 1.0, y));
 
   // magenta glow on the left, drifting
   vec2 g = vec2(0.02 + 0.06 * sin(t * 0.05), 0.47 + 0.08 * sin(t * 0.04 + 1.0));
   float glow = exp(-pow(length((uv - g) * vec2(1.25, 2.2)), 2.0) * 2.6);
-  col = mix(col, vec3(0.80, 0.34, 0.84), 0.85 * glow);
+  col = mix(col, vec3(0.85, 0.16, 0.55), 0.70 * glow);   // synth magenta
 
   // folds and a soft light following the pointer
   col *= 0.72 + 0.55 * f;
   float near = exp(-pow(length((uv - ptr) * vec2(res.x / res.y, 1.0)), 2.0) * 9.0);
-  col += vec3(0.10, 0.08, 0.26) * near;
+  col += vec3(0.10, 0.13, 0.40) * near;
   // vignette
   vec2 c = uv - 0.5;
   col *= 1.0 - 0.55 * dot(c, c);
@@ -69,7 +69,7 @@ void main(){
   float r = cell * (0.16 + 0.55 * clamp(lum * 1.9, 0.0, 1.0));
   float d = length(frag - centre);
   float dot_ = 1.0 - smoothstep(r - 0.9, r + 0.9, d);
-  vec3 col = base * 0.86 + dot_ * (atCell * 0.55 + vec3(0.025, 0.02, 0.05));
+  vec3 col = base * 0.86 + dot_ * (atCell * 0.55 + vec3(0.02, 0.022, 0.04));
   gl_FragColor = vec4(col, 1.0);
 }`;
 

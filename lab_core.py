@@ -28,7 +28,7 @@ from simulator import default_era, representative_seed, shared_artifacts
 from theme import WEB_PALETTE as PALETTE
 
 ROOT = Path(__file__).resolve().parent
-MONO_FONT = "JetBrains Mono, ui-monospace, monospace"
+MONO_FONT = "Work Sans, ui-sans-serif, system-ui, sans-serif"  # the site uses Work Sans only
 MAX_SIMULATIONS = 1000
 
 PROFILE_LABELS = {

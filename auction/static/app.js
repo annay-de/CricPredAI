@@ -294,7 +294,7 @@ function Home() {
     <div class="grid g3" style="margin-top:18px">
       <div class="card solid"><h3>Live <em>bidding</em></h3><p class="mut small">IPL purse, squad sizes, overseas limits and bid steps. Sets in order, unsold players, an accelerated round and right-to-match cards. Space bar to bid.</p></div>
       <div class="card"><h3>Hidden <em>lineups</em></h3><p class="mut small">Before every match each side picks an eleven nobody else sees. When the window closes, both lock and the match is played.</p></div>
-      <div class="card light"><h3 style="color:#0B1650">A real <em style="color:#1E4FD8">season</em></h3><p class="small mut">Fixtures, playoffs, a champion and awards, every ball simulated by the same engine as the Lab. AI managers fill empty places.</p></div>
+      <div class="card light"><h3>A real <em>season</em></h3><p class="small mut">Fixtures, playoffs, a champion and awards, every ball simulated by the same engine as the Lab. AI managers fill empty places.</p></div>
     </div>
   </main>`;
 }
@@ -538,7 +538,7 @@ function Lobby({ state }) {
     <div class="grid g2">
       <div class="card stack">
         <h2>Invite <em>friends</em></h2>
-        <p class="mut small">${free > 0 ? `${free} place${free === 1 ? '' : 's'} free.` : 'The room is full.'} Share the link or the code <span class="mono" style="color:var(--gold-l)">${state.room.code}</span>.</p>
+        <p class="mut small">${free > 0 ? `${free} place${free === 1 ? '' : 's'} free.` : 'The room is full.'} Share the link or the code <span class="mono" style="color:var(--gold)">${state.room.code}</span>.</p>
         <div class="share"><input readonly value=${link} onFocus=${e => e.target.select()} />
           <button class="btn small" onClick=${() => { navigator.clipboard?.writeText(link); toast('Invite link copied'); }}>Copy</button></div>
         <div class="row"><a class="btn small wa" target="_blank" rel="noopener" href=${`https://wa.me/?text=${encodeURIComponent(`Join my CricpredAI auction: ${link}`)}`}>WhatsApp</a>
