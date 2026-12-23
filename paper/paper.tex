@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{threeparttable}
+\usepackage{setspace}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\setstretch{1.15}
+\input{tables/macros.tex}
+
+\title{Skill per ball, noise per match:\\ an out-of-sample evaluation of a T20 cricket simulator,\\ with evidence from the IPL auction}
+\author{Annay De\thanks{Ashoka University. Data, code and every number in this paper are reproducible from the repository \url{https://github.com/annay-de/CricPredAI} (folder \texttt{paper/}). Disclosure of AI assistance is in Appendix~\ref{app:ai}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We build a ball-by-ball simulator of Indian Premier League (IPL) matches and evaluate it out of sample on three full seasons (2024--2026), each forecast by a model trained only on earlier data. The simulator has clear skill at the level it is trained on: on \Balls{} held-out deliveries its outcome probabilities beat empirical frequencies by \BallGain{} nats per ball (clustered $t = \BallGainT$), and gradient boosting beats a linear model. That skill does not survive aggregation. Pre-match win probabilities for \WinN{} matches are no better than a coin flip (Brier \WinBrierSim{} against 0.250, $p = \WinDMSimCoinP$); neither is an Elo rating benchmark. The simulator is overconfident: its win probabilities are spread far more widely than outcomes justify, and its Brier score falls outside the range it would achieve if it were the true model. Forecast distributions of first-innings totals have no skill over last season's distribution of totals. Decomposing the per-ball gain, about \DecShareState\% comes from the match situation, \DecShareContext\% from venue and matchup context and \DecShareIdentity\% from knowing who is batting and bowling: player information exists but is small relative to the randomness of a 240-ball match. We then ask whether the player values implied by the simulator are priced by the market. In the 2027 IPL mini auction, players' self-chosen reserve prices explain \BaseOnlyRPct\% of the variance in log sale prices, while simulated value adds nothing to either the price or the probability of sale. Since simulated value also barely predicts next-season contribution, this is not evidence of mispricing. We pre-register a forward test on the 2027 season. Several plausible model refinements (home advantage, weather, player age, head-to-head records, venue adjustments) fail out of sample, and we report them.
+\end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} sports forecasting; probabilistic forecast evaluation; proper scoring rules; cricket; simulation; hedonic prices; auctions.\\
+\noindent\textbf{JEL:} C53, C52, Z21, Z22, D44.
+
+\newpage
+\section{Introduction}
+
+Team selection in professional Twenty20 (T20) cricket is a decision under uncertainty. Before every match an analyst chooses eleven players from a squad of about twenty, knowing the venue, the opposition and the conditions but not the result. A natural tool is a simulator: a model of each delivery, played forward thousands of times, that turns a choice of eleven into a distribution of outcomes. The economic question is whether such a tool carries information that improves decisions, and in which form.
+
+This paper evaluates a ball-by-ball simulator of IPL matches out of sample, at every level at which it could be used: the delivery, the innings, the player-season and the match. Three features of the design matter. First, forecasts are genuinely prospective. Each of the 2024, 2025 and 2026 seasons is forecast by a model trained only on matches played before that season began, using the eleven players, batting order, venue and toss that actually occurred but nothing else from the match. Second, every comparison uses strictly proper scoring rules \citep{gneiting2007scoring} and formal tests of equal predictive accuracy \citep{diebold1995}, with standard errors that respect the clustering of deliveries within matches. Third, the simulator is compared against simple benchmarks that a sceptical analyst would use: outcome frequencies, last season's distribution of totals, and Elo ratings \citep{elo1978,hvattum2010}.
+
+The main finding is a sharp contrast between levels. Per delivery, the simulator is clearly better than the benchmark in every season. Per match, it is not. Its pre-match win probabilities score worse than a coin flip, although not significantly so, and so does an Elo benchmark; the favourite it names wins \FavShare\% of the time (95\% interval \FavLo--\FavHi\%). Its forecast distributions of first-innings totals are no sharper than climatology. We show that this is not a bug in aggregation but a statement about the information content of pre-match data in T20: the per-ball skill comes mostly from the match situation, which is common to both teams, and the part that distinguishes teams (who is batting and bowling) is real but small. The simulator's error is to act as though team differences matter more than they do: its win probabilities are three times as dispersed as Elo's and fail a self-consistency test.
+
+These results matter for the decision problem that motivates the simulator. Telling a 55\% forecaster from a coin flip at conventional significance with 80\% power takes about \PowerFiftyFive{} matches, more than ten IPL seasons. A simulator can therefore be useful for questions that have signal (expected innings shape, how many runs a batting order is worth, which bowler to hold back for the death overs) but should not be sold as a predictor of match results, and selection decisions justified by small differences in simulated win probability are not well founded.
+
+We then turn to the labour market for players. The simulator implies a value for every player: the change in a reference team's win probability per match when he replaces a replacement-level player. If simulated value captured information that teams ignore, it should explain auction prices poorly but predict performance well, the logic of \citet{lewis2003} and \citet{hakes2006}. Using the December 2026 auction for the 2027 season and the retention prices teams agreed before it, we estimate hedonic price equations \citep{rosen1974,karnik2010}. Reserve prices, which players choose themselves, explain most of the explained variation in sale prices; simulated value adds nothing. Because simulated value barely predicts realised contribution either (rank correlation \ValRho{} on 2026, against \ValThree{} for a three-season average of past output), we cannot conclude that the market is inefficient. To give the question a clean answer we pre-register a forward test on the 2027 season, with the file of values and prices fixed before the season begins.
+
+The paper contributes in three ways. It provides, to our knowledge, the first multi-season, strictly out-of-sample evaluation of a T20 ball-by-ball simulator with proper scoring rules at every level of aggregation. It documents and explains the gap between micro-level and match-level predictability. And it reports, with the same discipline, a set of refinements that did not survive out-of-sample testing, which matters because many of them (home advantage, weather, venue effects) are standard features of public cricket models.
+
+\section{Related literature}
+
+Ball-by-ball simulation of limited-overs cricket goes back to \citet{swartz2009odi} for one-day internationals and \citet{davis2015simulator} for T20, who model delivery outcomes as functions of game state and individual batting and bowling records and play matches forward. Our simulator follows the same architecture with a modern machine-learning classifier \citep{chen2016xgboost}, learned bowling allocations and much larger data, and we add a systematic out-of-sample evaluation. A separate literature models in-play win probability directly, from \citet{duckworth1998} for resetting targets to the dynamic logistic model of \citet{asif2016}; those models condition on the score during a match, whereas our forecasts are made before the first ball.
+
+Forecast evaluation follows \citet{gneiting2007scoring} on proper scoring rules and \citet{gneiting2007calibration} on calibration and sharpness; we use the Brier score \citep{brier1950} and its decomposition \citep{murphy1973}, the logarithmic score, and the continuous ranked probability score (CRPS) for distributions of totals \citep{hersbach2000}. Comparisons use the test of \citet{diebold1995} with the small-sample considerations of \citet{harvey1997}, and the match-clustered bootstrap \citep{efron1993,cameron2008}. In sports forecasting more broadly, \citet{stekler2010} survey methods, \citet{spann2009} compare betting markets, prediction markets and tipsters, and \citet{hvattum2010} show that Elo ratings are a strong simple benchmark for football results.
+
+On player markets, the hedonic approach of \citet{rosen1974} has been applied to IPL auction prices by \citet{karnik2010}. The question of whether player markets price performance correctly is associated with \citet{lewis2003}; \citet{hakes2006} test it for baseball salaries. We contribute an auction-level test with a model-based value measure and a pre-registered forward test.
+
+\section{Data}
+
+Ball-by-ball records come from Cricsheet \citep{cricsheet}: every IPL match from 2008 to the 2026 final, 1,243 matches and 295,557 deliveries, with batter, bowler, non-striker, runs, extras, dismissals, venue, toss and the eleven players of each side. We add batting hand and bowling type for each player, match captains, birth dates and weather during each innings (sources in the repository's data documentation). Training additionally uses 1.1 to 1.6 million deliveries from other professional T20 leagues, at half weight.
+
+Each delivery is assigned one of eleven outcomes: dot, 1, 2, 3, 4, 6, wicket, wide, no-ball, leg-bye and bye. The evaluation sample is the three most recent seasons: \Balls{} deliveries in 219 matches for per-ball scoring, \SimMatches{} matches simulated with complete information (three matches lacked a usable eleven or a second innings), and \WinN{} with a result for win-probability scoring.
+
+The auction data cover the 2027 IPL mini auction held in December 2026: \AucListed{} listed players with their set, reserve (``base'') price, nationality and outcome (\AucSold{} sold, 63 unsold, 165 never called), the buying team and the sale price; and \RetN{} players retained or traded before the auction, with the agreed price. These data are from iplt20players.com under a CC BY 4.0 licence, matched to Cricsheet player identifiers.
+
+\section{The simulator}
+
+\paragraph{Per-ball model.} The core is a multinomial classifier for the outcome of a delivery given the match situation (innings, over, legal balls bowled and remaining, team score and wickets, current and required run rate, target, the batter's runs and balls so far, batting position and phase), the context (venue, toss decision, batter hand, bowler type) and identities (batter, bowler, batting and bowling team). We compare empirical outcome frequencies, a linear multinomial logistic model trained by stochastic gradient descent, and gradient-boosted trees \citep{chen2016xgboost} with 320 trees of depth 6. Deliveries are weighted by recency with a five-year half-life (floored at 0.15).
+
+\paragraph{Layers.} On top of the classifier, four adjustments act on log-probabilities, each with a strength chosen on held-out data: a batter-style-against-bowler-type matchup, a head-to-head record between batter and bowler, a season scoring environment and a venue effect estimated from the model's own residuals at each ground over the previous four seasons. Strengths were selected by grid search on the 2025 season, so 2025 is not a clean test of the layers; 2024 and 2026 are. The shipped strengths are 0.25 for style, environment and venue and 0 for head-to-head.
+
+\paragraph{Match engine.} A match is played ball by ball from these probabilities: wickets bring in the next batter in the given order, overs are allocated to bowlers by a rule learned from real captaincy (who bowls when, given phase, workload and match state), and the second innings chases the first-innings total. Simulated totals are recalibrated once to real season averages. Each match is simulated 200 times with independent random streams.
+
+\paragraph{Walk-forward protocol.} For each season $s \in \{2024, 2025, 2026\}$, all models and layer tables are fitted on data before 1 January of year $s$ and score all of season $s$. For match-level forecasts the simulator receives each side's actual eleven, batting order, captain, venue and toss, and chooses bowlers from pre-match information only. Knowledge of the batting order is a mild form of hindsight; we return to it in Section~\ref{sec:players}.
+
+\section{Evaluation design}
+
+For per-ball forecasts we report the mean logarithmic score (log loss, in nats). Deliveries within a match are dependent, so confidence intervals come from a bootstrap that resamples whole matches (2,000 replications), and Diebold--Mariano statistics use a cluster-robust variance of the mean loss differential. For win probabilities, with one forecast per match, we report Brier score, log loss and accuracy with 10,000 bootstrap replications, Diebold--Mariano tests, the Murphy decomposition into reliability, resolution and uncertainty, and a logistic recalibration $\Pr(y = 1) = \Lambda(a + b \cdot \operatorname{logit} p)$, where a slope $b$ near zero means no discrimination. For distributions of first-innings totals we report the CRPS, coverage of the central 80\% interval and the probability integral transform (PIT).
+
+Benchmarks are chosen to be hard to dismiss. For deliveries: empirical outcome frequencies, recency-weighted. For match results: a coin flip; the batting-first win rate over the previous three seasons; and Elo ratings fitted on 2012--2023 (\EloTrainN{} matches), with $K = \EloK$, a batting-first offset of \EloHome{} rating points and \EloCarry{} of each rating carried between seasons. Elo is scored two ways: frozen at the start of each season, which uses the same information as the simulator, and updated after every match, which uses more. For totals: the previous season's empirical distribution of first-innings totals; a weighted distribution over the last three seasons; the previous season's distribution shifted to the current season's mean so far; and a normal distribution centred on the venue's recent mean.
+
+A caveat applies throughout. The simulator was developed over many iterations, with the 2026 season examined most often. Forecasts for each season use only earlier data, but design choices were made with knowledge of how earlier versions performed, a version of the forking-paths problem \citep{simmons2011}. We therefore report all three seasons, give 2024 and 2025 equal weight with 2026, and pre-register the next test.
+
+\section{Results}
+
+\subsection{Per delivery}
+
+Table~\ref{tab:ball} reports log loss on held-out deliveries. Gradient boosting improves on empirical frequencies by 0.031 to 0.038 nats per ball in every season, and on the linear model by \BallXgbVsSgd{} nats pooled ($p < 0.001$). The shipped layers improve log loss by a further \LayersGain{} $\times 10^{-4}$ nats pooled, which is statistically significant but small. Blending the boosted and linear models with a calibration step, a refinement used in an earlier version, makes forecasts worse by \BallBlendVsXgb{} nats. Figure~\ref{fig:ballrel} shows that per-class probabilities are well calibrated: across deciles of predicted probability, observed frequencies of dots, singles, fours, sixes and wickets lie close to the diagonal.
+
+\begin{table}[t]
+\centering
+\caption{Per-ball log loss on held-out seasons (nats, lower is better)}
+\label{tab:ball}
+\begin{threeparttable}
+\input{tables/ball_logloss.tex}
+\begin{tablenotes}\footnotesize
+\item Each season is scored by a model trained on earlier data only. Pooled column: mean with 95\% match-clustered bootstrap interval. Layers are applied at their shipped strengths.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ball_reliability.pdf}
+\caption{Reliability of per-ball outcome probabilities, 2024--2026 pooled. Each point is a decile of predicted probability for that outcome.}
+\label{fig:ballrel}
+\end{figure}
+
+\subsection{Where the per-ball skill comes from}
+
+To separate the sources of this skill we train three nested gradient-boosted models per season with identical settings: the match situation only; the situation plus venue, toss, batter hand and bowler type; and that plus the identities of batter, bowler and both teams. Table~\ref{tab:decompose} shows the log loss of each, with the empirical baseline and the shipped model, which adds other T20 leagues, recent form and the layers.
+
+\begin{table}[t]
+\centering
+\caption{Decomposing per-ball skill by information set}
+\label{tab:decompose}
+\begin{threeparttable}
+\input{tables/decompose.tex}
+\begin{tablenotes}\footnotesize
+\item Log loss on held-out deliveries. Rows 2--4 are gradient-boosted models with identical hyperparameters, trained on IPL deliveries before each season. ``Share of gain'' is the step's share of the pooled improvement from the first row to the last. Every step is significant at $p < 0.001$ (match-clustered Diebold--Mariano).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+About \DecShareState\% of the total improvement comes from the match situation alone, \DecShareContext\% from context and \DecShareIdentity\% from player and team identities; the remaining \DecShareShipped\% comes from other leagues' data, recency-weighted form and the layers, much of which is also player-specific. The match situation tells us that sixes are more likely in the last overs and wickets more likely when a chasing side needs twelve an over. That information applies equally to both teams and so says little about which team will win. The identity and form components are what distinguish one eleven from another. They are real (every step in Table~\ref{tab:decompose} is significant) but they are parts of a per-ball gain that is itself small. In probability terms, the geometric mean probability that the shipped model assigns to what actually happened is \GeoShipped{}, against \GeoBaseline{} for outcome frequencies; identities alone raise it by about \GeoIdentity{} percentage points.
+
+\subsection{Refinements that did not survive}
+
+Table~\ref{tab:layers} tests each layer out of sample. The season scoring environment is the layer with the clearest benefit. The style matchup helps slightly. The head-to-head record between a batter and a bowler, a staple of broadcast graphics, does not help (it is slightly worse when added, not significantly) and is switched off. The venue layer does not improve per-ball log loss: added alone it is slightly harmful in 2024 and 2026, and removing it from the shipped model slightly helps; an earlier finding that it improves the CRPS of totals in 2026 does not carry over to the per-ball level.
+
+\begin{table}[t]
+\centering
+\caption{Layer ablations, pooled 2024--2026 (gradient boosting)}
+\label{tab:layers}
+\begin{threeparttable}
+\input{tables/layers.tex}
+\begin{tablenotes}\footnotesize
+\item $\Delta$ log loss in units of $10^{-4}$ nats per ball; negative is better. ``Added alone'': the layer at its shipped strength (1 for head-to-head) against no layers. ``Dropped'': the shipped configuration without that layer. $p$-values: match-clustered Diebold--Mariano.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Other candidates were screened as additional model inputs and rejected because none improved log loss on both unseen seasons (2025 and 2026): player age, IPL experience, and weather (humidity, dew-point spread, temperature, wind), and all three together made both seasons worse. An innings-level test found no weather effect on scoring; evening chases do not score more when the air is close to its dew point ($t = 0.03$). A home-advantage term was tested on 182 matches with one side at its home ground: home sides won 50.0\% against a predicted 49.4\%, the 95\% interval for the residual was $[-0.068, 0.081]$, and a shift fitted on 2024--25 did not improve 2026. Home advantage in the IPL appears to operate through the ground and the players, which the model already sees.
+
+\subsection{Player seasons}\label{sec:players}
+
+Summing simulated runs and wickets over each player's season gives a forecast of season totals. Table~\ref{tab:players} compares it with a history baseline: the player's per-match rate over the previous three seasons (weights 1, $\tfrac12$, $\tfrac14$, shrunk toward the average with five pseudo-matches), multiplied by the number of matches he actually played. Both forecasts therefore know how many matches each player played.
+
+\begin{table}[t]
+\centering
+\caption{Season totals per player, 2024--2026}
+\label{tab:players}
+\begin{threeparttable}
+\input{tables/players.tex}
+\begin{tablenotes}\footnotesize
+\item Every player who batted (left) or bowled (right) in a held-out season. ``History'': previous three seasons' per-match rate, shrunk, times matches played. Raw correlations are inflated by differences in matches played; per-match correlations remove that effect.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+For batters the simulator is better: its mean absolute error is \RunsMaeDiff{} runs lower (95\% interval \RunsMaeLo{} to \RunsMaeHi{}). Part of this advantage is not a fair comparison, because the simulator is given each match's real batting order and the baseline is not, and batting position is the strongest single determinant of how many balls a batter faces. For bowlers, where the simulator chooses who bowls from pre-match information only, it is worse than the history baseline (mean absolute error higher by \WktMaeDiff{} wickets, interval \WktMaeLo{} to \WktMaeHi{}), and its per-match correlation with realised wickets is low. Allocating overs, which in reality depends on how the match unfolds and on captains' choices, is the weakest part of the engine.
+
+\subsection{First-innings totals}
+
+Table~\ref{tab:totals} compares forecast distributions of first-innings totals. The simulator's mean CRPS is within half a run of every climatological benchmark, and no difference is significant. Its mean forecast correlates only \TotCorr{} with the realised total, and its mean absolute error (\TotMaeSim{} runs) is no better than using the previous season's mean (\TotMaePrev{}). The central 80\% interval covers \CovShare\% of totals (95\% interval \CovLo--\CovHi\%), and the PIT histogram (Figure~\ref{fig:match}, middle) has too many observations in the top decile (\PitTop{} of 216; uniformity rejected at $p = \PitChiP$): realised totals exceed the simulator's upper tail more often than they should, and the simulated mean is on average \TotBiasAbs{} runs below the realised total. Scoring in the IPL rose sharply after 2023, and a model trained on earlier seasons lags behind.
+
+\begin{table}[t]
+\centering
+\caption{Forecasts of first-innings totals, 2024--2026 (216 matches)}
+\label{tab:totals}
+\begin{threeparttable}
+\input{tables/totals.tex}
+\begin{tablenotes}\footnotesize
+\item CRPS in runs with 95\% bootstrap interval. Skill: $1 - \text{CRPS}_\text{sim}/\text{CRPS}_\text{benchmark}$. DM $p$: two-sided Diebold--Mariano test of equal CRPS.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Match results}
+
+Table~\ref{tab:win} reports pre-match forecasts of whether the side batting first wins. The simulator's Brier score is \WinBrierSim{}, above a coin flip's 0.250; the difference is not significant ($p = \WinDMSimCoinP$). Elo ratings, frozen or updated, are indistinguishable from a coin flip ($p = \WinDMEloCoinP$ for frozen Elo). By season, the simulator's Brier score is \WinBrierSeasonA{} in 2024, \WinBrierSeasonB{} in 2025 and \WinBrierSeasonC{} in 2026, and its favourite wins \WinAccSeasonA\%, \WinAccSeasonB\% and \WinAccSeasonC\% of matches. Pooled, the favourite wins \FavWon{} of \WinN{} matches (\FavShare\%; binomial $p = \FavP$ against one half). The good 2026 result, which is the one most often quoted for this simulator, does not replicate in 2024 or 2025.
+
+\begin{table}[t]
+\centering
+\caption{Pre-match forecasts of the result, 2024--2026 (\WinN{} matches)}
+\label{tab:win}
+\begin{threeparttable}
+\input{tables/win.tex}
+\begin{tablenotes}\footnotesize
+\item Forecasts of the probability that the side batting first wins. Brier score with 95\% bootstrap interval. Accuracy: share of matches won by the side given more than one half. Elo frozen uses only information available before the season, as the simulator does.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/match_level.pdf}
+\caption{Match-level calibration. Left: reliability of win probabilities in five equal-count bins, with 95\% intervals. Middle: PIT of realised first-innings totals under the simulated distributions (uniform if calibrated). Right: simulated mean against realised first-innings total.}
+\label{fig:match}
+\end{figure}
+
+The recalibration slope of the simulator's win probabilities is \RecalSlope{} (95\% interval \RecalLo{} to \RecalHi{}): there is no evidence that matches it rates more likely are more likely. The Murphy decomposition makes the same point. Resolution, the forecaster's ability to sort matches into groups with different outcome rates, is \MurphyRes{}, close to zero; reliability, the penalty for miscalibration, is \MurphyRel{}, eighteen times larger; uncertainty is \MurphyUnc{}. Averaging the simulator with frozen Elo, a standard forecast combination, improves on the simulator alone ($p = \WinDMAvgSimP$) but not on Elo.
+
+\subsection{Why per-ball skill does not aggregate}\label{sec:aggregate}
+
+Two diagnostics explain the gap. First, the simulator is overconfident. The standard deviation of its win probabilities across matches is \SpreadSim{}, three times that of Elo (\SpreadElo{}), and \SimOutside\% of its forecasts fall outside 40--60\%. If the simulator were the true data-generating process, outcomes drawn from its own probabilities would give an accuracy of \SCAcc\% (95\% range \SCAccLo--\SCAccHi\%) and a Brier score of \SCBrier{} (95\% range \SCBrierLo--\SCBrierHi). The observed Brier score of \WinBrierSim{} lies outside that range: the hypothesis that the simulator's match-level uncertainty is correctly stated is rejected. The simulator translates small per-ball differences between elevens into large differences in win probability, because in simulation those differences compound over 240 deliveries without the offsetting noise (form on the day, conditions, tactical responses, selection changes) that real matches contain.
+
+Second, even a correctly calibrated forecaster would struggle to show skill in samples of this size. With 80\% power at the 5\% level, distinguishing a forecaster whose favourite wins 55\% of the time from a coin flip takes \PowerFiftyFive{} matches, about eleven IPL seasons; 60\% takes \PowerSixty{}; 52\% takes \PowerFiftyTwo{}. Pre-match T20 results are close to a coin flip, and this is a property of the sport rather than of a particular model.
+
+\section{Do player prices reflect simulated value?}
+
+The simulator values a player as the change in a reference team's expected wins per match when he replaces a replacement-level player of the same role, measured in percentage points of win probability. If this value captures something about performance that teams miss, it should be weakly related to prices and strongly related to future output.
+
+\paragraph{Auction prices.} Among the \AucSold{} players sold in the 2027 mini auction, the rank correlation between simulated value and sale price is \RhoValuePrice{} (\RhoValuePriceHist{} among the \NSoldHist{} with IPL history), against \RhoBasePrice{} for the reserve price. Table~\ref{tab:auction} reports hedonic regressions. In column (1), log sale price on log reserve price alone has an elasticity of \BaseElasticity{} and an $R^2$ of \BaseOnlyR{}. Adding nationality, capped status, IPL experience, whether the player played in 2026 and role fixed effects (column 2) does not improve the adjusted fit, and adding simulated value (column 3) leaves it unchanged; the coefficient on value is small, negative and insignificant. Columns (4) and (5) model whether a player who was called was sold. The coefficients on reserve price and capped status cannot be interpreted separately, because almost every uncapped player has the minimum reserve (raw sale rates among called players are 45\% for capped and 57\% for uncapped players). Simulated value again has no effect.
+
+\begin{table}[t]
+\centering
+\caption{What do 2027 IPL auction prices reward?}
+\label{tab:auction}
+\begin{threeparttable}
+\small
+\input{tables/auction.tex}
+\begin{tablenotes}\footnotesize
+\item Columns (1)--(3): OLS of log sale price, players sold. Columns (4)--(5): linear probability model of being sold, players called. Heteroskedasticity-robust (HC3) standard errors in parentheses. Simulated value: percentage points of a reference team's win probability per match against a replacement-level player; zero for players without IPL data. $^{*}$, $^{**}$, $^{***}$: $p < 0.10, 0.05, 0.01$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The reserve price is chosen by the player from a fixed set of slabs before the auction. Its strong relationship with the sale price is consistent with reserve prices acting as a signal of the player's private information about his market value, or with franchises anchoring on them; the data cannot separate the two.
+
+\paragraph{Retention prices.} For the \RetN{} players retained or traded before the auction, the rank correlation of agreed price with IPL experience is \RetRhoMatches{} and with simulated value \RetRhoValue{}. In a regression of log retention price on nationality, experience, recent participation, role and team fixed effects (adjusted $R^2$ = \RetR{}), simulated value has a coefficient of \RetValueB{} ($p = \RetValueP$).
+
+\paragraph{Interpretation.} Prices do not reflect simulated value. That would be evidence of mispricing only if simulated value predicted performance, and on the evidence so far it barely does. On the 2026 season, for the \ValN{} players with at least five matches, the rank correlation between simulated value (computed before the season) and realised contribution is \ValRho{}, against \ValPrev{} for the previous season's contribution and \ValThree{} for a weighted three-season average. A season's contribution barely repeats within itself: the correlation between a player's contribution in odd and even matches of the same season is \ValSplit{}. Single-season player value in T20 is mostly noise, which limits what any valuation method, or any market, can achieve.
+
+\paragraph{A pre-registered forward test.} The 2027 season will be played after this paper is written. We fix, before the season, a file of every listed and retained player's simulated value and price (\texttt{paper/\allowbreak results/\allowbreak preregistration\_2027.csv}, with its SHA-256 hash recorded in the repository history). The pre-registered hypotheses are: (H1) among players with at least five matches in 2027, simulated value is positively rank-correlated with realised contribution; (H2) price predicts realised contribution better than simulated value; and (H3) conditional on log price, simulated value has no additional predictive power.
+
+\section{Implications for the selection decision}
+
+The motivating decision is choosing an eleven. The results suggest a division of labour. Where the simulator has demonstrated skill, at the level of individual deliveries and batting output given a batting order, it can inform choices whose consequences show up at that level: the order of batting, the matchups a bowler is used for, the value of a sixth bowling option in the death overs. Where it has no demonstrated skill, in pre-match win probability, an analyst should not choose between elevens on the basis of a few points of simulated win probability. The overconfidence result gives a practical rule: shrink simulated win probabilities strongly toward one half (the recalibration slope is indistinguishable from zero) before using them for anything, and treat differences between candidate elevens as indicative rather than decisive.
+
+\section{Limitations}
+
+We have no betting-market benchmark. Bookmaker odds aggregate information we do not observe (late team news, pitch reports, injuries) and are the natural standard for match forecasts \citep{spann2009}; free historical IPL odds were not available to us, and a comparison with odds is the most valuable extension. The evaluation covers about 213 matches, which, as Section~\ref{sec:aggregate} shows, is small for match-level inference. The simulator uses each match's real batting order, a mild form of hindsight. Layer strengths were chosen on 2025, and the 2026 season informed many design decisions; the pre-registered 2027 test addresses this. Results are for the IPL in an unusually high-scoring period and may not carry over to other leagues or eras. Simulated value depends on the reference team and replacement level used, and players without IPL data receive no value.
+
+\section{Conclusion}
+
+A model can be good at the thing it predicts and still not be useful for the decision it is built for. This simulator predicts the next delivery measurably better than simple benchmarks, in three seasons it never saw. Aggregated to the match, the skill disappears, and the simulator's main failure is not bias but overconfidence about how much team differences matter. Player-level forecasts are useful for batters, weaker for bowlers, and the player values they imply are unrelated to the prices teams pay, but also mostly unrelated to future performance. For economists interested in decision-making with predictive models, T20 cricket is a clean example of a setting where micro-level signal is real and macro-level outcomes are dominated by noise; the right response is to use such models for the questions they can answer and to state their uncertainty honestly.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility}
+
+{\sloppy Every table and figure is generated by scripts in \texttt{paper/scripts/} from result files in \texttt{paper/results/}, and every number in the text is a macro written by \texttt{make\_tables.py}. In order: \texttt{ball\_level.py} (per-delivery predictions), \texttt{decompose.py} (nested models), \texttt{stats\_ball.py}, \texttt{stats\_match.py}, \texttt{player\_season.py}, \texttt{auction\_econ.py} and \texttt{make\_tables.py}. The walk-forward models and match simulations are produced by the repository's training and evaluation code (\texttt{train\_models.py}, \texttt{evaluate\_holdout.py}). Random seeds are fixed.\par}
+
+\section{Use of AI tools}\label{app:ai}
+
+An AI assistant (Claude, Anthropic) was used to write and debug code for the simulator, the evaluation scripts and the website, to run the analyses in this paper, and to draft text, under the author's direction. The research question, the design choices and the interpretation are the author's; all results were generated by the code in the repository and can be reproduced from it. A log of AI use is kept in \texttt{AI\_USAGE\_LOG.md}.
+
+\end{document}

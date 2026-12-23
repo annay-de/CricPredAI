@@ -1,0 +1,478 @@
+official,model_name,source,set,base_lakh,result,sold_to,price_lakh,value_pts,ipl_matches
+Bevon Jacobs,BJ Jacobs,auction,BA2,200.0,not called,,,0.0,0.0
+Daryl Mitchell,DJ Mitchell,auction,BA2,200.0,not called,,,-1.73,15.0
+Karun Nair,KK Nair,auction,BA1,75.0,unsold,,,-0.8200000000000001,78.0
+Pathum Nissanka,P Nissanka,auction,BA2,75.0,not called,,,1.1900000000000002,10.0
+Shimron Hetmyer,SO Hetmyer,auction,BA1,200.0,sold,Sunrisers Hyderabad,200.0,-0.86,86.0
+,,auction,BA1,75.0,unsold,,,0.0,0.0
+Ben Stokes,BA Stokes,auction,AL1,200.0,sold,Kolkata Knight Riders,1400.0,-0.63,45.0
+Deepak Hooda,DJ Hooda,auction,AL1,75.0,unsold,,,-0.49,107.0
+,,auction,AL1,75.0,unsold,,,0.0,0.0
+Duan Jansen,D Jansen,auction,AL1,100.0,unsold,,,-0.26,1.0
+Nathan Smith,NG Smith,auction,AL1,100.0,sold,Chennai Super Kings,200.0,0.0,0.0
+Rachin Ravindra,R Ravindra,auction,AL1,200.0,sold,Sunrisers Hyderabad,200.0,0.0,18.0
+,,auction,AL1,75.0,unsold,,,0.0,0.0
+Wanindu Hasaranga,PWH de Silva,auction,AL4,200.0,not called,,,3.02,37.0
+,,auction,WK1,75.0,unsold,,,0.0,0.0
+Rahul Tripathi,RA Tripathi,auction,WK1,75.0,sold,Kolkata Knight Riders,75.0,-1.3299999999999998,98.0
+Shai Hope,SD Hope,auction,WK1,200.0,sold,Sunrisers Hyderabad,380.0,-1.31,9.0
+Akash Deep,Akash Deep,auction,FA1,100.0,sold,Punjab Kings,320.0,-0.49,14.0
+Anrich Nortje,A Nortje,auction,FA1,200.0,sold,Gujarat Titans,320.0,1.9800000000000002,49.0
+Avesh Khan,Avesh Khan,auction,FA1,200.0,sold,Chennai Super Kings,320.0,0.26,82.0
+Deepak Chahar,DL Chahar,auction,FA1,200.0,sold,Lucknow Super Giants,400.0,1.24,103.0
+Jaydev Unadkat,JD Unadkat,auction,FA1,100.0,sold,Delhi Capitals,100.0,2.01,115.0
+Matheesha Pathirana,M Pathirana,auction,FA1,200.0,sold,Mumbai Indians,2800.0,-0.38,33.0
+Trent Boult,TA Boult,auction,FA1,200.0,sold,Punjab Kings,520.0,2.23,124.0
+Tushar Deshpande,TU Deshpande,auction,FA1,100.0,sold,Chennai Super Kings,320.0,1.01,53.0
+AM Ghazanfar,AM Ghazanfar,auction,SP1,150.0,unsold,,,0.16999999999999998,11.0
+,,auction,SP1,75.0,unsold,,,0.0,0.0
+Maheesh Theekshana,M Theekshana,auction,SP1,100.0,unsold,,,1.8499999999999999,38.0
+Mujeeb Ur Rahman,Mujeeb Ur Rahman,auction,SP1,200.0,unsold,,,1.1199999999999999,20.0
+Himmat Singh,Himmat Singh,auction,UBA1,30.0,unsold,,,-0.8,5.0
+Mahipal Lomror,MK Lomror,auction,UBA1,40.0,unsold,,,-0.32,37.0
+Nitish Rana,N Rana,auction,UBA1,50.0,sold,Chennai Super Kings,50.0,-1.37,123.0
+,,auction,UBA1,30.0,sold,Rajasthan Royals,30.0,0.0,0.0
+Sahil Parakh,SU Parakh,auction,UBA1,30.0,sold,Delhi Capitals,30.0,-1.15,4.0
+Shahrukh Khan,M Shahrukh Khan,auction,UBA1,30.0,sold,Royal Challengers Bengaluru,160.0,-0.02,54.0
+,,auction,UBA1,30.0,sold,Lucknow Super Giants,640.0,0.0,0.0
+Yash Dhull,YV Dhull,auction,UBA1,30.0,unsold,,,-4.96,3.0
+,,auction,UAL1,30.0,unsold,,,0.0,0.0
+Krish Bhagat,Krish Bhagat,auction,UAL1,30.0,sold,Mumbai Indians,30.0,-0.03,3.0
+,,auction,UAL1,30.0,unsold,,,0.0,0.0
+,,auction,UAL1,30.0,sold,Royal Challengers Bengaluru,30.0,0.0,0.0
+Nehal Wadhera,N Wadhera,auction,UAL1,30.0,sold,Kolkata Knight Riders,600.0,-1.46,37.0
+Prashant Veer,PR Veer,auction,UAL1,30.0,sold,Chennai Super Kings,30.0,-1.13,6.0
+,,auction,UAL1,30.0,sold,Delhi Capitals,100.0,0.0,0.0
+,,auction,UAL1,30.0,sold,Rajasthan Royals,260.0,0.0,0.0
+Abishek Porel,Abishek Porel,auction,UWK1,40.0,sold,Sunrisers Hyderabad,300.0,-0.8099999999999999,33.0
+,,auction,UWK1,30.0,unsold,,,0.0,0.0
+,,auction,UWK1,30.0,unsold,,,0.0,0.0
+Ravi Singh,Ravi Singh,auction,UWK1,30.0,sold,Sunrisers Hyderabad,320.0,-1.26,1.0
+,,auction,UWK1,30.0,sold,Mumbai Indians,30.0,0.0,0.0
+,,auction,UWK1,30.0,sold,Lucknow Super Giants,1975.0,0.0,0.0
+Tejasvi Dahiya,T Dahiya,auction,UWK1,30.0,sold,Punjab Kings,80.0,-2.11,2.0
+,,auction,UWK1,30.0,unsold,,,0.0,0.0
+,,auction,UFA1,30.0,sold,Sunrisers Hyderabad,30.0,0.0,0.0
+,,auction,UFA1,30.0,unsold,,,0.0,0.0
+,,auction,UFA1,30.0,unsold,,,0.0,0.0
+,,auction,UFA1,30.0,unsold,,,0.0,0.0
+,,auction,UFA1,30.0,sold,Kolkata Knight Riders,30.0,0.0,0.0
+,,auction,UFA1,30.0,sold,Royal Challengers Bengaluru,30.0,0.0,0.0
+,,auction,UFA1,30.0,sold,Lucknow Super Giants,30.0,0.0,0.0
+Satyanarayana Raju,PVSN Raju,auction,UFA1,30.0,unsold,,,1.1400000000000001,2.0
+,,auction,USP1,30.0,sold,Royal Challengers Bengaluru,30.0,0.0,0.0
+,,auction,USP1,30.0,sold,Sunrisers Hyderabad,1525.0,0.0,0.0
+,,auction,USP1,30.0,unsold,,,0.0,0.0
+,,auction,USP1,30.0,sold,Punjab Kings,65.0,0.0,0.0
+Kumar Kartikeya,K Kartikeya,auction,USP1,30.0,unsold,,,1.08,16.0
+Mayank Markande,M Markande,auction,USP1,30.0,unsold,,,0.0,40.0
+,,auction,USP1,30.0,unsold,,,0.0,0.0
+,,auction,USP1,30.0,unsold,,,0.0,0.0
+,,auction,AL2,200.0,sold,Kolkata Knight Riders,900.0,0.0,0.0
+,,auction,AL2,75.0,sold,Rajasthan Royals,720.0,0.0,0.0
+Keemo Paul,KMA Paul,auction,AL2,150.0,unsold,,,1.68,8.0
+Nikhil Chaudhary,Nikhil Chaudhary,auction,AL2,100.0,sold,Punjab Kings,100.0,0.0,0.0
+Tom Curran,TK Curran,auction,AL2,200.0,sold,Royal Challengers Bengaluru,200.0,1.5599999999999998,13.0
+Wiaan Mulder,PWA Mulder,auction,AL2,200.0,unsold,,,-1.83,1.0
+,,auction,AL2,75.0,not called,,,0.0,0.0
+Kuldeep Sen,KR Sen,auction,FA2,75.0,unsold,,,1.44,12.0
+Mahli Beardman,M Beardman,auction,FA2,200.0,sold,Delhi Capitals,440.0,0.0,0.0
+Riley Meredith,RP Meredith,auction,FA2,150.0,not called,,,1.6500000000000001,18.0
+Shamar Joseph,S Joseph,auction,FA2,75.0,sold,Kolkata Knight Riders,75.0,0.5499999999999999,1.0
+Shivam Mavi,Shivam Mavi,auction,FA2,75.0,unsold,,,2.11,32.0
+Sonny Baker,S Baker,auction,FA2,200.0,sold,Delhi Capitals,2400.0,0.0,0.0
+Spencer Johnson,SH Johnson,auction,FA2,200.0,sold,Lucknow Super Giants,200.0,0.88,12.0
+Umran Malik,Umran Malik,auction,FA2,75.0,unsold,,,0.3,26.0
+,,auction,UBA2,30.0,unsold,,,0.0,0.0
+Abhinav Manohar,A Manohar,auction,UBA2,30.0,not called,,,-1.26,20.0
+,,auction,UBA2,30.0,sold,Delhi Capitals,30.0,0.0,0.0
+Atharva Taide,Atharva Taide,auction,UBA2,30.0,not called,,,-0.44,10.0
+,,auction,UBA2,30.0,not called,,,0.0,0.0
+,,auction,UBA2,30.0,sold,Rajasthan Royals,30.0,0.0,0.0
+,,auction,UBA2,30.0,not called,,,0.0,0.0
+,,auction,UBA2,30.0,not called,,,0.0,0.0
+,,auction,UAL2,30.0,sold,Lucknow Super Giants,30.0,0.0,0.0
+,,auction,UAL2,30.0,not called,,,0.0,0.0
+,,auction,UAL2,30.0,unsold,,,0.0,0.0
+,,auction,UAL2,30.0,sold,Gujarat Titans,30.0,0.0,0.0
+,,auction,UAL2,30.0,not called,,,0.0,0.0
+,,auction,UAL2,30.0,sold,Chennai Super Kings,520.0,0.0,0.0
+Sanvir Singh,Sanvir Singh,auction,UAL2,30.0,not called,,,-1.73,5.0
+Yudhvir Singh Charak,Yudhvir Singh,auction,UAL2,30.0,sold,Kolkata Knight Riders,30.0,-1.02,9.0
+,,auction,UWK2,50.0,not called,,,0.0,0.0
+,,auction,UWK2,30.0,not called,,,0.0,0.0
+,,auction,UWK2,30.0,not called,,,0.0,0.0
+,,auction,UWK2,30.0,unsold,,,0.0,0.0
+,,auction,UWK2,30.0,not called,,,0.0,0.0
+Kunal Singh Rathore,KS Rathore,auction,UWK2,30.0,not called,,,-4.51,1.0
+Robin Minz,R Minz,auction,UWK2,30.0,not called,,,-2.3800000000000003,4.0
+,,auction,UWK2,30.0,not called,,,0.0,0.0
+Chetan Sakariya,C Sakariya,auction,UFA2,30.0,not called,,,2.46,20.0
+,,auction,UFA2,30.0,unsold,,,0.0,0.0
+Ishant Sharma,I Sharma,auction,UFA2,50.0,not called,,,1.55,117.0
+,,auction,UFA2,30.0,not called,,,0.0,0.0
+,,auction,UFA2,30.0,not called,,,0.0,0.0
+,,auction,UFA2,30.0,unsold,,,0.0,0.0
+Simarjeet Singh,Simarjeet Singh,auction,UFA2,30.0,not called,,,-0.52,14.0
+,,auction,UFA2,30.0,sold,Delhi Capitals,30.0,0.0,0.0
+,,auction,USP2,30.0,not called,,,0.0,0.0
+,,auction,USP2,30.0,sold,Mumbai Indians,30.0,0.0,0.0
+,,auction,USP2,30.0,not called,,,0.0,0.0
+Mohit Rathee,Mohit Rathee,auction,USP2,30.0,unsold,,,0.06999999999999999,1.0
+,,auction,USP2,30.0,unsold,,,0.0,0.0
+,,auction,USP2,30.0,not called,,,0.0,0.0
+Vignesh Puthur,V Puthur,auction,USP2,30.0,not called,,,1.0,5.0
+,,auction,USP2,30.0,not called,,,0.0,0.0
+Daniel Sams,DR Sams,auction,AL3,150.0,not called,,,3.06,16.0
+,,auction,AL3,125.0,not called,,,0.0,0.0
+Mohammad Nabi,Mohammad Nabi,auction,AL3,100.0,not called,,,1.23,24.0
+,,auction,AL3,75.0,unsold,,,0.0,0.0
+,,auction,AL3,75.0,not called,,,0.0,0.0
+Adam Milne,AF Milne,auction,FA3,200.0,not called,,,0.74,11.0
+Blessing Muzarabani,B Muzarabani,auction,FA3,75.0,unsold,,,-0.96,2.0
+Dilshan Madushanka,D Madushanka,auction,FA3,75.0,not called,,,1.49,1.0
+Fazalhaq Farooqi,Fazalhaq Farooqi,auction,FA3,200.0,not called,,,0.01,12.0
+Gerald Coetzee,G Coetzee,auction,FA3,200.0,not called,,,0.0,14.0
+,,auction,FA3,100.0,unsold,,,0.0,0.0
+Umesh Yadav,UT Yadav,auction,FA3,100.0,not called,,,1.5,147.0
+William O'Rourke,W O'Rourke,auction,FA3,200.0,unsold,,,-1.58,3.0
+,,auction,UBA3,30.0,not called,,,0.0,0.0
+,,auction,UBA3,30.0,not called,,,0.0,0.0
+,,auction,UBA3,30.0,not called,,,0.0,0.0
+Anmolpreet Singh,Anmolpreet Singh,auction,UBA3,30.0,unsold,,,-3.5999999999999996,9.0
+,,auction,UBA3,30.0,not called,,,0.0,0.0
+Manan Vohra,M Vohra,auction,UBA3,30.0,not called,,,-2.64,51.0
+,,auction,UBA3,50.0,sold,Delhi Capitals,520.0,0.0,0.0
+,,auction,UBA3,30.0,sold,Mumbai Indians,30.0,0.0,0.0
+,,auction,UAL3,30.0,unsold,,,0.0,0.0
+,,auction,UAL3,30.0,unsold,,,0.0,0.0
+,,auction,UAL3,30.0,not called,,,0.0,0.0
+,,auction,UAL3,30.0,sold,Mumbai Indians,30.0,0.0,0.0
+,,auction,UAL3,30.0,not called,,,0.0,0.0
+,,auction,UAL3,30.0,not called,,,0.0,0.0
+,,auction,UAL3,30.0,not called,,,0.0,0.0
+,,auction,UAL3,30.0,not called,,,0.0,0.0
+,,auction,UWK3,30.0,not called,,,0.0,0.0
+,,auction,UWK3,30.0,unsold,,,0.0,0.0
+,,auction,UWK3,30.0,not called,,,0.0,0.0
+,,auction,UWK3,30.0,not called,,,0.0,0.0
+,,auction,UWK3,30.0,not called,,,0.0,0.0
+,,auction,UWK3,30.0,not called,,,0.0,0.0
+,,auction,UWK3,30.0,not called,,,0.0,0.0
+,,auction,UWK3,30.0,not called,,,0.0,0.0
+,,auction,UFA3,40.0,not called,,,0.0,0.0
+KM Asif,KM Asif,auction,UFA3,30.0,not called,,,0.36,7.0
+Kuldip Yadav,K Yadav,auction,UFA3,30.0,not called,,,1.34,3.0
+,,auction,UFA3,30.0,sold,Mumbai Indians,30.0,0.0,0.0
+,,auction,UFA3,30.0,not called,,,0.0,0.0
+,,auction,UFA3,30.0,not called,,,0.0,0.0
+,,auction,UFA3,30.0,not called,,,0.0,0.0
+,,auction,UFA3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+,,auction,USP3,30.0,not called,,,0.0,0.0
+Chris Green,CJ Green,auction,AL4,75.0,not called,,,1.8900000000000001,1.0
+,,auction,AL4,100.0,not called,,,0.0,0.0
+,,auction,AL4,75.0,not called,,,0.0,0.0
+,,auction,AL4,75.0,not called,,,0.0,0.0
+,,auction,AL4,100.0,not called,,,0.0,0.0
+Billy Stanlake,B Stanlake,auction,FA4,125.0,unsold,,,3.4000000000000004,6.0
+Dushmantha Chameera,PVD Chameera,auction,FA4,100.0,sold,Lucknow Super Giants,100.0,0.59,20.0
+Kwena Maphaka,KT Maphaka,auction,FA4,75.0,unsold,,,0.22999999999999998,4.0
+Lizaad Williams,LB Williams,auction,FA4,75.0,not called,,,0.06,2.0
+,,auction,FA4,100.0,not called,,,0.0,0.0
+,,auction,UBA4,30.0,unsold,,,0.0,0.0
+,,auction,UBA4,30.0,not called,,,0.0,0.0
+Danish Malewar,DV Malewar,auction,UBA4,30.0,not called,,,-5.79,2.0
+,,auction,UBA4,30.0,not called,,,0.0,0.0
+,,auction,UBA4,30.0,not called,,,0.0,0.0
+,,auction,UBA4,30.0,not called,,,0.0,0.0
+,,auction,UBA4,30.0,not called,,,0.0,0.0
+,,auction,UBA4,30.0,not called,,,0.0,0.0
+,,auction,UAL4,30.0,not called,,,0.0,0.0
+,,auction,UAL4,30.0,not called,,,0.0,0.0
+,,auction,UAL4,30.0,sold,Delhi Capitals,30.0,0.0,0.0
+,,auction,UAL4,30.0,not called,,,0.0,0.0
+,,auction,UAL4,30.0,not called,,,0.0,0.0
+,,auction,UAL4,30.0,not called,,,0.0,0.0
+,,auction,UAL4,30.0,not called,,,0.0,0.0
+,,auction,UAL4,30.0,unsold,,,0.0,0.0
+,,auction,UFA4,30.0,not called,,,0.0,0.0
+,,auction,UFA4,30.0,not called,,,0.0,0.0
+,,auction,UFA4,30.0,not called,,,0.0,0.0
+,,auction,UFA4,30.0,not called,,,0.0,0.0
+,,auction,UFA4,30.0,sold,Rajasthan Royals,30.0,0.0,0.0
+,,auction,UFA4,30.0,not called,,,0.0,0.0
+Vidhwath Kaverappa,V Kaverappa,auction,UFA4,30.0,not called,,,-1.09,1.0
+,,auction,UFA4,30.0,not called,,,0.0,0.0
+,,auction,FA5,100.0,not called,,,0.0,0.0
+,,auction,FA5,150.0,not called,,,0.0,0.0
+,,auction,FA5,75.0,not called,,,0.0,0.0
+Reece Topley,RJW Topley,auction,FA5,75.0,not called,,,0.45999999999999996,6.0
+Richard Gleeson,RJ Gleeson,auction,FA5,150.0,sold,Punjab Kings,150.0,0.8999999999999999,3.0
+,,auction,UBA5,30.0,not called,,,0.0,0.0
+,,auction,UBA5,30.0,unsold,,,0.0,0.0
+,,auction,UBA5,30.0,not called,,,0.0,0.0
+,,auction,UBA5,30.0,not called,,,0.0,0.0
+,,auction,UBA5,30.0,not called,,,0.0,0.0
+,,auction,UAL5,30.0,not called,,,0.0,0.0
+,,auction,UAL5,30.0,sold,Chennai Super Kings,30.0,0.0,0.0
+,,auction,UAL5,30.0,not called,,,0.0,0.0
+,,auction,UAL5,30.0,not called,,,0.0,0.0
+,,auction,UAL5,50.0,not called,,,0.0,0.0
+,,auction,UAL5,30.0,not called,,,0.0,0.0
+,,auction,UAL5,30.0,sold,Kolkata Knight Riders,30.0,0.0,0.0
+Swapnil Singh,Swapnil Singh,auction,UAL5,30.0,not called,,,1.83,14.0
+,,auction,UFA5,50.0,not called,,,0.0,0.0
+,,auction,UFA5,30.0,not called,,,0.0,0.0
+,,auction,UFA5,30.0,not called,,,0.0,0.0
+Lalit Yadav,Lalit Yadav,auction,UFA5,30.0,not called,,,-0.6,25.0
+,,auction,UFA5,30.0,not called,,,0.0,0.0
+,,auction,UFA5,30.0,not called,,,0.0,0.0
+,,auction,UBA6,30.0,not called,,,0.0,0.0
+,,auction,UBA6,30.0,unsold,,,0.0,0.0
+,,auction,UBA6,30.0,not called,,,0.0,0.0
+,,auction,UBA6,30.0,not called,,,0.0,0.0
+,,auction,UBA6,30.0,not called,,,0.0,0.0
+Aman Khan,Aman Hakim Khan,auction,UAL6,30.0,sold,Punjab Kings,30.0,-1.47,10.0
+,,auction,UAL6,30.0,not called,,,0.0,0.0
+,,auction,UAL6,30.0,not called,,,0.0,0.0
+Hrithik Shokeen,HR Shokeen,auction,UAL6,30.0,not called,,,0.76,13.0
+Mayank Rawat,Mayank Rawat,auction,UAL6,30.0,not called,,,0.0,1.0
+Praveen Dubey,P Dubey,auction,UAL6,30.0,not called,,,2.13,5.0
+Tanush Kotian,Tanush Kotian,auction,UAL6,30.0,not called,,,-6.25,1.0
+,,auction,UAL6,30.0,not called,,,0.0,0.0
+,,auction,UFA6,30.0,not called,,,0.0,0.0
+,,auction,UFA6,30.0,not called,,,0.0,0.0
+,,auction,UFA6,30.0,not called,,,0.0,0.0
+,,auction,UFA6,30.0,not called,,,0.0,0.0
+,,auction,UFA6,30.0,not called,,,0.0,0.0
+,,auction,UFA6,30.0,not called,,,0.0,0.0
+,,auction,UAL7,30.0,sold,Mumbai Indians,30.0,0.0,0.0
+,,auction,UAL7,30.0,not called,,,0.0,0.0
+,,auction,UAL7,30.0,not called,,,0.0,0.0
+,,auction,UAL7,30.0,not called,,,0.0,0.0
+,,auction,UAL7,30.0,not called,,,0.0,0.0
+,,auction,UAL7,30.0,not called,,,0.0,0.0
+,,auction,UAL7,30.0,not called,,,0.0,0.0
+,,auction,UAL7,30.0,not called,,,0.0,0.0
+,,auction,UAL8,40.0,not called,,,0.0,0.0
+,,auction,UAL8,30.0,not called,,,0.0,0.0
+,,auction,UAL8,30.0,not called,,,0.0,0.0
+,,auction,UAL8,30.0,not called,,,0.0,0.0
+,,auction,UAL8,30.0,not called,,,0.0,0.0
+,,auction,UAL8,30.0,not called,,,0.0,0.0
+,,auction,UAL8,30.0,not called,,,0.0,0.0
+,,auction,UAL8,30.0,sold,Gujarat Titans,30.0,0.0,0.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+,,auction,UAL9,30.0,sold,Lucknow Super Giants,30.0,0.0,0.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+Mayank Agarwal,MA Agarwal,auction,BA1,75.0,unsold,,,-2.15,125.0
+,,auction,BA2,75.0,unsold,,,0.0,0.0
+George Linde,GF Linde,auction,AL4,125.0,not called,,,1.9900000000000002,3.0
+,,auction,FA5,75.0,unsold,,,0.0,0.0
+,,auction,FA5,200.0,sold,Rajasthan Royals,1500.0,0.0,0.0
+,,auction,FA5,75.0,unsold,,,0.0,0.0
+,,auction,UBA6,30.0,not called,,,0.0,0.0
+,,auction,UAL9,30.0,unsold,,,0.0,0.0
+,,auction,UBA6,30.0,not called,,,0.0,0.0
+Navdeep Saini,Navdeep Saini,auction,UFA6,50.0,not called,,,1.92,32.0
+,,auction,UAL9,30.0,not called,,,0.0,0.0
+Devon Conway,DP Conway,auction,BA1,200.0,unsold,,,-2.19,28.0
+,,auction,BA2,75.0,unsold,,,0.0,0.0
+,,auction,BA2,75.0,not called,,,0.0,0.0
+Rahmanullah Gurbaz,Rahmanullah Gurbaz,auction,WK1,200.0,unsold,,,-1.8399999999999999,18.0
+,,auction,WK1,75.0,not called,,,0.0,0.0
+,,auction,UBA6,40.0,not called,,,0.0,0.0
+,,auction,BA2,75.0,unsold,,,0.0,0.0
+Ruturaj Gaikwad,RD Gaikwad,retained,,,retained,Chennai Super Kings,1800.0,-1.3299999999999998,84.0
+Sanju Samson,SV Samson,retained,,,retained,Chennai Super Kings,1800.0,1.28,186.0
+Kartik Sharma,Kartik Sharma,retained,,,retained,Chennai Super Kings,1420.0,-0.32,11.0
+Shivam Dube,S Dube,retained,,,retained,Chennai Super Kings,1200.0,0.5599999999999999,88.0
+Noor Ahmad,Noor Ahmad,retained,,,retained,Chennai Super Kings,1000.0,1.9,51.0
+Rahul Chahar,RD Chahar,retained,,,retained,Chennai Super Kings,520.0,1.8499999999999999,79.0
+Anshul Kamboj,A Kamboj,retained,,,retained,Chennai Super Kings,340.0,0.77,25.0
+Dewald Brevis,D Brevis,retained,,,retained,Chennai Super Kings,220.0,1.41,24.0
+Gurjapneet Singh,Gurjapneet Singh,retained,,,retained,Chennai Super Kings,220.0,1.16,8.0
+Akeal Hosein,AJ Hosein,retained,,,retained,Chennai Super Kings,200.0,2.53,8.0
+Jamie Overton,J Overton,retained,,,retained,Chennai Super Kings,150.0,3.54,13.0
+Sarfaraz Khan,SN Khan,retained,,,retained,Chennai Super Kings,75.0,0.0,44.0
+Ayush Mhatre,A Mhatre,retained,,,retained,Chennai Super Kings,30.0,2.79,13.0
+Mukesh Choudhary,Mukesh Choudhary,retained,,,retained,Chennai Super Kings,30.0,2.25,24.0
+Ramakrishna Ghosh,RS Ghosh,retained,,,retained,Chennai Super Kings,30.0,1.02,1.0
+Shreyas Gopal,S Gopal,retained,,,retained,Chennai Super Kings,30.0,1.5699999999999998,51.0
+Urvil Patel,Urvil Patel,retained,,,retained,Chennai Super Kings,30.0,0.5599999999999999,10.0
+Jack Edwards,Jack Edwards,retained,,,retained,Chennai Super Kings,300.0,0.0,0.0
+Axar Patel,AR Patel,retained,,,retained,Delhi Capitals,1650.0,1.8800000000000001,177.0
+KL Rahul,KL Rahul,retained,,,retained,Delhi Capitals,1400.0,2.0500000000000003,150.0
+Tristan Stubbs,T Stubbs,retained,,,retained,Delhi Capitals,1000.0,-0.2,44.0
+Auqib Nabi,Auqib Nabi,retained,,,retained,Delhi Capitals,840.0,-0.2,5.0
+Mukesh Kumar,Mukesh Kumar,retained,,,retained,Delhi Capitals,800.0,-0.48,42.0
+Ashutosh Sharma,Ashutosh Sharma,retained,,,retained,Delhi Capitals,380.0,-0.09,26.0
+David Miller,DA Miller,retained,,,retained,Delhi Capitals,200.0,-0.18,145.0
+Kyle Jamieson,KA Jamieson,retained,,,retained,Delhi Capitals,200.0,0.26,15.0
+Lungi Ngidi,L Ngidi,retained,,,retained,Delhi Capitals,200.0,3.42,27.0
+Sameer Rizvi,Sameer Rizvi,retained,,,retained,Delhi Capitals,95.0,0.6799999999999999,18.0
+Prithvi Shaw,PP Shaw,retained,,,retained,Delhi Capitals,75.0,-0.06,79.0
+Vipraj Nigam,V Nigam,retained,,,retained,Delhi Capitals,50.0,1.92,19.0
+Madhav Tiwari,M Tiwari,retained,,,retained,Delhi Capitals,40.0,2.39,5.0
+Tripurana Vijay,T Vijay,retained,,,retained,Delhi Capitals,30.0,-1.02,1.0
+Rishabh Pant,RR Pant,retained,,,retained,Delhi Capitals,1500.0,0.27,136.0
+Zeeshan Ansari,Zeeshan Ansari,retained,,,retained,Delhi Capitals,40.0,0.26,10.0
+Rashid Khan,Rashid Khan,retained,,,retained,Gujarat Titans,1800.0,2.52,153.0
+Shubman Gill,Shubman Gill,retained,,,retained,Gujarat Titans,1650.0,1.5699999999999998,131.0
+Jos Buttler,JC Buttler,retained,,,retained,Gujarat Titans,1575.0,1.25,136.0
+Mohammed Siraj,Mohammed Siraj,retained,,,retained,Gujarat Titans,1225.0,1.9900000000000002,125.0
+Kagiso Rabada,K Rabada,retained,,,retained,Gujarat Titans,1075.0,1.9300000000000002,101.0
+Prasidh Krishna,M Prasidh Krishna,retained,,,retained,Gujarat Titans,950.0,1.29,78.0
+Sai Sudharsan,B Sai Sudharsan,retained,,,retained,Gujarat Titans,850.0,0.9199999999999999,57.0
+Jason Holder,JO Holder,retained,,,retained,Gujarat Titans,700.0,0.64,57.0
+Rahul Tewatia,R Tewatia,retained,,,retained,Gujarat Titans,400.0,1.72,106.0
+Washington Sundar,Washington Sundar,retained,,,retained,Gujarat Titans,320.0,1.27,81.0
+Glenn Phillips,GD Phillips,retained,,,retained,Gujarat Titans,200.0,-2.3800000000000003,13.0
+Ravisrinivasan Sai Kishore,R Sai Kishore,retained,,,retained,Gujarat Titans,200.0,1.09,27.0
+Tom Banton,T Banton,retained,,,retained,Gujarat Titans,200.0,-3.49,2.0
+Arshad Khan,Arshad Khan,retained,,,retained,Gujarat Titans,130.0,0.62,24.0
+Ashok Sharma,Ashok Sharma,retained,,,retained,Gujarat Titans,90.0,0.26,6.0
+Jayant Yadav,J Yadav,retained,,,retained,Gujarat Titans,75.0,3.81,20.0
+Kumar Kushagra,Kumar Kushagra,retained,,,retained,Gujarat Titans,65.0,-2.69,4.0
+Anuj Rawat,Anuj Rawat,retained,,,retained,Gujarat Titans,30.0,-1.81,21.0
+Manav Suthar,MJ Suthar,retained,,,retained,Gujarat Titans,30.0,0.29,4.0
+Nishant Sindhu,N Sindhu,retained,,,retained,Gujarat Titans,30.0,-3.85,5.0
+Harshal Patel,HV Patel,retained,,,retained,Gujarat Titans,400.0,1.46,122.0
+Suryansh Shedge,Suryansh Shedge,retained,,,retained,Gujarat Titans,100.0,0.45999999999999996,10.0
+Cameron Green,C Green,retained,,,retained,Kolkata Knight Riders,2520.0,0.76,43.0
+Rinku Singh,RK Singh,retained,,,retained,Kolkata Knight Riders,1300.0,0.02,62.0
+Sunil Narine,SP Narine,retained,,,retained,Kolkata Knight Riders,1200.0,6.2,201.0
+Varun Chakaravarthy,CV Varun,retained,,,retained,Kolkata Knight Riders,1200.0,2.46,94.0
+Harshit Rana,Harshit Rana,retained,,,retained,Kolkata Knight Riders,400.0,0.86,32.0
+Ramandeep Singh,Ramandeep Singh,retained,,,retained,Kolkata Knight Riders,400.0,-1.02,27.0
+Angkrish Raghuvanshi,A Raghuvanshi,retained,,,retained,Kolkata Knight Riders,300.0,0.32,30.0
+Finn Allen,FH Allen,retained,,,retained,Kolkata Knight Riders,200.0,3.2199999999999998,11.0
+Vaibhav Arora,VG Arora,retained,,,retained,Kolkata Knight Riders,180.0,0.37,42.0
+Rovman Powell,R Powell,retained,,,retained,Kolkata Knight Riders,150.0,-0.06999999999999999,30.0
+Tim Seifert,TL Seifert,retained,,,retained,Kolkata Knight Riders,150.0,-3.45,6.0
+Manish Pandey,MK Pandey,retained,,,retained,Kolkata Knight Riders,75.0,-2.41,164.0
+Anukul Roy,AS Roy,retained,,,retained,Kolkata Knight Riders,40.0,0.33,24.0
+Kartik Tyagi,Kartik Tyagi,retained,,,retained,Kolkata Knight Riders,30.0,1.13,33.0
+Prashant Solanki,PH Solanki,retained,,,retained,Kolkata Knight Riders,30.0,3.64,2.0
+Sarthak Ranjan,Sarthak Ranjan,retained,,,retained,Kolkata Knight Riders,30.0,0.0,0.0
+Saurabh Dubey,SR Dubey,retained,,,retained,Kolkata Knight Riders,30.0,1.1199999999999999,4.0
+Nicholas Pooran,N Pooran,retained,,,retained,Lucknow Super Giants,2100.0,2.18,101.0
+Mayank Yadav,MP Yadav,retained,,,retained,Lucknow Super Giants,1100.0,0.38999999999999996,10.0
+Josh Inglis,JP Inglis,retained,,,retained,Lucknow Super Giants,860.0,3.2,16.0
+Abdul Samad,Abdul Samad,retained,,,retained,Lucknow Super Giants,420.0,-0.08,60.0
+Ayush Badoni,A Badoni,retained,,,retained,Lucknow Super Giants,400.0,-0.5,58.0
+Mohsin Khan,Mohsin Khan,retained,,,retained,Lucknow Super Giants,400.0,2.74,30.0
+Mukul Choudhary,MD Choudhary,retained,,,retained,Lucknow Super Giants,260.0,-0.9400000000000001,10.0
+Shahbaz Ahmed,Shahbaz Ahmed,retained,,,retained,Lucknow Super Giants,240.0,0.1,58.0
+Akshat Raghuwanshi,Akshat Raghuwanshi,retained,,,retained,Lucknow Super Giants,220.0,-1.78,2.0
+Aiden Markram,AK Markram,retained,,,retained,Lucknow Super Giants,200.0,-0.73,67.0
+Akash Maharaj Singh,Akash Singh,retained,,,retained,Lucknow Super Giants,30.0,1.1199999999999999,12.0
+Arjun Tendulkar,Arjun Tendulkar,retained,,,retained,Lucknow Super Giants,30.0,2.1,6.0
+Arshin Kulkarni,AA Kulkarni,retained,,,retained,Lucknow Super Giants,30.0,-5.779999999999999,4.0
+Digvesh Singh Rathi,DS Rathi,retained,,,retained,Lucknow Super Giants,30.0,0.5,23.0
+Prince Yadav,Prince Yadav,retained,,,retained,Lucknow Super Giants,30.0,1.63,20.0
+Kuldeep Yadav,Kuldeep Yadav,retained,,,retained,Lucknow Super Giants,1325.0,2.07,110.0
+Sam Curran,SM Curran,retained,,,retained,Lucknow Super Giants,240.0,-2.26,64.0
+Jasprit Bumrah,JJ Bumrah,retained,,,retained,Mumbai Indians,1800.0,5.58,158.0
+Suryakumar Yadav,SA Yadav,retained,,,retained,Mumbai Indians,1635.0,0.8200000000000001,165.0
+Rohit Sharma,RG Sharma,retained,,,retained,Mumbai Indians,1630.0,-0.5700000000000001,276.0
+Tilak Varma,Tilak Varma,retained,,,retained,Mumbai Indians,800.0,-0.49,65.0
+Naman Dhir,Naman Dhir,retained,,,retained,Mumbai Indians,525.0,-0.2,33.0
+Will Jacks,WG Jacks,retained,,,retained,Mumbai Indians,525.0,2.39,27.0
+Sherfane Rutherford,SE Rutherford,retained,,,retained,Mumbai Indians,260.0,-0.86,27.0
+Mitchell Santner,MJ Santner,retained,,,retained,Mumbai Indians,200.0,2.8400000000000003,35.0
+Shardul Thakur,SN Thakur,retained,,,retained,Mumbai Indians,200.0,0.12,112.0
+Quinton de Kock,Q de Kock,retained,,,retained,Mumbai Indians,100.0,-0.11,118.0
+Ryan Rickelton,RD Rickelton,retained,,,retained,Mumbai Indians,100.0,2.96,26.0
+Corbin Bosch,C Bosch,retained,,,retained,Mumbai Indians,75.0,3.74,9.0
+Ashwani Kumar,Ashwani Kumar,retained,,,retained,Mumbai Indians,30.0,1.82,10.0
+Raghu Sharma,Raghu Sharma,retained,,,retained,Mumbai Indians,30.0,-1.3299999999999998,5.0
+Raj Bawa,RA Bawa,retained,,,retained,Mumbai Indians,30.0,-1.39,5.0
+Arshdeep Singh,Arshdeep Singh,retained,,,retained,Mumbai Indians,1800.0,2.23,95.0
+Shreyas Iyer,SS Iyer,retained,,,retained,Punjab Kings,2675.0,-0.02,145.0
+Yuzvendra Chahal,YS Chahal,retained,,,retained,Punjab Kings,1800.0,1.8499999999999999,184.0
+Marcus Stoinis,MP Stoinis,retained,,,retained,Punjab Kings,1100.0,-0.09,118.0
+Shashank Singh,Shashank Singh,retained,,,retained,Punjab Kings,550.0,0.89,45.0
+Ben Dwarshuis,BJ Dwarshuis,retained,,,retained,Punjab Kings,440.0,1.31,1.0
+Prabhsimran Singh,P Simran Singh,retained,,,retained,Punjab Kings,400.0,2.5700000000000003,65.0
+Priyansh Arya,Priyansh Arya,retained,,,retained,Punjab Kings,380.0,2.63,31.0
+Cooper Connolly,C Connolly,retained,,,retained,Punjab Kings,300.0,1.81,13.0
+Azmatullah Omarzai,Azmatullah Omarzai,retained,,,retained,Punjab Kings,240.0,1.34,18.0
+Vijaykumar Vyshak,Vijaykumar Vyshak,retained,,,retained,Punjab Kings,180.0,0.8200000000000001,25.0
+Yash Thakur,Yash Thakur,retained,,,retained,Punjab Kings,160.0,-0.13999999999999999,22.0
+Harpreet Brar,Harpreet Brar,retained,,,retained,Punjab Kings,150.0,1.27,48.0
+Vishnu Vinod,Vishnu Vinod,retained,,,retained,Punjab Kings,95.0,-0.9299999999999999,7.0
+Xavier Bartlett,XC Bartlett,retained,,,retained,Punjab Kings,80.0,1.13,13.0
+Harnoor Pannu,Harnoor Pannu,retained,,,retained,Punjab Kings,30.0,0.0,0.0
+Musheer Khan,Musheer Khan,retained,,,retained,Punjab Kings,30.0,0.2,1.0
+Hardik Pandya,HH Pandya,retained,,,retained,Punjab Kings,1800.0,-0.42,159.0
+Gurnoor Brar,Gurnoor Brar,retained,,,retained,Punjab Kings,130.0,-0.58,1.0
+Yashasvi Jaiswal,YBK Jaiswal,retained,,,retained,Rajasthan Royals,1800.0,1.0999999999999999,82.0
+Dhruv Jurel,Dhruv Jurel,retained,,,retained,Rajasthan Royals,1400.0,0.97,51.0
+Ravindra Jadeja,RA Jadeja,retained,,,retained,Rajasthan Royals,1400.0,2.1999999999999997,260.0
+Riyan Parag,R Parag,retained,,,retained,Rajasthan Royals,1400.0,1.76,89.0
+Jofra Archer,JC Archer,retained,,,retained,Rajasthan Royals,1250.0,3.25,68.0
+Ravi Bishnoi,Ravi Bishnoi,retained,,,retained,Rajasthan Royals,720.0,0.49,85.0
+Sandeep Sharma,Sandeep Sharma,retained,,,retained,Rajasthan Royals,400.0,1.21,142.0
+Nandre Burger,N Burger,retained,,,retained,Rajasthan Royals,350.0,1.2,18.0
+Dasun Shanaka,MD Shanaka,retained,,,retained,Rajasthan Royals,200.0,-1.28,9.0
+Vaibhav Sooryavanshi,V Suryavanshi,retained,,,retained,Rajasthan Royals,110.0,4.9,23.0
+Donovan Ferreira,D Ferreira,retained,,,retained,Rajasthan Royals,100.0,0.41000000000000003,16.0
+Sushant Mishra,SS Mishra,retained,,,retained,Rajasthan Royals,90.0,-0.11,2.0
+Shubham Dubey,SB Dubey,retained,,,retained,Rajasthan Royals,80.0,-0.8099999999999999,17.0
+Aman Rao Perala,Aman Rao Perala,retained,,,retained,Rajasthan Royals,30.0,0.0,0.0
+Brijesh Sharma,Brijesh Sharma,retained,,,retained,Rajasthan Royals,30.0,0.9199999999999999,13.0
+Lhuan-dre Pretorius,LG Pretorius,retained,,,retained,Rajasthan Royals,30.0,-3.9800000000000004,2.0
+Yash Raj Punja,Yash Raj Punja,retained,,,retained,Rajasthan Royals,30.0,-1.71,8.0
+Mohammed Shami,Mohammed Shami,retained,,,retained,Rajasthan Royals,800.0,1.67,132.0
+Manimaran Siddharth,M Siddharth,retained,,,retained,Rajasthan Royals,75.0,1.29,9.0
+Virat Kohli,V Kohli,retained,,,retained,Royal Challengers Bengaluru,2100.0,0.65,276.0
+Josh Hazlewood,JR Hazlewood,retained,,,retained,Royal Challengers Bengaluru,1250.0,2.3,52.0
+Philip Salt,PD Salt,retained,,,retained,Royal Challengers Bengaluru,1150.0,4.7,40.0
+Jitesh Sharma,JM Sharma,retained,,,retained,Royal Challengers Bengaluru,1100.0,0.0,59.0
+Rajat Patidar,RM Patidar,retained,,,retained,Royal Challengers Bengaluru,1100.0,1.82,52.0
+Bhuvneshwar Kumar,B Kumar,retained,,,retained,Royal Challengers Bengaluru,1075.0,4.16,206.0
+Venkatesh Iyer,VR Iyer,retained,,,retained,Royal Challengers Bengaluru,700.0,0.06999999999999999,62.0
+Rasikh Salam Dar,Rasikh Salam,retained,,,retained,Royal Challengers Bengaluru,600.0,1.31,25.0
+Krunal Pandya,KH Pandya,retained,,,retained,Royal Challengers Bengaluru,575.0,2.73,158.0
+Yash Dayal,Yash Dayal,retained,,,retained,Royal Challengers Bengaluru,500.0,1.68,43.0
+Tim David,TH David,retained,,,retained,Royal Challengers Bengaluru,300.0,0.51,59.0
+Suyash Sharma,Suyash Sharma,retained,,,retained,Royal Challengers Bengaluru,260.0,0.77,39.0
+Devdutt Padikkal,D Padikkal,retained,,,retained,Royal Challengers Bengaluru,200.0,-0.42,89.0
+Jacob Duffy,JA Duffy,retained,,,retained,Royal Challengers Bengaluru,200.0,-0.2,6.0
+Nuwan Thushara,N Thushara,retained,,,retained,Royal Challengers Bengaluru,160.0,0.8099999999999999,8.0
+Romario Shepherd,R Shepherd,retained,,,retained,Royal Challengers Bengaluru,150.0,-0.88,31.0
+Jordan Cox,JM Cox,retained,,,retained,Royal Challengers Bengaluru,75.0,0.0,0.0
+Abhinandan Singh,Abhinandan Singh,retained,,,retained,Royal Challengers Bengaluru,30.0,-0.35000000000000003,3.0
+Kanishk Chouhan,Kanishk Chouhan,retained,,,retained,Royal Challengers Bengaluru,30.0,0.0,0.0
+Vicky Ostwal,Vicky Ostwal,retained,,,retained,Royal Challengers Bengaluru,30.0,0.0,0.0
+Heinrich Klaasen,H Klaasen,retained,,,retained,Sunrisers Hyderabad,2300.0,2.25,60.0
+Pat Cummins,PJ Cummins,retained,,,retained,Sunrisers Hyderabad,1800.0,-0.64,80.0
+Abhishek Sharma,Abhishek Sharma,retained,,,retained,Sunrisers Hyderabad,1400.0,4.71,92.0
+Ishan Kishan,Ishan Kishan,retained,,,retained,Sunrisers Hyderabad,1125.0,3.4799999999999995,127.0
+Nitish Kumar Reddy,Nithish Kumar Reddy,retained,,,retained,Sunrisers Hyderabad,600.0,-0.33,39.0
+Salil Arora,S Arora,retained,,,retained,Sunrisers Hyderabad,150.0,0.06,10.0
+Eshan Malinga,E Malinga,retained,,,retained,Sunrisers Hyderabad,120.0,1.82,22.0
+Brydon Carse,Brydon Carse,retained,,,retained,Sunrisers Hyderabad,100.0,0.0,0.0
+Aniket Verma,Aniket Verma,retained,,,retained,Sunrisers Hyderabad,30.0,-0.33,20.0
+Harsh Dubey,Harsh Dubey,retained,,,retained,Sunrisers Hyderabad,30.0,0.7100000000000001,11.0
+Krains Fuletra,Krains Fuletra,retained,,,retained,Sunrisers Hyderabad,30.0,0.0,0.0
+Praful Hinge,PP Hinge,retained,,,retained,Sunrisers Hyderabad,30.0,-0.7799999999999999,7.0
+Sakib Hussain,Sakib Hussain,retained,,,retained,Sunrisers Hyderabad,30.0,0.9900000000000001,11.0
+Shivang Kumar,Shivang Kumar,retained,,,retained,Sunrisers Hyderabad,30.0,1.3599999999999999,13.0
+Smaran Ravichandran,R Smaran,retained,,,retained,Sunrisers Hyderabad,30.0,-3.5999999999999996,4.0
+T Natarajan,T Natarajan,retained,,,retained,Sunrisers Hyderabad,500.0,0.8200000000000001,73.0
+Khaleel Ahmed,KK Ahmed,retained,,,retained,Sunrisers Hyderabad,480.0,2.6,76.0
+Nathan Ellis,NT Ellis,retained,,,retained,Sunrisers Hyderabad,200.0,2.9499999999999997,17.0

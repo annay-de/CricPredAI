@@ -25,6 +25,7 @@ This log documents where AI tools were used in this project and what the team ve
 | General debugging support | Claude / ChatGPT | All fixes tested manually before commit |
 | UI and frontend iteration brainstorming | ChatGPT | Final UI decisions made by the team |
 | General GitHub guidance | Claude / ChatGPT | All git operations performed and verified manually |
+| Research paper (`paper/`): analysis scripts, statistical tests, model retraining for the decomposition, tables, figures and first draft of the text | Claude | To be reviewed by the authors before submission: research question, interpretation, references and every claim in the text |
 
 ---
 

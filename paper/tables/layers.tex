@@ -1,0 +1,14 @@
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Added alone} & \multicolumn{2}{c}{Dropped from shipped} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Layer & $\Delta$ log loss & $p$ & $\Delta$ log loss & $p$ \\
+\midrule
+Batter--bowler style matchup & -1.8 & 0.005 & +1.4 & 0.036 \\
+Season scoring environment & -5.0 & $<0.001$ & +4.8 & $<0.001$ \\
+Venue effects & +0.8 & 0.088 & -0.5 & 0.292 \\
+Head-to-head record & +0.8 & 0.367 & 0 (off) & -- \\
+\midrule
+All shipped layers vs none & \multicolumn{2}{c}{-5.9} & \multicolumn{2}{c}{$<0.001$} \\
+\bottomrule
+\end{tabular}

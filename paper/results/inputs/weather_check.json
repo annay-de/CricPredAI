@@ -1,0 +1,162 @@
+{
+ "innings 1, evening": {
+  "innings": 434,
+  "mean_run_error": 3.59,
+  "run_err": {
+   "humidity": {
+    "per_sd": 1.497,
+    "t": 0.37
+   },
+   "dew_spread": {
+    "per_sd": 2.463,
+    "t": 0.61
+   },
+   "temp": {
+    "per_sd": -2.514,
+    "t": -2.31
+   },
+   "wind": {
+    "per_sd": -0.434,
+    "t": -0.44
+   }
+  },
+  "wkt_err": {
+   "humidity": {
+    "per_sd": 0.322,
+    "t": 0.6
+   },
+   "dew_spread": {
+    "per_sd": 0.197,
+    "t": 0.36
+   },
+   "temp": {
+    "per_sd": 0.082,
+    "t": 0.56
+   },
+   "wind": {
+    "per_sd": -0.065,
+    "t": -0.49
+   }
+  }
+ },
+ "innings 1, afternoon": {
+  "innings": 98,
+  "mean_run_error": 3.78,
+  "run_err": {
+   "humidity": {
+    "per_sd": -4.168,
+    "t": -0.46
+   },
+   "dew_spread": {
+    "per_sd": -3.939,
+    "t": -0.52
+   },
+   "temp": {
+    "per_sd": 3.144,
+    "t": 1.21
+   },
+   "wind": {
+    "per_sd": -1.718,
+    "t": -1.01
+   }
+  },
+  "wkt_err": {
+   "humidity": {
+    "per_sd": 0.42,
+    "t": 0.44
+   },
+   "dew_spread": {
+    "per_sd": 0.507,
+    "t": 0.64
+   },
+   "temp": {
+    "per_sd": -0.527,
+    "t": -1.93
+   },
+   "wind": {
+    "per_sd": 0.336,
+    "t": 1.89
+   }
+  }
+ },
+ "innings 2, evening": {
+  "innings": 433,
+  "mean_run_error": 1.71,
+  "run_err": {
+   "humidity": {
+    "per_sd": 0.135,
+    "t": 0.03
+   },
+   "dew_spread": {
+    "per_sd": -0.459,
+    "t": -0.09
+   },
+   "temp": {
+    "per_sd": 0.037,
+    "t": 0.04
+   },
+   "wind": {
+    "per_sd": -0.748,
+    "t": -0.74
+   }
+  },
+  "wkt_err": {
+   "humidity": {
+    "per_sd": 0.087,
+    "t": 0.15
+   },
+   "dew_spread": {
+    "per_sd": -0.022,
+    "t": -0.03
+   },
+   "temp": {
+    "per_sd": -0.089,
+    "t": -0.66
+   },
+   "wind": {
+    "per_sd": 0.111,
+    "t": 0.84
+   }
+  }
+ },
+ "innings 2, afternoon": {
+  "innings": 97,
+  "mean_run_error": 2.68,
+  "run_err": {
+   "humidity": {
+    "per_sd": 5.174,
+    "t": 0.63
+   },
+   "dew_spread": {
+    "per_sd": 6.473,
+    "t": 0.87
+   },
+   "temp": {
+    "per_sd": -2.793,
+    "t": -1.16
+   },
+   "wind": {
+    "per_sd": 0.895,
+    "t": 0.51
+   }
+  },
+  "wkt_err": {
+   "humidity": {
+    "per_sd": 0.331,
+    "t": 0.32
+   },
+   "dew_spread": {
+    "per_sd": 0.354,
+    "t": 0.38
+   },
+   "temp": {
+    "per_sd": 0.106,
+    "t": 0.35
+   },
+   "wind": {
+    "per_sd": 0.088,
+    "t": 0.4
+   }
+  }
+ }
+}

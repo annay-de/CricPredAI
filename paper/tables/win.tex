@@ -1,0 +1,12 @@
+\begin{tabular}{lccc}
+\toprule
+Forecast & Brier & Log loss & Accuracy \\
+\midrule
+Simulator & 0.259 [0.244, 0.275] & 0.714 & 0.545 \\
+Coin flip & 0.250 [0.250, 0.250] & 0.693 & -- \\
+Batting-first base rate & 0.251 [0.249, 0.253] & 0.695 & 0.451 \\
+Elo, frozen at season start & 0.251 [0.243, 0.259] & 0.695 & 0.545 \\
+Elo, updated within season & 0.251 [0.243, 0.259] & 0.694 & 0.526 \\
+Average of simulator and frozen Elo & 0.253 [0.242, 0.264] & 0.699 & 0.526 \\
+\bottomrule
+\end{tabular}
