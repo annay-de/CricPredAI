@@ -507,3 +507,38 @@ def test_solo_start_late_join_and_no_value_in_pool():
         made = client.post("/api/rooms", json={"name": "Pool", "player": "A", "token": "a" * 20}).json()
         players = client.get(f"/api/rooms/{made['code']}/pool").json()["players"]
         assert players and not any("value" in p for p in players)
+
+
+def test_skip_set_vote_and_live_settings():
+    """The host can skip the rest of a set only if everyone running a side
+    agrees; timers can change during the auction, the purse cannot."""
+    room = Room("SKIPST", "Skip")
+    grounds = home_grounds(room.settings.pool)
+    host = room.join("h" * 20, "Host")["id"]
+    other = room.join("o" * 20, "Other")["id"]
+    room.set_franchise(host, {"name": "Host XI", "short": "HST", "home": grounds[0]})
+    room.set_franchise(other, {"name": "Other XI", "short": "OTH", "home": grounds[1]})
+    room.add_ai(host)
+    room.start_auction(host)
+    room.auction["between_until"] = time.time() - 1
+    room.tick()
+    first_set = room.current_set()
+    assert first_set and room.auction["lot"]
+
+    room.change_settings(host, {"timer": 15, "timer_bid": 6})
+    assert room.settings.timer == 15 and room.settings.timer_bid == 6
+    with pytest.raises(RoomError):
+        room.change_settings(host, {"purse": 5000})
+
+    with pytest.raises(RoomError):
+        room.propose_skip_set(other)  # host only
+    room.propose_skip_set(host)
+    assert room.auction["skip_vote"]["set"] == first_set
+    room.vote_skip_set(other, False)  # one no ends it
+    assert room.auction["skip_vote"] is None and room.current_set() == first_set
+
+    room.propose_skip_set(host)
+    room.vote_skip_set(other, True)  # everyone agrees: the set is skipped
+    assert room.auction["skip_vote"] is None
+    assert all(item["set"] != first_set for item in room.auction["queue"])
+    assert room.auction["unsold"]  # skipped players come back in the accelerated round

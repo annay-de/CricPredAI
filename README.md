@@ -363,7 +363,13 @@ simulated ball by ball by this engine.
    nominate from the rest of the pool. While bidding is on, anyone who
    arrives can bring a new side (full purse, for the players still to come)
    if places are free and the room is not locked, or run a free AI side. The
-   season needs at least two sides.
+   season needs at least two sides. The next player comes up a third of a second after
+   each sale, with the last result shown above. The host can skip the rest
+   of a set: everyone running a side votes, and if all agree within 45
+   seconds its players move to the accelerated round. Timers, AI strength,
+   match mode, lineup window and visibility can change at any time (Rules
+   tab, or Settings beside the activity feed); purse, squad sizes and the
+   pool are fixed once bidding starts.
 3. Lineups. Before every match both sides get a timed window (60 seconds by
    default) to submit an XI, batting order, bowlers, captain, Impact Player
    and toss call. Nobody else sees it, the host included. The host can add

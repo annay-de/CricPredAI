@@ -58,10 +58,11 @@ IPL_IDENTITIES = [
 SET_TIERS = [("1", 100, 10**9), ("2", 50, 99), ("3", 0, 49)]
 ROLE_SETS = [("batter", "Batters"), ("wicketkeeper", "Wicketkeepers"), ("all-rounder", "All-rounders"),
              ("pace", "Pace"), ("spin", "Spin")]
-GAP = 2.5            # seconds between lots
+GAP = 0.35           # seconds between lots; the last result stays on screen above the next player
+SKIP_VOTE_WINDOW = 45  # seconds to agree to skip the rest of a set
 RTM_WINDOW = 10      # seconds for each right-to-match decision
 IPL_NAMES = {name for name, *_ in IPL_IDENTITIES}
-PUBLIC_EVENTS = {"join", "franchise", "add_ai", "auction_start", "lot", "bid", "sold", "unsold", "skip", "pause", "resume",
+PUBLIC_EVENTS = {"join", "franchise", "add_ai", "auction_start", "lot", "bid", "sold", "unsold", "skip", "skip_set", "skip_vote", "skip_vote_failed", "pause", "resume",
                  "rtm_offer", "rtm_use", "rtm_raise", "rtm_decline", "accelerated_start", "main_round_done", "auction_end",
                  "fill", "fixtures", "lineup_window", "window_change", "window_close", "match_start", "result", "season_end", "chat",
                  "host", "kick", "takeover", "room_closed"}
@@ -482,10 +483,30 @@ class Room:
         franchise["autopilot"] = bool(on)
         self.log("autopilot", member_id, franchise=fid, on=bool(on))
 
+    def live_settings(self) -> set:
+        """Rules the host may still change: everything in the lobby; once
+        bidding starts, only what does not change the money or the squads."""
+        if self.phase == "lobby":
+            return set(asdict(self.settings))
+        live = {"ai_level", "helpers", "spectators", "listed", "password", "lineup_window", "match_mode"}
+        if self.phase == "auction":
+            live |= {"timer", "timer_bid", "timer_fast", "nominations"}
+        if not self.season.get("generated"):
+            live |= {"format", "playoffs", "impact_player"}
+        return live
+
     def change_settings(self, member_id: str, changes: dict) -> list:
         self.require_host(member_id)
+        frozen = [k for k in changes if k not in self.live_settings()]
+        if frozen:
+            raise RoomError(f"{', '.join(frozen)} cannot change once bidding has started")
         if self.phase != "lobby":
-            raise RoomError("rules are frozen once bidding starts")
+            problems = apply_settings(self.settings, changes)
+            for f in self.franchises.values():
+                if f["ai"] and "ai_level" in changes:
+                    f["level"] = self.settings.ai_level
+            self.log("settings", member_id, changes={k: (v if k != "password" else bool(v)) for k, v in changes.items()})
+            return problems
         before = self.settings.pool
         problems = apply_settings(self.settings, changes)
         if self.settings.pool != before:
@@ -590,7 +611,7 @@ class Room:
         self.fair = self._fair_prices()
         self.build_sets()
         self.auction["status"] = "running"
-        self.auction["between_until"] = time.time() + 1.5
+        self.auction["between_until"] = time.time() + 0.6
         self.log("auction_start", member_id, players=len(self.auction["queue"]), sets=self.auction["sets"])
 
     def _open_next_lot(self) -> None:
@@ -666,9 +687,16 @@ class Room:
     def tick(self) -> bool:
         """Advance the clock; returns True if anything changed."""
         a = self.auction
-        if self.phase != "auction" or a["status"] != "running":
+        if self.phase != "auction":
             return False
         now = time.time()
+        vote = a.get("skip_vote")
+        if vote and now >= vote["ends_at"]:
+            a["skip_vote"] = None
+            self.log("skip_vote_failed", None, set=vote["set"], reason="time")
+            return True
+        if a["status"] != "running":
+            return False
         if a["lot"] is None:
             if a["between_until"] and now >= a["between_until"]:
                 a["between_until"] = None
@@ -814,7 +842,7 @@ class Room:
             a["lot"]["ends_at"] = time.time() + max(3.0, a["lot"]["remaining"] or 0)
             a["lot"]["remaining"] = None
         else:
-            a["between_until"] = time.time() + 1.0
+            a["between_until"] = time.time() + 0.4
         self.log("resume", member_id)
 
     def skip(self, member_id: str) -> None:
@@ -828,8 +856,73 @@ class Room:
         if name not in a["unsold"]:
             a["unsold"].append(name)
         a["lot"] = None
-        a["between_until"] = time.time() + 1.0 if a["status"] == "running" else None
+        a["between_until"] = time.time() + 0.4 if a["status"] == "running" else None
         self.log("skip", member_id, player=name)
+
+    def current_set(self) -> Optional[str]:
+        a = self.auction
+        if a["round"] != "main":
+            return None
+        if a["lot"]:
+            return a["lot"]["set"]
+        return a["queue"][0]["set"] if a["queue"] else None
+
+    def propose_skip_set(self, member_id: str) -> None:
+        """The host asks to skip the rest of the current set. Everyone who runs
+        a side votes; if all agree, its remaining players are skipped."""
+        self.require_host(member_id)
+        a = self.auction
+        if self.phase != "auction" or a["status"] not in ("running", "paused"):
+            raise RoomError("the auction is not on")
+        name = self.current_set()
+        if not name:
+            raise RoomError("there is no set to skip")
+        if a.get("skip_vote"):
+            raise RoomError("a vote is already on")
+        voters = {f["owner"] for f in self.franchises.values() if f.get("owner") and not f["ai"]} | {member_id}
+        a["skip_vote"] = {"set": name, "by": member_id, "voters": sorted(voters), "yes": [member_id], "ends_at": time.time() + SKIP_VOTE_WINDOW}
+        self.log("skip_vote", member_id, set=name)
+        self._settle_skip_vote()
+
+    def vote_skip_set(self, member_id: str, yes: bool) -> None:
+        vote = self.auction.get("skip_vote")
+        if not vote:
+            raise RoomError("there is no vote on")
+        if member_id not in vote["voters"]:
+            raise RoomError("only people running a side vote")
+        if not yes:
+            self.auction["skip_vote"] = None
+            self.log("skip_vote_failed", member_id, set=vote["set"], reason="no")
+            return
+        if member_id not in vote["yes"]:
+            vote["yes"].append(member_id)
+        self._settle_skip_vote()
+
+    def cancel_skip_vote(self, member_id: str) -> None:
+        self.require_host(member_id)
+        vote = self.auction.get("skip_vote")
+        if vote:
+            self.auction["skip_vote"] = None
+            self.log("skip_vote_failed", member_id, set=vote["set"], reason="cancelled")
+
+    def _settle_skip_vote(self) -> None:
+        a = self.auction
+        vote = a.get("skip_vote")
+        if not vote or set(vote["voters"]) - set(vote["yes"]):
+            return
+        a["skip_vote"] = None
+        name = vote["set"]
+        skipped = [item["name"] for item in a["queue"] if item["set"] == name]
+        a["queue"] = [item for item in a["queue"] if item["set"] != name]
+        lot = a["lot"]
+        if lot and lot["set"] == name and not lot["leader"]:
+            skipped.insert(0, lot["name"])
+            a["lot"] = None
+            a["between_until"] = time.time() + 0.4 if a["status"] == "running" else None
+        for n in skipped:  # back for the accelerated round, like unsold players
+            if n not in a["unsold"] and n not in a["sold"]:
+                a["unsold"].append(n)
+        self.log("skip_set", None, set=name, players=len(skipped))
 
     def nominate(self, member_id: str, names: list) -> None:
         f = self.franchise_of(member_id)
@@ -862,7 +955,7 @@ class Room:
         a["nominations"] = {}
         a["round"] = "accelerated"
         a["status"] = "running"
-        a["between_until"] = time.time() + 1.0
+        a["between_until"] = time.time() + 0.6
         self.log("accelerated_start", member_id, players=len(names))
 
     def squads_legal(self) -> Optional[str]:
@@ -1202,6 +1295,13 @@ class Room:
                         "queue_left": len(a["queue"]), "reserve": a["reserve"] if a["status"] == "main_done" else [],
                         "nominations": {own["id"]: a["nominations"].get(own["id"], [])} if own else {},
                         "between": bool(a["between_until"]),
+                        "current_set": self.current_set(),
+                        "skip_vote": ({"set": a["skip_vote"]["set"], "voters": len(a["skip_vote"]["voters"]), "yes": len(a["skip_vote"]["yes"]),
+                                       "can_vote": member_id in a["skip_vote"]["voters"], "voted": member_id in a["skip_vote"]["yes"],
+                                       "left": sum(1 for i in a["queue"] if i["set"] == a["skip_vote"]["set"]) + (1 if a["lot"] and a["lot"]["set"] == a["skip_vote"]["set"] else 0),
+                                       "ends_in": round(max(0.0, a["skip_vote"]["ends_at"] - time.time()), 1)}
+                                      if a.get("skip_vote") else None),
+                        "live_settings": sorted(self.live_settings()),
                         "rtm": ({**a["rtm"], "ends_in": round(max(0.0, a["rtm"]["ends_at"] - time.time()), 1) if a["rtm"]["ends_at"] else None}
                                 if a.get("rtm") else None)},
             "activity": self.activity[-60:],

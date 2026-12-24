@@ -126,7 +126,7 @@ class Hub:
 
     async def run_clock(self):
         while True:
-            await asyncio.sleep(0.2)
+            await asyncio.sleep(0.1)
             for room in list(self.rooms.values()):
                 if room.phase != "auction":
                     continue
@@ -609,6 +609,8 @@ HOST_ACTIONS = {
     "pause": lambda r, m, d: r.pause(m),
     "resume": lambda r, m, d: r.resume(m),
     "skip": lambda r, m, d: r.skip(m),
+    "skip_set": lambda r, m, d: r.propose_skip_set(m),
+    "cancel_skip_vote": lambda r, m, d: r.cancel_skip_vote(m),
     "accelerated": lambda r, m, d: r.accelerated(m),
     "fill_squads": lambda r, m, d: r.fill_squads(m),
     "end_auction": lambda r, m, d: r.end_auction(m),
@@ -622,6 +624,7 @@ MEMBER_ACTIONS = {
     "ready": lambda r, m, d: (r.members[m].__setitem__("ready", bool(d.get("ready"))), r.log("ready", m, ready=bool(d.get("ready")))),
     "autopilot": lambda r, m, d: r.set_autopilot(m, d.get("franchise"), d.get("on")),
     "nominate": lambda r, m, d: r.nominate(m, d.get("players") or []),
+    "vote_skip": lambda r, m, d: r.vote_skip_set(m, bool(d.get("yes"))),
     "lineup": lambda r, m, d: r.set_lineup(m, d.get("lineup") or {}, d.get("match")),
     "watch": lambda r, m, d: r.members[m].__setitem__("watchlist", [str(x) for x in (d.get("players") or [])][:100]),
 }

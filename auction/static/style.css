@@ -296,7 +296,7 @@ svg text { font-family: var(--mono); font-size: 10px; fill: var(--mut); }
 .moment { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .moment-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 40px;
   background: var(--surface); border: 1px solid var(--line);
-  animation: moment-in 2600ms var(--ease) both; }
+  animation: moment-in 900ms var(--ease) both; }
 .moment-card::after { content: ""; width: 140px; height: 5px; transform: skewX(-20deg); background: var(--livery); }
 .moment-card .stamp { font-size: 64px; line-height: 1; letter-spacing: -0.02em; transform: skewX(-8deg); color: var(--yel); }
 .moment-card.unsold .stamp { color: var(--mut); }

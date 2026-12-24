@@ -369,7 +369,7 @@ function RoomApp({ code }) {
   if (fatal) return html`<main><div class="card"><h2>${fatal}</h2><a href=${HOME}>Back to the start</a></div></main>`;
   if (!state || !pool) return html`<main><div class="empty">Connecting…</div></main>`;
   const phase = state.room.phase;
-  const tabs = phase === 'lobby' ? ['Lobby'] : phase === 'auction' ? ['Auction', 'Squads'] : ['Season', 'Squads', 'Auction', 'Records'];
+  const tabs = phase === 'lobby' ? ['Lobby'] : phase === 'auction' ? ['Auction', 'Squads', 'Rules'] : ['Season', 'Squads', 'Auction', 'Records', 'Rules'];
   const current = tabs.includes(tab) ? tab : tabs[0];
   const ctx = { state, pool, code, openMatch: setMatch };
   return html`
@@ -391,6 +391,7 @@ function RoomApp({ code }) {
       ${current === 'Squads' && html`<${Squads} ...${ctx} />`}
       ${current === 'Season' && html`<${Season} ...${ctx} />`}
       ${current === 'Records' && html`<${Records} ...${ctx} />`}
+      ${current === 'Rules' && html`<${Settings} state=${state} />`}
     </main>
     ${match && html`<${MatchModal} code=${code} id=${match} state=${state} onClose=${() => setMatch(null)} />`}
     <${Moment} state=${state} />
@@ -437,10 +438,12 @@ function Moment({ state }) {
       const f = fby(state, last.franchise);
       confetti([...(f?.crest?.c || f?.colours || ['#f2b705', '#ff8a00']), '#ffd76a']);
     }
-    const t = setTimeout(() => setShown(s => (s && s.seq === last.seq ? { ...s, done: true } : s)), 2600);
+    const t = setTimeout(() => setShown(s => (s && s.seq === last.seq ? { ...s, done: true } : s)), 900);
     return () => clearTimeout(t);
   }, [last && last.seq]);
   if (!shown || shown.done) return null;
+  const up = state.auction.lot;
+  if (up && up.number !== shown.number) return null;
   const f = shown.kind === 'sold' ? fby(state, shown.franchise) : null;
   return html`<div class="moment" key=${shown.seq}><div class=${`moment-card ${shown.kind}`}>
     <div class="stamp">${shown.kind === 'sold' ? 'Sold' : 'Unsold'}</div>
@@ -515,19 +518,23 @@ const SETTING_FIELDS = [
 
 function Settings({ state }) {
   const s = state.room.settings;
-  const host = state.you.host && state.room.phase === 'lobby';
+  const lobby = state.room.phase === 'lobby';
+  const live = new Set(state.auction.live_settings || []);
+  const can = k => state.you.host && !state.room.closed && (lobby || live.has(k));
   const change = (k, v) => send('settings', { changes: { [k]: v } });
+  const shown = lobby ? SETTING_FIELDS : [...SETTING_FIELDS.filter(([k]) => live.has(k)), ...SETTING_FIELDS.filter(([k]) => !live.has(k))];
   return html`<div class="card stack">
-    <h2>Rules ${!host && html`<span class="tag">set by the host</span>`}</h2>
+    <h2>Rules ${!state.you.host && html`<span class="tag">set by the host</span>`}</h2>
+    ${!lobby && html`<p class="cap" style="margin:0">${state.you.host ? 'Changes apply straight away, from the next player or match. Purse, squad sizes and the player pool are fixed once bidding starts.' : 'The host can change timers and match settings as the room goes on.'}</p>`}
     <div class="fields">
-      ${SETTING_FIELDS.map(([k, label, kind, opts]) => kind === 'bool'
-        ? html`<label class="check field"><input type="checkbox" disabled=${!host} checked=${s[k]} onChange=${e => change(k, e.target.checked)} /> ${label}</label>`
+      ${shown.map(([k, label, kind, opts]) => kind === 'bool'
+        ? html`<label class="check field"><input type="checkbox" disabled=${!can(k)} checked=${s[k]} onChange=${e => change(k, e.target.checked)} /> ${label}</label>`
         : html`<div class="field"><label>${label}</label>
           ${kind === 'select'
-            ? html`<select disabled=${!host} value=${s[k]} onChange=${e => change(k, typeof s[k] === 'number' ? +e.target.value : e.target.value)}>${opts.map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select>`
-            : html`<input disabled=${!host} type="number" value=${kind === 'crore' ? s[k] / 100 : s[k]} onChange=${e => change(k, kind === 'crore' ? Math.round(+e.target.value * 100) : +e.target.value)} />`}
+            ? html`<select disabled=${!can(k)} value=${s[k]} onChange=${e => change(k, typeof s[k] === 'number' ? +e.target.value : e.target.value)}>${opts.map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select>`
+            : html`<input disabled=${!can(k)} type="number" value=${kind === 'crore' ? s[k] / 100 : s[k]} onChange=${e => change(k, kind === 'crore' ? Math.round(+e.target.value * 100) : +e.target.value)} />`}
         </div>`)}
-      ${host && html`<div class="field"><label>Password</label><input type="text" placeholder=${s.password ? 'Set' : 'None'} onChange=${e => change('password', e.target.value)} /></div>`}
+      ${can('password') && html`<div class="field"><label>Password</label><input type="text" placeholder=${s.password ? 'Set' : 'None'} onChange=${e => change('password', e.target.value)} /></div>`}
     </div>
   </div>`;
 }
@@ -696,6 +703,9 @@ function activityText(e, state) {
     case 'sold': return `${e.player} sold to ${F(e.franchise)} for ${money(e.price)}${e.rtm ? ' with a right-to-match card' : ''}${e.fee < e.price ? `; the player is paid ${money(e.fee)}, the rest goes to the welfare fund` : ''}`;
     case 'unsold': return `${e.player} unsold`;
     case 'skip': return `${e.player} skipped`;
+    case 'skip_set': return `Skipped the rest of ${e.set} (${e.players} players)`;
+    case 'skip_vote': return `${e.who} asked to skip the rest of ${e.set}`;
+    case 'skip_vote_failed': return e.reason === 'no' ? `${e.who} voted to keep ${e.set}` : e.reason === 'time' ? `The vote to skip ${e.set} ran out of time` : `The vote to skip ${e.set} was cancelled`;
     case 'pause': return 'Paused';
     case 'resume': return 'Resumed';
     case 'rtm_offer': return `${F(e.holder)} can match ${money(e.price)} for ${e.player} with a right-to-match card`;
@@ -789,15 +799,27 @@ function Auction({ state, pool }) {
   const lastSale = [...(state.activity || [])].reverse().find(e => e.kind === 'sold' || e.kind === 'unsold');
   const statusText = { running: 'Live', paused: 'Paused', main_done: 'Main round over', done: 'Bidding over', closed: 'Closed', idle: 'Not started' }[a.status];
   const step = lot && lot.bid ? lot.next_bid - lot.bid : null;
+  const vote = a.skip_vote;
+  const lastResult = [...(state.activity || [])].reverse().find(e => e.kind === 'sold' || e.kind === 'unsold');
   return html`
+    ${vote && html`<div class="card solid row between" style="margin-bottom:12px">
+      <div><h3 style="margin:0">Skip the rest of <em>${vote.set}</em>?</h3>
+        <p class="cap" style="margin:4px 0 0">${vote.left} player${vote.left === 1 ? '' : 's'} left in this set; skipped players return in the accelerated round. Everyone running a side must agree: ${vote.yes} of ${vote.voters} so far · ${Math.ceil(vote.ends_in)}s left.</p></div>
+      <div class="row">
+        ${vote.can_vote && !vote.voted && html`<button class="btn small primary" onClick=${() => send('vote_skip', { yes: true })}>Yes, skip</button><button class="btn small" onClick=${() => send('vote_skip', { yes: false })}>No</button>`}
+        ${vote.voted && html`<span class="tag good">You agreed</span>`}
+        ${host && html`<button class="btn small" onClick=${() => send('cancel_skip_vote')}>Cancel vote</button>`}
+      </div></div>`}
     <div class="row between" style="margin-bottom:12px">
       <div class="row"><h1 style="margin:0">Live <em>auction</em></h1><span class=${`tag ${a.status === 'running' ? 'red' : ''}`}>${statusText}</span>
         <span class="tag">${s.auction_type === 'mini' ? 'Mini auction rules' : 'Mega auction rules'}</span>
-        <span class="cap">${a.round === 'accelerated' ? 'Accelerated round · ' : lot ? `${lot.set} · ` : ''}${a.queue_left} left · ${Object.keys(a.sold).length} sold · ${a.unsold.length} unsold</span></div>
+        <span class="cap">${a.round === 'accelerated' ? 'Accelerated round · ' : lot ? `${lot.set} · ` : ''}${a.queue_left} left · ${Object.keys(a.sold).length} sold · ${a.unsold.length} unsold</span>
+        ${lastResult && html`<span class="cap">Last: ${lastResult.player} ${lastResult.kind === 'sold' ? `to ${fby(state, lastResult.franchise)?.short || ''} for ${money(lastResult.price)}` : 'unsold'}</span>`}</div>
       ${host && state.room.phase === 'auction' && !state.room.closed && html`<div class="row">
         ${a.status === 'running' && html`<button class="btn small" onClick=${() => send('pause')}>Pause</button>`}
         ${a.status === 'paused' && html`<button class="btn small" onClick=${() => send('resume')}>Resume</button>`}
         ${lot && !lot.leader && html`<button class="btn small" onClick=${() => send('skip')}>Skip player</button>`}
+        ${a.current_set && !a.skip_vote && (a.status === 'running' || a.status === 'paused') && html`<button class="btn small" onClick=${() => send('skip_set')}>Skip the rest of ${a.current_set}</button>`}
         ${(a.status === 'main_done' || a.status === 'done') && html`<button class="btn small" onClick=${() => send('accelerated')}>Accelerated round</button>
           <button class="btn small" onClick=${() => send('fill_squads')}>Fill short squads at base price</button>`}
         ${a.status !== 'running' && html`<button class="btn small primary" onClick=${() => send('end_auction')}>End auction</button>`}
@@ -844,6 +866,12 @@ function Auction({ state, pool }) {
           ${tab === 'Teams' && html`<div class="strip">${state.franchises.map(f => html`<div class=${`fcard ${lot && lot.leader === f.id ? 'lead' : ''}`}>
             <${Emblem} f=${f} /><div class="meta"><div class="name">${f.name}${f.id === state.you.franchise ? ' (you)' : ''}</div>
             <div class="cap mono">${money(f.purse)} · ${f.size}/${s.squad_max} · ${f.overseas} os${f.rtm_left ? ` · ${f.rtm_left} rtm` : ''}</div></div></div>`)}</div>`}
+          ${tab === 'Settings' && host && html`<div class="fields" style="margin-bottom:12px">
+            ${[['timer', 'Seconds per player', [5, 8, 10, 15, 20, 25, 30]], ['timer_bid', 'Seconds after a bid', [3, 5, 8, 10, 15, 20]], ['timer_fast', 'Seconds, accelerated round', [3, 5, 8, 10, 15]]].map(([k, label, opts]) => html`<div class="field"><label>${label}</label>
+              <select value=${s[k]} onChange=${e => send('settings', { changes: { [k]: +e.target.value } })}>${[...new Set([...opts, s[k]])].sort((x, y) => x - y).map(v => html`<option value=${v}>${v}</option>`)}</select></div>`)}
+            <div class="field"><label>AI managers</label><select value=${s.ai_level} onChange=${e => send('settings', { changes: { ai_level: e.target.value } })}>
+              ${[['casual', 'Casual'], ['standard', 'Standard'], ['sharp', 'Sharp']].map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select></div>
+          </div><p class="cap" style="margin:-4px 0 12px">Timers apply from the next player or bid. More rules in the Rules tab.</p>`}
           ${tab === 'Settings' && html`<label class="check"><input type="checkbox" checked=${store.get('cpa_sound', 'off') === 'on'} onChange=${e => { store.set('cpa_sound', e.target.checked ? 'on' : 'off'); tone(660); }} /> Sounds for bids and sales</label>
             <p class="cap" style="margin-top:8px">${s.timer} s per player, ${s.timer_bid} s after each bid. Steps: 5 L to ₹1 cr, 10 L to ₹2 cr, 20 L to ₹5 cr, 25 L above. ${s.auction_type === 'mega' ? `Right to match: the player's last IPL team may match the winning bid; the winner then gets one final raise.` : `Overseas players are paid at most ₹18 cr; the purse pays the full bid.`}</p>`}
         </div>
