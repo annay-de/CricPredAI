@@ -217,7 +217,7 @@ effect in player matchups was inverted.
 - Palette: Ballroom Belle #DAD2C8 (text), Decor Yellow #F6BB02, Blue Sail #2A4C9E, Red Inferno #BD1B1F and Barbera #8B011A on asphalt #0B0B0D. Team A is red, team B blue, highlights yellow.
 - Type: Work Sans light for words, JetBrains Mono for numbers. Weights 300–400; the wordmark is 600. Sentence case.
 - Square cards, inputs and tables; pill buttons, tabs and navigation; numbered, slanted section tags.
-- The landing is the floodlit wordmark: four floodlight towers switch on over it, with a red, yellow and blue livery stripe underneath. Scrolling opens it into the site.
+- The landing is the floodlit wordmark: four floodlight towers switch on over it, with a red, yellow and blue livery stripe underneath, in front of a night match at a full stadium rendered live with three.js (`web/static/stadium.js`) and seen through fluted glass. The stadium animates at most 30 frames a second, only while the landing is on screen; a still (`static/stadium_poster.webp`) shows before it loads, for reduced motion and where WebGL is missing. Scrolling opens it into the site.
 - Behind every page, the Lab and the auction: a faded moving halftone screen (`web/static/halftone.js`), asphalt with a Blue Sail body and a Red Inferno glow seen through a dot grid, drifting slowly and following the pointer. WebGL at half resolution, at most 30 frames a second, only while the page is visible; a still frame for reduced motion or software-only graphics.
 - The auction uses the same system (`auction/static/style.css`). Team crests are flat: one shape, a two-colour field, a keyline and one emblem, with no shine, gold trim or ornaments. Older saved crests still load.
 - The site's styling lives in `web/static/site.css`; `theme.py` still styles the Streamlit app.
@@ -355,11 +355,15 @@ simulated ball by ball by this engine.
 
 1. Lobby. Each person makes a franchise (an IPL team or their own name,
    colours, emblem and home ground). The host can fill empty places with AI
-   managers and sets the rules.
+   managers, or start without any, even alone; the lobby then says the room
+   is empty and that others can join at any time. The host sets the rules.
 2. Auction. Players come up in sets (marquee first, then by role and base
    price). One button bids the next step; each bid resets the clock. Unsold
    players come back in an accelerated round with players the franchises
-   nominate from the rest of the pool.
+   nominate from the rest of the pool. While bidding is on, anyone who
+   arrives can bring a new side (full purse, for the players still to come)
+   if places are free and the room is not locked, or run a free AI side. The
+   season needs at least two sides.
 3. Lineups. Before every match both sides get a timed window (60 seconds by
    default) to submit an XI, batting order, bowlers, captain, Impact Player
    and toss call. Nobody else sees it, the host included. The host can add
@@ -431,8 +435,8 @@ code or assets were taken from any of them.
   player of the same role in a standard XI of median players; the runs that
   XI adds batting and saves bowling against the median XI are measured on
   the same random streams and turned into wins with the fitted slope of
-  winning on runs. It drives base-price tiers and the AI managers and is
-  labelled as a model estimate.
+  winning on runs. It drives base-price tiers and the AI managers. It is
+  never shown to players, so nobody can read the model's ranking.
 
 ### Checks
 

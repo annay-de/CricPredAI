@@ -469,3 +469,41 @@ def test_official_2027_mini_auction():
     r = play(team_plan("f1", a), team_plan("f2", b), pool="mini2027", venue=home_grounds("mini2027")[0], seed=3,
              toss_winner="f1", decision="bat")
     assert r["winner"] in {"f1", "f2", "Tie"} and r["innings"][0]["balls"]
+
+
+def test_solo_start_late_join_and_no_value_in_pool():
+    """A host can start alone with no AI; a newcomer can bring a new side into
+    the running auction; the season needs two sides; the pool never carries
+    the model's player value."""
+    from fastapi.testclient import TestClient
+    from auction import server
+
+    room = Room("SOLOAA", "Solo")
+    grounds = home_grounds(room.settings.pool)
+    host = room.join("h" * 20, "Host")["id"]
+    with pytest.raises(RoomError):
+        room.start_auction(host)  # no side yet
+    room.set_franchise(host, {"name": "Solo Strikers", "short": "SOL", "home": grounds[0]})
+    room.start_auction(host)
+    assert room.phase == "auction" and len(room.franchises) == 1 and not room.locked
+    with pytest.raises(RoomError):
+        room.end_auction(host)  # a season needs two sides
+
+    late = room.join("l" * 20, "Late")["id"]
+    assert room.open_places() == room.settings.max_franchises - 1
+    room.set_franchise(late, {"name": "Late Lions", "short": "LAT", "home": grounds[1]})
+    f = room.franchise_of(late)
+    assert f and f["purse"] == room.settings.purse and not room.members[late]["spectator"]
+    assert len(room.franchises) == 2
+    room.add_ai(host)  # AI sides can still be added while bidding is on
+    assert len(room.franchises) == 3
+
+    room.locked = True
+    third = room.join("t" * 20, "Third")["id"]
+    with pytest.raises(RoomError):
+        room.set_franchise(third, {"name": "Locked Out", "short": "LCK", "home": grounds[2]})
+
+    with TestClient(server.app) as client:
+        made = client.post("/api/rooms", json={"name": "Pool", "player": "A", "token": "a" * 20}).json()
+        players = client.get(f"/api/rooms/{made['code']}/pool").json()["players"]
+        assert players and not any("value" in p for p in players)

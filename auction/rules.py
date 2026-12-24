@@ -27,7 +27,7 @@ class Settings:
     max_franchises: int = 10
     spectators: bool = True
     share_grounds: bool = False
-    show_value: bool = True
+    show_value: bool = False  # kept for stored rooms; the model's player value is never shown
     helpers: bool = True
     password: str = ""
     ai_level: str = "standard"         # casual, standard, sharp

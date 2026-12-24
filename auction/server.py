@@ -435,7 +435,7 @@ async def create_room(body: dict):
 @router.get("/api/open-rooms")
 async def open_rooms():
     """Public rooms anyone can join: waiting in the lobby, or mid-auction with
-    an AI franchise free to take over."""
+    a free place or an AI franchise to take over."""
     rows = []
     for room in list(hub.rooms.values()):
         s = room.settings
@@ -443,7 +443,7 @@ async def open_rooms():
             continue
         free_ai = sum(1 for f in room.franchises.values() if f["ai"] and not f.get("owner"))
         places = s.max_franchises - len(room.franchises)
-        if room.phase == "auction" and not free_ai:
+        if room.phase == "auction" and not free_ai and (places <= 0 or room.auction.get("status") in ("done", "closed")):
             continue
         if room.phase == "lobby" and places <= 0 and not free_ai:
             continue
@@ -502,8 +502,6 @@ async def room_pool(code: str):
     pool = load_pool(room.settings.pool)
     keep = {"name", "role", "hand", "bowling", "country", "overseas", "age", "base", "records",
             "official_name", "new", "set", "list_no", "retained_by", "retained_price"}
-    if room.settings.show_value:
-        keep |= {"value", "runs_batting", "runs_bowling"}
     return JSONResponse({"pool": room.settings.pool, "label": pool["label"], "latest_season": pool["latest_season"],
                          "players": [{k: v for k, v in p.items() if k in keep} for p in pool["players"]]},
                         headers={"Cache-Control": "public, max-age=300"})

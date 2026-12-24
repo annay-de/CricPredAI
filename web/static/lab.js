@@ -65,8 +65,16 @@ export function buildRequest(s, meta, profile) {
   };
 }
 
+// The landing: the floodlit wordmark in front of a night match seen through
+// fluted glass (stadium.js), which fades in once its first frame is drawn.
 export function Landing() {
-  return html`<div class="hero-wrap"><section class="landing"><div class="dim"></div><div class="shade"></div>
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    import('./stadium.js').then(m => m.startStadium(canvas, { onFirstFrame: () => canvas.classList.add('on') })).catch(() => {});
+  }, []);
+  return html`<div class="hero-wrap"><section class="landing"><canvas class="stadium" ref=${ref} aria-hidden="true"></canvas><div class="dim"></div><div class="shade"></div>
     <div class="hero"><div class="marquee"><div class="floods">${[0, 1, 2, 3].map(() => html`<div class="tower"></div>`)}</div>
     <div class="title">CricpredAI</div></div><div class="stripe"></div></div></section></div>`;
 }

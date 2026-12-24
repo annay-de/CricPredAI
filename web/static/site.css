@@ -90,13 +90,19 @@ a.sitelink:hover { border-color: var(--yel); color: var(--bg); background: var(-
 .tabs button:hover { color: var(--ink); }
 .tabs button.on { background: var(--blu); color: var(--ink); }
 
-/* ---------- landing: floodlit wordmark over the halftone ground, opening into the site ---------- */
+/* ---------- landing: floodlit wordmark in front of the stadium, opening into the site ---------- */
 .hero-wrap { height: 240vh; margin-top: 0; view-timeline: --hero block; }
 .landing {
   position: sticky; top: 0; width: 100%; height: 100vh; min-height: 560px;
   overflow: clip; display: flex; align-items: center; justify-content: center;
 }
-.landing .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,9,11,0.35) 0%, rgba(9,9,11,0) 40%, rgba(9,9,11,0.45) 100%); }
+/* the stadium behind fluted glass; the still poster shows until the first frame */
+.landing { background: #0B0B0D url('/assets/stadium_poster.webp') center / cover no-repeat; }
+.landing canvas.stadium { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+.landing canvas.stadium.on { opacity: 1; }
+.landing .shade { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(70% 55% at 50% 46%, rgba(9,9,11,0.05), rgba(9,9,11,0.55) 100%),
+              linear-gradient(180deg, rgba(9,9,11,0.45) 0%, rgba(9,9,11,0) 35%, rgba(9,9,11,0) 60%, rgba(9,9,11,0.70) 100%); }
 .landing .hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }
 .landing .marquee { position: relative; padding-top: clamp(70px, 10vw, 150px); }
 .landing .floods { position: absolute; inset: 0; pointer-events: none; z-index: 0; }

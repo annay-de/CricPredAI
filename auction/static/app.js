@@ -307,7 +307,7 @@ function Home() {
       <div class="card stack">
         <div class="row between"><h2 style="margin:0">Open <em>rooms</em></h2><span class="tag ${open.rooms.length ? 'good' : ''}"><span class=${`dot ${open.rooms.length ? 'on' : ''}`}></span>${open.rooms.length} open</span></div>
         ${open.rooms.length ? html`<div class="rooms">${open.rooms.slice(0, 8).map(r => html`<div class="roomrow">
-          <div style="min-width:0"><div>${r.name}</div><div class="cap">${r.pool === 'legends' ? 'Legends' : r.pool === 'mini2027' ? 'Mini 2027' : r.auction_type === 'mini' ? 'Mini' : 'Mega'} · ${r.phase === 'lobby' ? `${r.franchises}/${r.max} sides` : `bidding, ${r.free_ai} AI side${r.free_ai === 1 ? '' : 's'} free`} · ${r.online} online</div></div>
+          <div style="min-width:0"><div>${r.name}</div><div class="cap">${r.pool === 'legends' ? 'Legends' : r.pool === 'mini2027' ? 'Mini 2027' : r.auction_type === 'mini' ? 'Mini' : 'Mega'} · ${r.phase === 'lobby' ? `${r.franchises}/${r.max} sides` : `bidding, ${r.places ? `${r.places} place${r.places === 1 ? '' : 's'} free` : `${r.free_ai} AI side${r.free_ai === 1 ? '' : 's'} free`}`} · ${r.online} online</div></div>
           <span class="mono cap">${r.code}</span>
           <button class="btn small white" onClick=${() => go(r.code)}>${r.phase === 'lobby' ? 'Join' : 'Take a side'}</button></div>`)}</div>`
           : html`<p class="mut">No public rooms right now. Start one and pick Public.</p>`}
@@ -345,7 +345,8 @@ function RoomApp({ code }) {
     setFatal(msg);
   }), [code]);
   useEffect(() => {
-    if (!state || state.room.phase !== 'lobby' || state.you.franchise || state.you.spectator) return;
+    if (!state || state.you.franchise) return;
+    if (!(state.room.phase === 'lobby' && !state.you.spectator) && !(state.room.phase === 'auction' && state.room.places > 0)) return;
     const key = `cpa_pick_${code}`, raw = sessionStorage.getItem(key);
     if (!raw) return;
     sessionStorage.removeItem(key);
@@ -360,7 +361,7 @@ function RoomApp({ code }) {
     if (!state.grounds.includes(pick.home) || (taken.has(pick.home) && !state.room.settings.share_grounds)) pick.home = state.grounds.find(g => !taken.has(g)) || state.grounds[0];
     send('franchise', { identity: pick });
   }, [state && state.room.phase, state && state.you.franchise]);
-  const poolKey = state ? `${state.room.settings.pool}:${state.room.settings.show_value}` : null;
+  const poolKey = state ? state.room.settings.pool : null;
   useEffect(() => {
     if (!poolKey) return;
     fetch(`${BASE}/api/rooms/${code}/pool`).then(r => r.json()).then(d => { d.byName = Object.fromEntries(d.players.map(p => [p.name, p])); setPool(d); });
@@ -509,7 +510,7 @@ const SETTING_FIELDS = [
   ['match_mode', 'Matches', 'select', [['instant', 'Instant'], ['live', 'Watch live, over by over'], ['managed', 'Managed, decisions between overs']]],
   ['lineup_window', 'Seconds to submit lineups', 'int'],
   ['impact_player', 'Impact Player', 'bool'], ['spectators', 'Spectators', 'bool'], ['share_grounds', 'Shared home grounds', 'bool'],
-  ['show_value', 'Show simulated value', 'bool'], ['helpers', 'Helpers', 'bool'], ['listed', 'Listed publicly', 'bool'],
+  ['helpers', 'Helpers', 'bool'], ['listed', 'Listed publicly', 'bool'],
 ];
 
 function Settings({ state }) {
@@ -531,20 +532,39 @@ function Settings({ state }) {
   </div>`;
 }
 
-// Someone without a side can run a free AI franchise, even mid-auction.
+// Someone without a side can join a running auction: with a new side while
+// places are free, or by running a free AI franchise.
 function Takeover({ state }) {
+  const [own, setOwn] = useState(null);
   const free = state.franchises.filter(f => f.ai && !f.owner);
-  if (state.you.franchise || !free.length || !['lobby', 'auction'].includes(state.room.phase)) return null;
+  const places = state.room.phase === 'auction' ? state.room.places || 0 : 0;
+  if (state.you.franchise || !['lobby', 'auction'].includes(state.room.phase)) return null;
   if (state.room.phase === 'lobby' && !state.you.spectator) return null;
-  return html`<div class="card solid row between" style="margin-bottom:18px">
-    <div><h3 style="margin:0">Take an AI <em>side</em></h3><p class="cap" style="margin:4px 0 0">You joined late. Run one of these franchises from here on, with its squad and purse as they stand.</p></div>
-    <div class="row">${free.map(f => html`<button class="btn small white" onClick=${() => send('takeover', { franchise: f.id })}><${Emblem} f=${f} /> ${f.short}</button>`)}</div>
+  if (!free.length && !places) return null;
+  const official = state.room.settings.pool === 'mini2027';
+  const taken = new Set(state.franchises.map(f => f.ipl).filter(Boolean));
+  const homeFor = h => { const used = new Set(state.franchises.map(f => f.home)); return state.grounds.includes(h) && (!used.has(h) || state.room.settings.share_grounds) ? h : (state.grounds.find(g => !used.has(g)) || state.grounds[0]); };
+  const joinAs = identity => send('franchise', { identity: { ...identity, home: homeFor(identity.home) } });
+  return html`<div class="card solid stack" style="margin-bottom:18px">
+    <div><h3 style="margin:0">Join the <em>auction</em></h3><p class="cap" style="margin:4px 0 0">Bidding has started. ${places ? `${places} place${places === 1 ? ' is' : 's are'} free: bring your own side with a full purse for the players still to come.` : ''} ${free.length ? 'Or run an AI side from here on, with its squad and purse as they stand.' : ''}</p></div>
+    ${places > 0 && html`<${TeamGrid} identities=${state.identities.filter(t => !taken.has(t.name))} value=${null}
+      onPick=${t => joinAs(pendingIdentity(t, t.name, t.short, iplCrest(t.name)))}
+      onOwn=${official ? null : () => setOwn({ name: '', short: '', crest: PRESETS[0].spec })} own=${!!own} />`}
+    ${own && html`<div class="teamform">
+      <div class="fields">
+        <div class="field"><label>Team name</label><input value=${own.name} maxlength="32" placeholder="Call your side anything" onInput=${e => setOwn({ ...own, name: e.target.value })} /></div>
+        <div class="field"><label>Short name</label><input value=${own.short} maxlength="4" onInput=${e => setOwn({ ...own, short: e.target.value.toUpperCase() })} /></div>
+      </div>
+      <${LogoPicker} crest=${own.crest} name=${own.name} onChange=${crest => setOwn({ ...own, crest })} />
+    </div>
+    <div class="row"><button class="btn primary" disabled=${!own.name.trim()} onClick=${() => joinAs(pendingIdentity({ own: true }, own.name, own.short || initials(own.name), own.crest))}>Join as ${own.name.trim() || '…'}</button></div>`}
+    ${free.length > 0 && html`<div class="row">${free.map(f => html`<button class="btn small white" onClick=${() => send('takeover', { franchise: f.id })}><${Emblem} f=${f} /> Run ${f.short}</button>`)}</div>`}
   </div>`;
 }
 
 function Lobby({ state }) {
   const host = state.you.host;
-  const ready = state.franchises.length >= 2;
+  const sides = state.franchises.length;
   const link = `${location.origin}${BASE}/r/${state.room.code}`;
   const mine = fby(state, state.you.franchise);
   const claimed = {};
@@ -552,7 +572,7 @@ function Lobby({ state }) {
   const pick = (t, who) => {
     if (state.you.spectator) return toast('You are watching this room', true);
     if (who && who.ai) { if (mine) return toast('You already run a franchise', true); return send('takeover', { franchise: who.id }); }
-    const identity = pendingIdentity(t);
+    const identity = pendingIdentity(t, t.name, t.short, iplCrest(t.name));
     const taken = new Set(state.franchises.filter(f => f.id !== state.you.franchise).map(f => f.home));
     if (!state.grounds.includes(identity.home) || (taken.has(identity.home) && !state.room.settings.share_grounds)) identity.home = state.grounds.find(g => !taken.has(g)) || state.grounds[0];
     send('franchise', { identity });
@@ -565,13 +585,14 @@ function Lobby({ state }) {
   return html`
     <div class="row between" style="margin-bottom:18px">
       <div><div class="eyebrow">${state.room.settings.pool === 'mini2027' ? 'The official 2027 list · each side starts with its retained players and purse' : `${state.room.pool_label} pool · ${state.room.settings.auction_type === 'mini' ? 'Mini' : 'Mega'} auction`}</div>
-        <h1>The <em>lobby</em></h1><p class="mut">${state.franchises.length} of ${state.room.settings.max_franchises} sides. The host starts the auction when everyone is in.</p></div>
+        <h1>The <em>lobby</em></h1><p class="mut">${sides} of ${state.room.settings.max_franchises} sides. The host starts the auction when ready; places left open can be filled by people who join later.</p></div>
       ${host && html`<div class="row">
         ${free > 0 && html`<button class="btn" onClick=${() => send('fill_ai')}>Fill ${free} place${free === 1 ? '' : 's'} with AI</button>`}
-        ${ready ? html`<button class="btn primary" onClick=${() => send('start_auction')}>Start auction</button>`
-          : html`<button class="btn primary" onClick=${async () => { if (await send('fill_ai')) send('start_auction'); }}>Fill with AI and start</button>`}
+        ${free > 0 && sides > 0 && html`<button class="btn" onClick=${async () => { if (await send('fill_ai')) send('start_auction'); }}>Fill with AI and start</button>`}
+        <button class="btn primary" disabled=${!sides} title=${sides ? '' : 'Pick your side first'} onClick=${() => send('start_auction')}>${free > 0 ? 'Start without AI' : 'Start auction'}</button>
       </div>`}
     </div>
+    ${host && sides === 1 && html`<div class="card light" style="margin-bottom:18px"><p class="small" style="margin:0"><b>The room is empty apart from you.</b> You can start anyway: anyone with the code or link can join with their own side at any time while bidding is on, and you can add AI sides later. The season needs at least two sides.</p></div>`}
     <div class="grid g2">
       <div class="card stack">
         <h2>Invite <em>friends</em></h2>
@@ -605,7 +626,7 @@ function Lobby({ state }) {
 
 // ---------------------------------------------------------------- player card
 
-function PlayerFacts({ p, showValue = true }) {
+function PlayerFacts({ p }) {
   if (!p) return null;
   if (p.new) return html`<div class="stack"><div class="row small mut"><span class="tag">${ROLE[p.role]}</span>
       <span class=${`tag ${p.overseas ? 'blue' : ''}`}>${p.country || ''}</span>${p.set ? html`<span class="tag">${p.set}</span>` : null}</div>
@@ -629,7 +650,6 @@ function PlayerFacts({ p, showValue = true }) {
       ${bowl ? html`
         <div class="stat"><span class="v">${bowl.wickets}</span><span class="k">wickets</span></div>
         <div class="stat"><span class="v">${econ(bowl.runs, bowl.balls)}</span><span class="k">economy</span></div>` : null}
-      ${showValue && p.value != null && html`<div class="stat"><span class="v">${p.value >= 0 ? '+' : ''}${p.value.toFixed(3)}</span><span class="k">wins added a match (model)</span></div>`}
     </div>
     <div class="cap">
       ${r.seasons ? `IPL ${r.seasons[0]}${r.seasons[1] !== r.seasons[0] ? `–${r.seasons[1]}` : ''}` : ''}${r.teams?.length ? ` · ${r.teams.join(', ')}` : ''}
@@ -791,7 +811,6 @@ function Auction({ state, pool }) {
           ${p ? html`
             <div class="row between" style="align-items:flex-start">
               <div class="row" style="align-items:flex-start;gap:14px;min-width:0">
-                <div class=${`mono-tile r-${p.role}`} style="width:64px;height:64px;font-size:20px">${initials(p.name)}</div>
                 <div style="min-width:0">
                   <div class="row small"><span class="tag">${ROLE[p.role]}</span><span class=${`tag ${p.overseas ? 'blue' : ''}`}>${p.country || 'country not recorded'}</span>
                     ${s.helpers && me && html`<button class=${`star ${watch.has(p.name) ? 'on' : ''}`} onClick=${() => toggleWatch(p.name)} title="Watchlist">★</button>`}</div>
@@ -817,7 +836,7 @@ function Auction({ state, pool }) {
           </div>
         </div>
         ${a.rtm && html`<${RtmPanel} state=${state} me=${me} />`}
-        ${p && html`<div class="card"><${PlayerFacts} p=${p} showValue=${s.show_value} /><div style="margin-top:12px"><${PhaseTable} p=${p} /></div></div>`}
+        ${p && html`<div class="card"><${PlayerFacts} p=${p} /><div style="margin-top:12px"><${PhaseTable} p=${p} /></div></div>`}
         <div class="card">
           <div class="tabs" style="margin-bottom:12px">${['Activity', 'Squad', 'Teams', 'Settings'].map(t => html`<button class=${`tab ${t === tab ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
           ${tab === 'Activity' && html`<${Activity} state=${state} />`}
@@ -892,14 +911,13 @@ function PoolBrowser({ state, pool, watch, toggleWatch }) {
       <label class="check small"><input type="checkbox" checked=${only} onChange=${e => setOnly(e.target.checked)} /> Watchlist only</label>
       <span class="cap">Tick two players to compare</span>
     </div>
-    ${pair.length === 2 && html`<div class="grid g2" style="margin-bottom:12px">${pair.map(n => html`<div class="card tight"><h3>${n}</h3><${PlayerFacts} p=${pool.byName[n]} showValue=${state.room.settings.show_value} /></div>`)}</div>`}
+    ${pair.length === 2 && html`<div class="grid g2" style="margin-bottom:12px">${pair.map(n => html`<div class="card tight"><h3>${n}</h3><${PlayerFacts} p=${pool.byName[n]} /></div>`)}</div>`}
     <div class="tablewrap"><table>
-      <tr><th></th><th></th><th>Player</th><th>Role</th><th>Country</th><th class="n">Base</th>${state.room.settings.show_value && html`<th class="n">Value</th>`}<th>Status</th></tr>
+      <tr><th></th><th></th><th>Player</th><th>Role</th><th>Country</th><th class="n">Base</th><th>Status</th></tr>
       ${rows.map(p => html`<tr>
         <td><input type="checkbox" checked=${pair.includes(p.name)} onChange=${() => pick(p.name)} /></td>
         <td><button class=${`star ${watch.has(p.name) ? 'on' : ''}`} onClick=${() => toggleWatch(p.name)}>★</button></td>
         <td>${p.name}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}${p.overseas ? ' · os' : ''}</td><td class="n">${money(p.base)}</td>
-        ${state.room.settings.show_value && html`<td class="n">${p.value?.toFixed(3)}</td>`}
         <td class="small">${sold[p.name] ? `${fby(state, sold[p.name].franchise)?.short} ${money(sold[p.name].price)}` : state.auction.unsold.includes(p.name) ? 'unsold' : ''}</td></tr>`)}
     </table></div>
   </div>`;
@@ -961,8 +979,8 @@ function Squads({ state, pool }) {
     ${f && html`<div class="card">
       <div class="row"><${Emblem} f=${f} lg /><div><h2 style="margin:0">${f.name}</h2><div class="cap">${f.home} · ${money(f.purse)} left · ${f.size} players · ${f.overseas} overseas</div></div></div>
       <div class="tablewrap" style="margin-top:12px"><table>
-        <tr><th>Player</th><th>Role</th><th>Country</th><th class="n">Price</th>${s.show_value && html`<th class="n">Value</th>`}</tr>
-        ${f.players.map(x => { const p = pool.byName[x.name] || {}; return html`<tr><td>${x.name}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}</td><td class="n">${money(x.price)}</td>${s.show_value && html`<td class="n">${p.value?.toFixed(3)}</td>`}</tr>`; })}
+        <tr><th>Player</th><th>Role</th><th>Country</th><th class="n">Price</th></tr>
+        ${f.players.map(x => { const p = pool.byName[x.name] || {}; return html`<tr><td>${x.name}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}</td><td class="n">${money(x.price)}</td></tr>`; })}
       </table></div>
     </div>`}
     ${me && state.room.phase === 'season' && html`<div class="card" style="margin-top:16px">
