@@ -40,6 +40,18 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="CricpredAI", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+
+@app.middleware("http")
+async def revalidate_code(request, call_next):
+    """Scripts and styles change with every deploy: browsers must check for a
+    newer copy each visit (a cheap 304 when nothing changed), so nobody keeps
+    running an old page after an update."""
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith(("/static/", "/auction/static/")) and path.endswith((".js", ".css", ".html")):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
 app.include_router(lab_api.router)
 app.include_router(auction.router, prefix="/auction")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
