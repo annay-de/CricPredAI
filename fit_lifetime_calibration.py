@@ -82,7 +82,7 @@ def main() -> None:
         stored = json.loads(path.read_text())
         stored["sim_calibration"] = multipliers
         stored["sim_calibration_note"] = f"fitted on first innings of {', '.join(map(str, SEASONS))} by fit_lifetime_calibration.py"
-        path.write_text(json.dumps(stored))
+        path.write_text(json.dumps(stored, indent=2))
         print("written to", path)
 
 
