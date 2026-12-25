@@ -116,6 +116,16 @@ function Exp({ title, children, open = false }) {
   return html`<details class="exp" open=${open}><summary>${title}</summary><div class="body">${children}</div></details>`;
 }
 
+// Full names (Sunil Narine for SP Narine) label players; the model keeps the
+// scorecard names, so a typed full name is turned back into one.
+const fullOf = (meta, p) => (meta.full_names || {})[p] || p;
+function resolvePlayer(meta, typed) {
+  if (!typed || (meta.full_names || {})[typed] || meta.players.includes(typed)) return typed;
+  const low = typed.toLowerCase();
+  const hit = Object.entries(meta.full_names || {}).find(([, full]) => full.toLowerCase() === low);
+  return hit ? hit[0] : typed;
+}
+
 function TeamInputs({ side, team, meta, info, onChange, onSave, players }) {
   const valid = useMemo(() => new Set(players), [players]);
   const xi = team.xi.filter(p => valid.has(p));
@@ -139,12 +149,13 @@ function TeamInputs({ side, team, meta, info, onChange, onSave, players }) {
     <label class="field"><span>Team ${side.toUpperCase()}</span><input type="text" maxlength="40" value=${team.name} onInput=${e => onChange({ ...team, name: e.target.value })} /></label>
     <div class="lineup">${team.xi.map((p, k) => html`<div class="slot"><b>${k + 1}</b>
       <input list="players" value=${p} placeholder="Player" class=${p && !valid.has(p) ? 'bad' : ''}
-        onChange=${e => setSlot(k, e.target.value.trim())} aria-label=${`Batting ${k + 1}`} /></div>`)}</div>
+        onChange=${e => setSlot(k, resolvePlayer(meta, e.target.value.trim()))} aria-label=${`Batting ${k + 1}`} title=${p ? fullOf(meta, p) : ''} />
+      ${p && fullOf(meta, p) !== p ? html`<span class="full">${fullOf(meta, p)}</span>` : null}</div>`)}</div>
     <div class="field"><span>Bowlers <button type="button" class="linkish" onClick=${() => onChange({ ...team, bowlers: info ? info.recommended.slice(0, 6) : team.bowlers })}>suggest</button></span>
-      <div class="chips">${[...new Set(xi)].map(p => html`<button type="button" class=${`chip ${team.bowlers.includes(p) ? 'on' : ''}`} onClick=${() => toggleBowler(p)}>${p}</button>`)}</div></div>
+      <div class="chips">${[...new Set(xi)].map(p => html`<button type="button" class=${`chip ${team.bowlers.includes(p) ? 'on' : ''}`} onClick=${() => toggleBowler(p)}>${fullOf(meta, p)}</button>`)}</div></div>
     <div class="lineup-meta">${info ? info.summary : ''}</div>
-    ${xi.length ? html`<${Select} label="Captain" value=${captain} options=${[...new Set(xi)]} onChange=${v => onChange({ ...team, captain: v })} />` : null}
-    ${captain && !meta.captains.habits.includes(captain) ? html`<p class="cap">No captaincy record: bowling changes follow the league's habits.</p>` : null}
+    ${xi.length ? html`<${Select} label="Captain" value=${captain} options=${[...new Set(xi)].map(p => ({ value: p, label: fullOf(meta, p) }))} onChange=${v => onChange({ ...team, captain: v })} />` : null}
+    ${captain ? html`<p class="cap">${meta.captains.habits.includes(captain) ? `Captaincy: bowling changes follow how ${fullOf(meta, captain)} has used bowlers in real IPL matches.` : `No captaincy record: bowling changes follow the league's habits.`}</p>` : null}
     <button type="button" class="btn wide" disabled=${!canSave} onClick=${onSave}>Save ${team.name}</button>
   </div>`;
 }
@@ -286,8 +297,8 @@ export function Lab() {
 
   return html`<${Landing} />
   <div class="lab-sheet"><div class="wrap"><main>
-    <datalist id="players">${meta.players.map(p => html`<option value=${p} />`)}</datalist>
-    <datalist id="bench">${bench.map(p => html`<option value=${p} />`)}</datalist>
+    <datalist id="players">${meta.players.map(p => html`<option value=${p}>${fullOf(meta, p) !== p ? fullOf(meta, p) : ''}</option>`)}</datalist>
+    <datalist id="bench">${bench.map(p => html`<option value=${p}>${fullOf(meta, p) !== p ? fullOf(meta, p) : ''}</option>`)}</datalist>
     <${Intro} />
 
     <${Section} title="Data" />

@@ -357,10 +357,14 @@ simulated ball by ball by this engine.
    colours, emblem and home ground). The host can fill empty places with AI
    managers, or start without any, even alone; the lobby then says the room
    is empty and that others can join at any time. The host sets the rules.
-2. Auction. Players come up in sets (marquee first, then by role and base
-   price). One button bids the next step; each bid resets the clock. Unsold
-   players come back in an accelerated round with players the franchises
-   nominate from the rest of the pool. While bidding is on, anyone who
+2. Auction. Every player in the pool comes up in the main round, in sets:
+   marquee (the top base prices) first, then batters, wicketkeepers,
+   all-rounders, pace and spin by base-price tier. Unsold players go round
+   once more, on a shorter clock, only after every set is done. "All sets"
+   lists every set and player with what happened to each. One button bids the
+   next step (it turns dark while your bid leads); each bid resets the clock.
+   The side panel shows your squad by role and what is left in the pool.
+   Players are shown by their full names (Sunil Narine for SP Narine). While bidding is on, anyone who
    arrives can bring a new side (full purse, for the players still to come)
    if places are free and the room is not locked, or run a free AI side. The
    season needs at least two sides. The next player comes up a third of a second after
@@ -370,9 +374,14 @@ simulated ball by ball by this engine.
    match mode, lineup window and visibility can change at any time (Rules
    tab, or Settings beside the activity feed); purse, squad sizes and the
    pool are fixed once bidding starts.
-3. Lineups. Before every match both sides get a timed window (60 seconds by
-   default) to submit an XI, batting order, bowlers, captain, Impact Player
-   and toss call. Nobody else sees it, the host included. The host can add
+3. Lineups. Before every match both sides get a timed window (300 seconds
+   before the first match, 180 after) to submit an XI in batting order,
+   five to seven bowlers, captain, Impact Player and toss call, in an editor
+   laid out like the Lab's. A submitted lineup is kept for the next match.
+   The captain decides who bowls when, from their own IPL captaincy record
+   where there is one. After each match the season waits until the host
+   clicks Next match. Matches play live by default, over by over, for
+   everyone in the room. Nobody else sees it, the host included. The host can add
    or take off time or close the window; once it closes the match is locked
    and nobody can change it. Not submitted when the window closes: your saved
    default plays; no default, the automatic pick.
@@ -430,8 +439,12 @@ code or assets were taken from any of them.
 `python -m auction.pool --pool next` and `--pool legends` build
 `artifacts/auction/pool_*.json`:
 
-- Next season: everyone who played in the last three IPL seasons. Legends:
-  every IPL player at their peak (the Lab's Legends era).
+- Next season: everyone who played in the last three IPL seasons (312).
+  Legends (312): IPL players at their peak (the Lab's Legends era) with at
+  least 25 IPL matches, 600 runs or 25 wickets, or a standout recent season
+  (300 runs, 150 at a strike rate of 150, or 12 wickets since the season
+  before last). Legends base prices follow career standing (runs, wickets,
+  matches); Next season's follow simulated value.
 - Role from what the player did (trained roles, bowling type, stumpings).
 - Country from men's internationals in Cricsheet, then the Syed Mushtaq Ali
   Trophy (Indian players only), then Wikidata (`Data/player_nationality.csv`,

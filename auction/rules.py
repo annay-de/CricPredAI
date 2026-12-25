@@ -33,11 +33,12 @@ class Settings:
     ai_level: str = "standard"         # casual, standard, sharp
     format: str = "single"             # single, double
     playoffs: str = "four"             # four, two, none
-    match_mode: str = "instant"        # instant, live, managed
+    match_mode: str = "live"           # instant, live, managed
     impact_player: bool = True
     main_list: int = 0                 # players in the main list; 0 = automatic
     nominations: int = 5               # accelerated-round picks per franchise
-    lineup_window: int = 60            # seconds to submit lineups before each match
+    lineup_window: int = 180           # seconds to submit lineups before each match after the first
+    lineup_window_first: int = 300     # seconds before the first match, when sides are picked from scratch
     rtm_cards: int = 6                 # right-to-match cards per IPL franchise (mega auction)
     listed: bool = False               # listed on the auction home page for anyone to join
 
@@ -60,6 +61,7 @@ LIMITS = {
     "main_list": (0, 1000),
     "nominations": (0, 20),
     "lineup_window": (10, 900),
+    "lineup_window_first": (10, 1800),
     "rtm_cards": (0, 6),
 }
 CHOICES = {

@@ -35,6 +35,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
+// Full names (Sunil Narine for SP Narine), filled when the room's pool loads.
+const NAMES = {};
+const nm = n => (n && NAMES[n]) || n;
 const money = l => l == null ? '–' : l >= 100 ? `₹${(l / 100).toFixed(l % 100 ? (l % 10 ? 2 : 1) : 0)} cr` : `₹${l} L`;
 const initials = n => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase();
 const sr = (r, b) => b ? (100 * r / b).toFixed(1) : '–';
@@ -364,7 +367,7 @@ function RoomApp({ code }) {
   const poolKey = state ? state.room.settings.pool : null;
   useEffect(() => {
     if (!poolKey) return;
-    fetch(`${BASE}/api/rooms/${code}/pool`).then(r => r.json()).then(d => { d.byName = Object.fromEntries(d.players.map(p => [p.name, p])); setPool(d); });
+    fetch(`${BASE}/api/rooms/${code}/pool`).then(r => r.json()).then(d => { d.byName = Object.fromEntries(d.players.map(p => [p.name, p])); d.players.forEach(p => { NAMES[p.name] = p.full_name || p.name; }); setPool(d); });
   }, [poolKey]);
   if (fatal) return html`<main><div class="card"><h2>${fatal}</h2><a href=${HOME}>Back to the start</a></div></main>`;
   if (!state || !pool) return html`<main><div class="empty">Connecting…</div></main>`;
@@ -447,7 +450,7 @@ function Moment({ state }) {
   const f = shown.kind === 'sold' ? fby(state, shown.franchise) : null;
   return html`<div class="moment" key=${shown.seq}><div class=${`moment-card ${shown.kind}`}>
     <div class="stamp">${shown.kind === 'sold' ? 'Sold' : 'Unsold'}</div>
-    <div class="who">${shown.player}</div>
+    <div class="who">${nm(shown.player)}</div>
     ${f && html`<div class="row"><${Emblem} f=${f} size=${56} /><div><div>${f.name}</div><div class="bigbid" style="font-size:30px">${money(shown.price)}</div></div></div>`}
     ${shown.rtm && html`<div class="cap">With a right-to-match card</div>`}
   </div></div>`;
@@ -511,7 +514,7 @@ const SETTING_FIELDS = [
   ['format', 'League', 'select', [['single', 'Play each side once'], ['double', 'Home and away']]],
   ['playoffs', 'Playoffs', 'select', [['four', 'Top four'], ['two', 'Top two final'], ['none', 'League only']]],
   ['match_mode', 'Matches', 'select', [['instant', 'Instant'], ['live', 'Watch live, over by over'], ['managed', 'Managed, decisions between overs']]],
-  ['lineup_window', 'Seconds to submit lineups', 'int'],
+  ['lineup_window_first', 'Seconds for lineups, first match', 'int'], ['lineup_window', 'Seconds for lineups, later matches', 'int'],
   ['impact_player', 'Impact Player', 'bool'], ['spectators', 'Spectators', 'bool'], ['share_grounds', 'Shared home grounds', 'bool'],
   ['helpers', 'Helpers', 'bool'], ['listed', 'Listed publicly', 'bool'],
 ];
@@ -698,23 +701,23 @@ function activityText(e, state) {
     case 'auction_start': return 'The auction has started';
     case 'room_closed': return 'The host closed the room';
     case 'takeover': return `${e.who} took over ${e.name}`;
-    case 'lot': return `${e.player} is up, base ${money(e.base)}`;
-    case 'bid': return `${F(e.franchise)} bid ${money(e.amount)} for ${e.player}`;
-    case 'sold': return `${e.player} sold to ${F(e.franchise)} for ${money(e.price)}${e.rtm ? ' with a right-to-match card' : ''}${e.fee < e.price ? `; the player is paid ${money(e.fee)}, the rest goes to the welfare fund` : ''}`;
-    case 'unsold': return `${e.player} unsold`;
-    case 'skip': return `${e.player} skipped`;
+    case 'lot': return `${nm(e.player)} is up, base ${money(e.base)}`;
+    case 'bid': return `${F(e.franchise)} bid ${money(e.amount)} for ${nm(e.player)}`;
+    case 'sold': return `${nm(e.player)} sold to ${F(e.franchise)} for ${money(e.price)}${e.rtm ? ' with a right-to-match card' : ''}${e.fee < e.price ? `; the player is paid ${money(e.fee)}, the rest goes to the welfare fund` : ''}`;
+    case 'unsold': return `${nm(e.player)} unsold`;
+    case 'skip': return `${nm(e.player)} skipped`;
     case 'skip_set': return `Skipped the rest of ${e.set} (${e.players} players)`;
     case 'skip_vote': return `${e.who} asked to skip the rest of ${e.set}`;
     case 'skip_vote_failed': return e.reason === 'no' ? `${e.who} voted to keep ${e.set}` : e.reason === 'time' ? `The vote to skip ${e.set} ran out of time` : `The vote to skip ${e.set} was cancelled`;
     case 'pause': return 'Paused';
     case 'resume': return 'Resumed';
-    case 'rtm_offer': return `${F(e.holder)} can match ${money(e.price)} for ${e.player} with a right-to-match card`;
-    case 'rtm_use': return `${F(e.holder)} used a right-to-match card on ${e.player}`;
+    case 'rtm_offer': return `${F(e.holder)} can match ${money(e.price)} for ${nm(e.player)} with a right-to-match card`;
+    case 'rtm_use': return `${F(e.holder)} used a right-to-match card on ${nm(e.player)}`;
     case 'rtm_raise': return `${F(e.buyer)} made a final raise to ${money(e.price)}`;
-    case 'rtm_decline': return `${F(e.holder)} let ${e.player} go${e.timeout ? ' (time ran out)' : ''}`;
+    case 'rtm_decline': return `${F(e.holder)} let ${nm(e.player)} go${e.timeout ? ' (time ran out)' : ''}`;
     case 'main_round_done': return 'Main round over';
     case 'accelerated_start': return `Accelerated round: ${e.players} players`;
-    case 'fill': return `${e.player} to ${F(e.franchise)} at base ${money(e.price)}`;
+    case 'fill': return `${nm(e.player)} to ${F(e.franchise)} at base ${money(e.price)}`;
     case 'auction_end': return 'The auction is over';
     case 'fixtures': return `Fixtures out: ${e.count} matches`;
     case 'lineup_window': return `Lineups open for match ${e.match}: ${e.seconds} s`;
@@ -755,7 +758,7 @@ function RtmPanel({ state, me }) {
   const act = (action, amount) => send('rtm', { action, amount });
   return html`<div class="card" style="border-color:var(--yel)">
     <div class="row between"><h3 style="margin:0">Right to match</h3><span class="mono">${left != null ? `${Math.ceil(left)}s` : 'paused'}</span></div>
-    ${r.stage === 'offer' && html`<p>${buyer?.name} won ${r.player} for ${money(r.price)}. It was the player's last IPL team, ${holder?.name}, who can match.</p>
+    ${r.stage === 'offer' && html`<p>${buyer?.name} won ${nm(r.player)} for ${money(r.price)}. It was the player's last IPL team, ${holder?.name}, who can match.</p>
       ${me?.id === r.holder && html`<div class="row"><button class="btn primary" onClick=${() => act('use')}>Use a card (${holder.rtm_left} left)</button><button class="btn" onClick=${() => act('decline')}>Let the player go</button></div>`}`}
     ${r.stage === 'raise' && html`<p>${holder?.name} matched ${money(r.price)}. ${buyer?.name} get one final raise.</p>
       ${me?.id === r.buyer && html`<div class="row"><select style="max-width:180px" onChange=${e => setRaise(+e.target.value)}><option value="">Pick a raise</option>${steps.map(v => html`<option value=${v}>${money(v)}</option>`)}</select>
@@ -777,7 +780,7 @@ function Auction({ state, pool }) {
   const full = lot && lot.bids ? s.timer_bid : a.round === 'accelerated' ? s.timer_fast : s.timer;
   const leader = lot && fby(state, lot.leader);
   const [tab, setTab] = useState('Activity');
-  const [showNext, setShowNext] = useState(false);
+  const [showSets, setShowSets] = useState(false);
   const watch = new Set(state.you.watchlist || []);
   const toggleWatch = name => { const w = new Set(watch); w.has(name) ? w.delete(name) : w.add(name); send('watch', { players: [...w] }); };
   let reason = '';
@@ -813,8 +816,9 @@ function Auction({ state, pool }) {
     <div class="row between" style="margin-bottom:12px">
       <div class="row"><h1 style="margin:0">Live <em>auction</em></h1><span class=${`tag ${a.status === 'running' ? 'red' : ''}`}>${statusText}</span>
         <span class="tag">${s.auction_type === 'mini' ? 'Mini auction rules' : 'Mega auction rules'}</span>
+        <button class="btn small" onClick=${() => setShowSets(true)}>All sets</button>
         <span class="cap">${a.round === 'accelerated' ? 'Accelerated round · ' : lot ? `${lot.set} · ` : ''}${a.queue_left} left · ${Object.keys(a.sold).length} sold · ${a.unsold.length} unsold</span>
-        ${lastResult && html`<span class="cap">Last: ${lastResult.player} ${lastResult.kind === 'sold' ? `to ${fby(state, lastResult.franchise)?.short || ''} for ${money(lastResult.price)}` : 'unsold'}</span>`}</div>
+        ${lastResult && html`<span class="cap">Last: ${nm(lastResult.player)} ${lastResult.kind === 'sold' ? `to ${fby(state, lastResult.franchise)?.short || ''} for ${money(lastResult.price)}` : 'unsold'}</span>`}</div>
       ${host && state.room.phase === 'auction' && !state.room.closed && html`<div class="row">
         ${a.status === 'running' && html`<button class="btn small" onClick=${() => send('pause')}>Pause</button>`}
         ${a.status === 'paused' && html`<button class="btn small" onClick=${() => send('resume')}>Resume</button>`}
@@ -831,27 +835,26 @@ function Auction({ state, pool }) {
           ${lot && html`<div class=${`timer ${left < 4 ? 'low' : ''}`}><i style=${`width:${a.rtm ? 100 : Math.min(100, 100 * (left || 0) / full)}%`}></i></div>`}
           <div style="padding:18px">
           ${p ? html`
-            <div class="row between" style="align-items:flex-start">
+            <div class="row between lotin" key=${lot.number} style="align-items:flex-start">
               <div class="row" style="align-items:flex-start;gap:14px;min-width:0">
                 <div style="min-width:0">
                   <div class="row small"><span class="tag">${ROLE[p.role]}</span><span class=${`tag ${p.overseas ? 'blue' : ''}`}>${p.country || 'country not recorded'}</span>
                     ${s.helpers && me && html`<button class=${`star ${watch.has(p.name) ? 'on' : ''}`} onClick=${() => toggleWatch(p.name)} title="Watchlist">★</button>`}</div>
-                  <h2 class="lot-name" style="margin-top:6px">${p.official_name || p.name}</h2>
-                  <div class="cap">Lot ${lot.number} · base ${money(lot.base)}${p.last_team ? '' : ''}</div>
+                  <h2 class="lot-name" style="margin-top:6px">${nm(p.name)}</h2>
+                  <div class="cap">${lot.set} · lot ${lot.number} · base ${money(lot.base)}</div>
                 </div>
               </div>
               <div class="row" style="align-items:stretch;gap:10px">
-                <div style="text-align:right"><div class="cap">${lot.bid ? 'Bid' : 'Base'}</div><div class="bigbid" style="font-size:34px">${money(lot.bid || lot.base)}</div>
+                <div style="text-align:right"><div class="cap">${lot.bid ? 'Bid' : 'Base'}</div><div class="bigbid pulse" key=${`${lot.number}-${lot.bids}`} style="font-size:34px">${money(lot.bid || lot.base)}</div>
                   ${leader ? html`<span class="row" style="justify-content:flex-end;margin-top:4px"><${Emblem} f=${leader} /><span class="small">${leader.short}</span></span>` : html`<span class="cap">no bids</span>`}</div>
                 <div class=${`secs ${!a.rtm && left != null && left < 4 ? 'low' : ''}`}><div class="mono">${a.rtm ? '–' : left != null ? Math.ceil(left) : '–'}</div><div class="cap">sec</div></div>
               </div>
             </div>
             ${me && html`<div class="row" style="margin-top:14px;flex-wrap:nowrap">
               <span class="cap" style="white-space:nowrap">Purse <span class="mono">${money(me.purse)}</span></span>
-              <button class="btn primary bid" disabled=${!!reason} onClick=${bid}>${reason || (lot.bid ? `Bid ${money(lot.next_bid)} (+${money(step)})` : `Bid ${money(lot.next_bid)}`)}</button>
-              <button class="icon" title="Coming up" onClick=${() => setShowNext(!showNext)}>≡</button>
+              <button class=${`btn primary bid ${lot.leader === me.id ? 'lead' : ''}`} disabled=${!!reason} onClick=${bid}>${lot.leader === me.id ? `Your bid leads · ${money(lot.bid)}` : reason || (lot.bid ? `Bid ${money(lot.next_bid)} (+${money(step)})` : `Bid ${money(lot.next_bid)}`)}</button>
             </div>`}
-            ${showNext && html`<div class="small" style="margin-top:10px">${a.upcoming.map(n => html`<div class="row between"><span>${n}</span><span class="cap">${ROLE[pool.byName[n]?.role]} · ${money(pool.byName[n]?.base)}</span></div>`)}</div>`}
+            ${a.upcoming?.length > 0 && html`<div class="upnext"><span class="cap">Up next</span>${a.upcoming.slice(0, 5).map(n => html`<span class="upchip">${nm(n)} <span class="cap">${ROLE[pool.byName[n]?.role]} · ${money(pool.byName[n]?.base)}</span></span>`)}</div>`}
           ` : a.status === 'main_done' ? html`<${Nominations} state=${state} pool=${pool} />`
             : html`<div>${lastSale ? html`<div class=${lastSale.kind === 'sold' ? 'sold-banner' : 'unsold-banner'}>${activityText(lastSale, state)}</div>` : ''}
                 <div class="empty">${a.status === 'closed' ? 'The auction is over.' : a.status === 'paused' ? 'Paused.' : 'Next player coming up…'}</div></div>`}
@@ -860,9 +863,9 @@ function Auction({ state, pool }) {
         ${a.rtm && html`<${RtmPanel} state=${state} me=${me} />`}
         ${p && html`<div class="card"><${PlayerFacts} p=${p} /><div style="margin-top:12px"><${PhaseTable} p=${p} /></div></div>`}
         <div class="card">
-          <div class="tabs" style="margin-bottom:12px">${['Activity', 'Squad', 'Teams', 'Settings'].map(t => html`<button class=${`tab ${t === tab ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
+          <div class="tabs" style="margin-bottom:12px">${['Activity', 'Teams', 'Settings'].map(t => html`<button class=${`tab ${t === tab ? 'on' : ''}`} onClick=${() => setTab(t)}>${t}</button>`)}</div>
           ${tab === 'Activity' && html`<${Activity} state=${state} />`}
-          ${tab === 'Squad' && (me ? html`<table class="small"><tr><th>Player</th><th>Role</th><th class="n">Price</th></tr>${me.players.map(x => html`<tr><td>${pool.byName[x.name]?.official_name || x.name}${x.retained ? html` <span class="tag">kept</span>` : null}</td><td>${ROLE[pool.byName[x.name]?.role]}</td><td class="n">${money(x.price)}</td></tr>`)}</table>${me.players.length === 0 && html`<p class="mut">No players yet.</p>`}` : html`<p class="mut">Watching.</p>`)}
+          ${tab === 'Squad' && (me ? html`<table class="small"><tr><th>Player</th><th>Role</th><th class="n">Price</th></tr>${me.players.map(x => html`<tr><td>${nm(x.name)}${x.retained ? html` <span class="tag">kept</span>` : null}</td><td>${ROLE[pool.byName[x.name]?.role]}</td><td class="n">${money(x.price)}</td></tr>`)}</table>${me.players.length === 0 && html`<p class="mut">No players yet.</p>`}` : html`<p class="mut">Watching.</p>`)}
           ${tab === 'Teams' && html`<div class="strip">${state.franchises.map(f => html`<div class=${`fcard ${lot && lot.leader === f.id ? 'lead' : ''}`}>
             <${Emblem} f=${f} /><div class="meta"><div class="name">${f.name}${f.id === state.you.franchise ? ' (you)' : ''}</div>
             <div class="cap mono">${money(f.purse)} · ${f.size}/${s.squad_max} · ${f.overseas} os${f.rtm_left ? ` · ${f.rtm_left} rtm` : ''}</div></div></div>`)}</div>`}
@@ -881,10 +884,11 @@ function Auction({ state, pool }) {
         <div class="card"><h3>Franchises</h3><div class="stack">${state.franchises.map(f => html`<div class=${`fcard ${lot && lot.leader === f.id ? 'lead' : ''}`}>
           <${Emblem} f=${f} /><div class="meta grow"><div class="name">${f.name}${f.id === state.you.franchise ? ' (you)' : ''}</div>
           <div class="cap mono">${money(f.purse)} · ${f.size}/${s.squad_max} · ${f.overseas} os${f.rtm_left ? ` · ${f.rtm_left} rtm` : ''}</div></div></div>`)}</div></div>
-        <div class="card"><h3>Unsold</h3><div class="list small">${a.unsold.length ? a.unsold.join(', ') : html`<span class="mut">None.</span>`}</div></div>
+        <div class="card"><h3>Unsold</h3><div class="list small">${a.unsold.length ? a.unsold.map(nm).join(', ') : html`<span class="mut">None.</span>`}</div></div>
       </div>
     </div>
-    ${me && s.helpers && html`<${PoolBrowser} state=${state} pool=${pool} watch=${watch} toggleWatch=${toggleWatch} />`}`;
+    ${me && s.helpers && html`<${PoolBrowser} state=${state} pool=${pool} watch=${watch} toggleWatch=${toggleWatch} />`}
+    ${showSets && html`<${SetsModal} code=${state.room.code} state=${state} onClose=${() => setShowSets(false)} />`}`;
 }
 
 function Nominations({ state, pool }) {
@@ -892,35 +896,58 @@ function Nominations({ state, pool }) {
   const mine = state.you.franchise && a.nominations[state.you.franchise] || [];
   const [picks, setPicks] = useState(mine);
   const [q, setQ] = useState('');
-  const options = [...a.unsold, ...a.reserve].filter(n => !q || n.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
+  const options = [...a.unsold, ...a.reserve].filter(n => !q || `${n} ${nm(n)}`.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
   const n = state.room.settings.nominations;
   if (!state.you.franchise) return html`<div class="empty">The main round is over. Franchises are picking players for the accelerated round.</div>`;
   return html`<div class="stack"><h2>Accelerated round</h2>
     <p class="mut">Unsold players come back on a short timer. Add up to ${n} more from the rest of the pool.</p>
     <input placeholder="Search players" value=${q} onInput=${e => setQ(e.target.value)} />
     <div class="list small">${options.map(name => html`<label class="check"><input type="checkbox" checked=${picks.includes(name)}
-      onChange=${e => setPicks(e.target.checked ? [...picks, name].slice(0, n) : picks.filter(x => x !== name))} /> ${name} <span class="cap">${ROLE[pool.byName[name]?.role]} · ${money(pool.byName[name]?.base)}</span></label>`)}</div>
+      onChange=${e => setPicks(e.target.checked ? [...picks, name].slice(0, n) : picks.filter(x => x !== name))} /> ${nm(name)} <span class="cap">${ROLE[pool.byName[name]?.role]} · ${money(pool.byName[name]?.base)}</span></label>`)}</div>
     <button class="btn blue" onClick=${() => send('nominate', { players: picks })}>Save picks (${picks.length})</button></div>`;
 }
 
 function Helpers({ state, pool, me }) {
   const s = state.room.settings;
-  const counts = {};
-  me.players.forEach(x => { const r = pool.byName[x.name]?.role; counts[r] = (counts[r] || 0) + 1; });
   const sold = state.auction.sold;
-  const left = {};
+  const mine = {}, left = {};
+  me.players.forEach(x => { const r = pool.byName[x.name]?.role || 'batter'; (mine[r] = mine[r] || []).push(x); });
   pool.players.forEach(p => { if (!sold[p.name]) left[p.role] = (left[p.role] || 0) + 1; });
   const need = Math.max(0, s.squad_min - me.size);
-  return html`<div class="card"><h3>Your purse</h3>
-    <div class="stats">
-      <div class="stat"><span class="v">${money(me.purse)}</span><span class="k">left</span></div>
+  return html`<div class="card squadcard"><div class="row between"><h3 style="margin:0">Your squad</h3><span class="cap mono">${me.size}/${s.squad_max}</span></div>
+    <div class="stats tight">
+      <div class="stat"><span class="v">${money(me.purse)}</span><span class="k">purse left</span></div>
       <div class="stat"><span class="v">${money(me.max_bid)}</span><span class="k">most you can bid</span></div>
-      <div class="stat"><span class="v">${need}</span><span class="k">needed for the smallest squad</span></div>
+      <div class="stat"><span class="v">${need}</span><span class="k">to reach ${s.squad_min}</span></div>
       <div class="stat"><span class="v">${s.overseas_max - me.overseas}</span><span class="k">overseas places</span></div>
     </div>
-    <table class="small" style="margin-top:10px"><tr><th>Role</th><th class="n">Yours</th><th class="n">Left in pool</th></tr>
-      ${Object.keys(ROLE).map(r => html`<tr><td>${ROLE[r]}</td><td class="n">${counts[r] || 0}</td><td class="n">${left[r] || 0}</td></tr>`)}</table>
+    <div class="squadroles">${Object.keys(ROLE).map(r => html`<div class="squadrole">
+      <div class="row between"><span class="small">${ROLE[r]}${r === 'all-rounder' ? 's' : r === 'pace' || r === 'spin' ? '' : 's'}</span><span class="cap mono">${(mine[r] || []).length}</span></div>
+      ${(mine[r] || []).map(x => html`<div class="row between squadrow"><span>${nm(x.name)}${pool.byName[x.name]?.overseas ? html` <span class="tag blue">os</span>` : ''}${x.retained ? html` <span class="tag">kept</span>` : ''}</span><span class="cap mono">${money(x.price)}</span></div>`)}
+    </div>`)}</div>
+    <table class="small" style="margin-top:12px"><tr><th>Left in pool</th>${Object.keys(ROLE).map(r => html`<th class="n">${ROLE[r].slice(0, 4)}</th>`)}</tr>
+      <tr><td class="cap">players</td>${Object.keys(ROLE).map(r => html`<td class="n">${left[r] || 0}</td>`)}</tr></table>
   </div>`;
+}
+
+// Every set and its players, with what happened to each.
+function SetsModal({ code, state, onClose }) {
+  const [sets, setSets] = useState(null);
+  const [open, setOpen] = useState(null);
+  const load = () => fetch(`${BASE}/api/rooms/${code}/sets`).then(r => r.json()).then(d => { setSets(d.sets); setOpen(o => o || state.auction.current_set || d.sets[0]?.name); });
+  useEffect(() => { load(); const id = setInterval(load, 4000); return () => clearInterval(id); }, []);
+  return html`<div class="modal" onClick=${e => e.target.classList.contains('modal') && onClose()}><div class="card stack">
+    <div class="row between"><h2 style="margin:0">All <em>sets</em></h2><button class="btn small" onClick=${onClose}>Close</button></div>
+    ${!sets ? html`<p class="mut">Loading…</p>` : html`<div class="setlist">${sets.map(st => {
+      const done = st.players.filter(x => x.status === 'sold' || x.status === 'unsold').length;
+      return html`<div class=${`setblock ${open === st.name ? 'open' : ''} ${state.auction.current_set === st.name ? 'live' : ''}`}>
+        <button class="sethead" onClick=${() => setOpen(open === st.name ? null : st.name)}>
+          <span>${st.name}${state.auction.current_set === st.name ? html` <span class="tag red">now</span>` : ''}</span><span class="cap mono">${done}/${st.players.length}</span></button>
+        ${open === st.name && html`<table class="small">${st.players.map(x => html`<tr class=${x.status === 'up' ? 'me' : ''}>
+          <td>${nm(x.name)}${x.overseas ? html` <span class="tag blue">os</span>` : ''}</td><td class="cap">${ROLE[x.role]}</td><td class="n cap">${money(x.base)}</td>
+          <td class="n">${x.status === 'sold' ? html`${fby(state, x.franchise)?.short} <span class="mono">${money(x.price)}</span>` : html`<span class="cap">${x.status}</span>`}</td></tr>`)}</table>`}
+      </div>`; })}</div>`}
+  </div></div>`;
 }
 
 function PoolBrowser({ state, pool, watch, toggleWatch }) {
@@ -929,7 +956,7 @@ function PoolBrowser({ state, pool, watch, toggleWatch }) {
   const [only, setOnly] = useState(false);
   const [pair, setPair] = useState([]);
   const sold = state.auction.sold;
-  const rows = pool.players.filter(p => (!q || p.name.toLowerCase().includes(q.toLowerCase())) && (!role || p.role === role) && (!only || watch.has(p.name))).slice(0, 80);
+  const rows = pool.players.filter(p => (!q || `${p.name} ${p.full_name || ''}`.toLowerCase().includes(q.toLowerCase())) && (!role || p.role === role) && (!only || watch.has(p.name))).slice(0, 80);
   const pick = name => setPair(pr => pr.includes(name) ? pr.filter(x => x !== name) : [...pr, name].slice(-2));
   return html`<div class="card" style="margin-top:16px">
     <h2>Player pool</h2>
@@ -939,13 +966,13 @@ function PoolBrowser({ state, pool, watch, toggleWatch }) {
       <label class="check small"><input type="checkbox" checked=${only} onChange=${e => setOnly(e.target.checked)} /> Watchlist only</label>
       <span class="cap">Tick two players to compare</span>
     </div>
-    ${pair.length === 2 && html`<div class="grid g2" style="margin-bottom:12px">${pair.map(n => html`<div class="card tight"><h3>${n}</h3><${PlayerFacts} p=${pool.byName[n]} /></div>`)}</div>`}
+    ${pair.length === 2 && html`<div class="grid g2" style="margin-bottom:12px">${pair.map(n => html`<div class="card tight"><h3>${nm(n)}</h3><${PlayerFacts} p=${pool.byName[n]} /></div>`)}</div>`}
     <div class="tablewrap"><table>
       <tr><th></th><th></th><th>Player</th><th>Role</th><th>Country</th><th class="n">Base</th><th>Status</th></tr>
       ${rows.map(p => html`<tr>
         <td><input type="checkbox" checked=${pair.includes(p.name)} onChange=${() => pick(p.name)} /></td>
         <td><button class=${`star ${watch.has(p.name) ? 'on' : ''}`} onClick=${() => toggleWatch(p.name)}>★</button></td>
-        <td>${p.name}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}${p.overseas ? ' · os' : ''}</td><td class="n">${money(p.base)}</td>
+        <td>${nm(p.name)}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}${p.overseas ? ' · os' : ''}</td><td class="n">${money(p.base)}</td>
         <td class="small">${sold[p.name] ? `${fby(state, sold[p.name].franchise)?.short} ${money(sold[p.name].price)}` : state.auction.unsold.includes(p.name) ? 'unsold' : ''}</td></tr>`)}
     </table></div>
   </div>`;
@@ -953,45 +980,69 @@ function PoolBrowser({ state, pool, watch, toggleWatch }) {
 
 // ---------------------------------------------------------------- squads and lineups
 
+// The lineup editor follows the Lab: eleven numbered slots in batting order,
+// bowlers as chips with a suggestion, then captain, Impact Player and toss.
+// What a side submits is kept and carried into its next match.
 function LineupEditor({ state, pool, me, matchId, base }) {
   const s = state.room.settings;
   const squad = me.players.map(x => x.name);
   const start = base || state.lineup?.default || { xi: [], bowlers: [], captain: null, impact: null, toss: 'field' };
-  const [xi, setXi] = useState(start.xi || []);
-  const [bowlers, setBowlers] = useState(start.bowlers || []);
+  const pad = arr => [...arr, ...Array(11).fill('')].slice(0, 11);
+  const [slots, setSlots] = useState(pad((start.xi || []).filter(n => squad.includes(n))));
+  const [bowlers, setBowlers] = useState((start.bowlers || []).filter(n => squad.includes(n)));
   const [captain, setCaptain] = useState(start.captain || '');
   const [sub, setSub] = useState(start.impact?.in || '');
   const [out, setOut] = useState(start.impact?.out || '');
   const [toss, setToss] = useState(start.toss || 'field');
-  const os = xi.filter(n => pool.byName[n]?.overseas).length;
-  const move = (i, d) => { const x = [...xi]; const j = i + d; if (j < 0 || j >= x.length) return; [x[i], x[j]] = [x[j], x[i]]; setXi(x); };
-  const remove = n => { setXi(xi.filter(x => x !== n)); setBowlers(bowlers.filter(x => x !== n)); };
-  const add = n => xi.length < 11 && setXi([...xi, n]);
+  const xi = slots.filter(Boolean);
+  const P = n => pool.byName[n] || {};
+  const os = xi.filter(n => P(n).overseas).length;
+  const setSlot = (k, v) => {
+    const next = [...slots];
+    const was = next.indexOf(v);
+    if (v && was >= 0) next[was] = next[k];  // picking someone already in: swap
+    next[k] = v;
+    setSlots(next);
+    const inXi = new Set(next.filter(Boolean));
+    setBowlers(b => b.filter(x => inXi.has(x)));
+    if (captain && !inXi.has(captain)) setCaptain('');
+  };
+  const move = (k, d) => { const j = k + d; if (j < 0 || j > 10) return; const next = [...slots]; [next[k], next[j]] = [next[j], next[k]]; setSlots(next); };
+  const addToFirst = n => { const k = slots.indexOf(''); if (k >= 0 && !slots.includes(n)) setSlot(k, n); };
+  const bowlBalls = n => ((P(n).records || {}).bowl || {}).balls || 0;
+  const suggest = () => setBowlers([...xi].filter(n => ['pace', 'spin', 'all-rounder'].includes(P(n).role) || bowlBalls(n) >= 120).sort((x, y) => bowlBalls(y) - bowlBalls(x)).slice(0, 6));
+  const toggle = n => setBowlers(b => b.includes(n) ? b.filter(x => x !== n) : [...b, n]);
+  const pace = bowlers.filter(n => P(n).role === 'pace' || ['right_pace', 'left_pace'].includes(P(n).bowling)).length;
+  const spin = bowlers.length - pace;
+  const lefties = xi.slice(0, 7).filter(n => P(n).hand === 'left').length;
+  const problem = xi.length !== 11 ? 'Pick eleven players' : bowlers.length < 5 ? 'Pick at least five bowlers' : bowlers.length > 7 ? 'At most seven bowlers' : !captain ? 'Pick a captain' : os > s.overseas_xi ? `At most ${s.overseas_xi} overseas players` : '';
   const save = () => send('lineup', { match: matchId || null, lineup: { xi, bowlers, captain, toss, impact: sub && out ? { in: sub, out } : null } });
   const auto = () => send('lineup', { match: matchId || null, lineup: { auto: true } });
-  return html`<div class="grid g2">
+  const cap = captain && P(captain);
+  return html`<div class="grid g2 lineupeditor">
     <div>
-      <h3>Playing XI <span class="cap">${xi.length}/11 · ${os}/${s.overseas_xi} overseas · ${bowlers.length} bowlers</span></h3>
-      <ul class="lineup">${xi.map((n, i) => html`<li>
-        <span class="pos">${i + 1}</span><span class="nm">${n}${pool.byName[n]?.overseas ? html` <span class="tag blue">os</span>` : ''}</span>
-        <label class="check small"><input type="checkbox" checked=${bowlers.includes(n)} onChange=${e => setBowlers(e.target.checked ? [...bowlers, n] : bowlers.filter(x => x !== n))} /> bowls</label>
-        <button class="icon" onClick=${() => move(i, -1)}>↑</button><button class="icon" onClick=${() => move(i, 1)}>↓</button><button class="icon" onClick=${() => remove(n)}>×</button>
-      </li>`)}</ul>
-      <div class="fields" style="margin-top:12px">
-        <div class="field"><label>Captain</label><select value=${captain} onChange=${e => setCaptain(e.target.value)}><option value="">Pick</option>${xi.map(n => html`<option value=${n}>${n}</option>`)}</select></div>
-        <div class="field"><label>If you win the toss</label><select value=${toss} onChange=${e => setToss(e.target.value)}><option value="field">Bowl first</option><option value="bat">Bat first</option></select></div>
-        ${s.impact_player && html`<div class="field"><label>Impact Player in</label><select value=${sub} onChange=${e => setSub(e.target.value)}><option value="">None</option>${squad.filter(n => !xi.includes(n)).map(n => html`<option value=${n}>${n}</option>`)}</select></div>
-          <div class="field"><label>Replaces</label><select value=${out} onChange=${e => setOut(e.target.value)}><option value="">None</option>${xi.map(n => html`<option value=${n}>${n}</option>`)}</select></div>`}
-      </div>
-      <div class="cap" style="margin-top:6px">Captain sets who bowls when, from that captain's own record. The Impact Player bowls if you bat first and bats if you chase.</div>
-      <div class="row" style="margin-top:12px"><button class="btn primary" onClick=${save}>${matchId ? 'Submit for this match' : 'Save as default'}</button><button class="btn" onClick=${auto}>Automatic pick</button></div>
+      <h3>Batting order <span class="cap">${xi.length}/11 · ${os}/${s.overseas_xi} overseas</span></h3>
+      <div class="slots">${slots.map((n, k) => html`<div class="slotrow"><b class="mono">${k + 1}</b>
+        <select value=${n} onChange=${e => setSlot(k, e.target.value)}>
+          <option value="">Pick a player</option>
+          ${squad.map(x => html`<option value=${x}>${nm(x)} · ${ROLE[P(x).role]}${P(x).overseas ? ' · os' : ''}</option>`)}
+        </select>
+        <button class="icon" title="Up" onClick=${() => move(k, -1)}>↑</button><button class="icon" title="Down" onClick=${() => move(k, 1)}>↓</button></div>`)}</div>
+      <div class="cap" style="margin-top:8px">Squad: ${squad.filter(n => !xi.includes(n)).map((n, i) => html`${i ? ', ' : ''}<button class="link" onClick=${() => addToFirst(n)}>${nm(n)}</button>`)}</div>
     </div>
-    <div>
-      <h3>Squad</h3>
-      <table class="small"><tr><th>Player</th><th>Role</th><th class="n">Price</th><th></th></tr>
-        ${me.players.map(x => { const p = pool.byName[x.name]; return html`<tr><td>${x.name}${p?.overseas ? html` <span class="tag blue">os</span>` : ''}</td><td>${ROLE[p?.role]}</td><td class="n">${money(x.price)}</td>
-          <td>${!xi.includes(x.name) && xi.length < 11 && html`<button class="btn small" onClick=${() => add(x.name)}>Add</button>`}</td></tr>`; })}
-      </table>
+    <div class="stack">
+      <div><label>Bowlers <button class="link" onClick=${suggest}>suggest</button></label>
+        <div class="row">${xi.map(n => html`<button class=${`chip ${bowlers.includes(n) ? 'on' : ''}`} onClick=${() => toggle(n)}>${nm(n)}</button>`)}</div>
+        <div class="cap" style="margin-top:6px">${bowlers.length} bowlers · ${pace} pace · ${spin} spin · ${lefties} left-handed in the top 7. Five to seven bowlers: extra names spread the overs thinly.</div></div>
+      <div class="fields">
+        <div class="field"><label>Captain</label><select value=${captain} onChange=${e => setCaptain(e.target.value)}><option value="">Pick</option>${xi.map(n => html`<option value=${n}>${nm(n)}</option>`)}</select></div>
+        <div class="field"><label>If you win the toss</label><select value=${toss} onChange=${e => setToss(e.target.value)}><option value="field">Bowl first</option><option value="bat">Bat first</option></select></div>
+        ${s.impact_player && html`<div class="field"><label>Impact Player in</label><select value=${sub} onChange=${e => setSub(e.target.value)}><option value="">None</option>${squad.filter(n => !xi.includes(n)).map(n => html`<option value=${n}>${nm(n)}</option>`)}</select></div>
+          <div class="field"><label>Replaces</label><select value=${out} onChange=${e => setOut(e.target.value)}><option value="">None</option>${xi.map(n => html`<option value=${n}>${nm(n)}</option>`)}</select></div>`}
+      </div>
+      <p class="cap" style="margin:0">${cap ? (cap.captained ? `Captaincy: the captain decides who bowls when. ${nm(captain)} captained ${cap.captained} IPL matches, so bowling changes follow those habits.` : `Captaincy: the captain decides who bowls when. ${nm(captain)} has no IPL captaincy record, so bowling changes follow the league's usual habits.`) : 'Captaincy: the captain decides who bowls when, from their own IPL record where there is one.'} The Impact Player bowls if you bat first and bats if you chase.</p>
+      <div class="row"><button class="btn primary" disabled=${!!problem} onClick=${save}>${problem || (matchId ? 'Submit for this match' : 'Save as default')}</button><button class="btn" onClick=${auto}>Automatic pick</button></div>
+      <p class="cap" style="margin:0">Your last lineup is kept for the next match, so you only change what you want.</p>
     </div>
   </div>`;
 }
@@ -1008,7 +1059,7 @@ function Squads({ state, pool }) {
       <div class="row"><${Emblem} f=${f} lg /><div><h2 style="margin:0">${f.name}</h2><div class="cap">${f.home} · ${money(f.purse)} left · ${f.size} players · ${f.overseas} overseas</div></div></div>
       <div class="tablewrap" style="margin-top:12px"><table>
         <tr><th>Player</th><th>Role</th><th>Country</th><th class="n">Price</th></tr>
-        ${f.players.map(x => { const p = pool.byName[x.name] || {}; return html`<tr><td>${x.name}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}</td><td class="n">${money(x.price)}</td></tr>`; })}
+        ${f.players.map(x => { const p = pool.byName[x.name] || {}; return html`<tr><td>${nm(x.name)}</td><td>${ROLE[p.role]}</td><td>${p.country || '–'}</td><td class="n">${money(x.price)}</td></tr>`; })}
       </table></div>
     </div>`}
     ${me && state.room.phase === 'season' && html`<div class="card" style="margin-top:16px">
@@ -1035,12 +1086,15 @@ function Season({ state, pool, openMatch }) {
       <div class="row"><h1 style="margin:0">Season</h1>${s.running && html`<span class="tag red">Playing</span>`}</div>
       ${host && state.room.phase === 'season' && html`<div class="row">
         ${!s.generated && html`<button class="btn primary" onClick=${() => send('fixtures')}>Make the fixtures</button>`}
-        ${s.generated && !s.running && next && html`<button class="btn" onClick=${() => send('play_next')}>Play next match</button><button class="btn primary" onClick=${() => send('play_all')}>Play the rest</button>`}
-        ${s.running && html`<button class="btn" onClick=${() => send('stop')}>Stop after this match</button>`}
+        ${s.generated && !s.running && next && html`<button class="btn primary" onClick=${() => send('play_all')}>${s.fixtures.some(m => m.status === 'done') ? 'Resume the season' : 'Start the season'}</button>`}
+        ${s.await_next && html`<button class="btn primary" onClick=${() => send('next_match')}>Next match</button>`}
+        ${s.running && html`<button class="btn" onClick=${() => send('stop')}>Pause the season</button>`}
         ${s.live && !s.managed && html`<button class="btn small" onClick=${() => send('skip_live')}>Show the result</button>`}
       </div>`}
     </div>
     ${champion && html`<${Champion} state=${state} f=${champion} />`}
+    ${s.await_next && !host && html`<div class="card solid" style="margin-bottom:16px"><p style="margin:0">Waiting for the host to start the next match. Lineups open when they do.</p></div>`}
+    ${s.await_next && host && html`<div class="card solid row between" style="margin-bottom:16px"><p style="margin:0">Match over. The next lineup window opens when you click Next match, so nobody misses the end of this one.</p><button class="btn primary" onClick=${() => send('next_match')}>Next match</button></div>`}
     ${win && windowMatch && html`<div class="card" style="margin-bottom:16px">
       <div class="row between">
         <div><div class="cap">${STAGE[windowMatch.stage]} · ${windowMatch.venue}</div>
@@ -1073,16 +1127,19 @@ function Season({ state, pool, openMatch }) {
     </div>`;
 }
 
+const BALL_LINE = b => b.wicket ? 'Out!' : b.extra_type === 'wides' ? 'Wide.' : b.extra_type === 'noballs' ? 'No ball.' : b.runs === 6 ? 'Six! Into the stands.' : b.runs === 4 ? 'Four, through the gap.' : b.runs === 0 ? 'Dot ball.' : `${b.runs} run${b.runs === 1 ? '' : 's'}.`;
 function Live({ state }) {
   const live = state.season.live;
-  return html`<div class="card" style="margin-bottom:16px">
-    <div class="cap">Live</div>
-    ${live.innings.map(inn => html`<div style="margin-top:10px">
+  const current = live.innings[live.innings.length - 1];
+  const last = current?.recent?.[current.recent.length - 1];
+  return html`<div class="card live" style="margin-bottom:16px">
+    <div class="row between"><span class="tag red">Live</span>${last && html`<span class="small liveline" key=${`${current.overs}-${current.recent.length}`}>${BALL_LINE(last)}${last.batter ? ` ${nm(last.batter)}` : ''}</span>`}</div>
+    ${live.innings.map((inn, i) => html`<div style="margin-top:10px">
       <div class="row between"><h3 style="margin:0">${fname(state, inn.team)}</h3>
-        <span class="mono" style="font-size:22px">${inn.runs}/${inn.wickets} <span class="cap">(${inn.overs})</span></span></div>
+        <span class="mono" style="font-size:${i === live.innings.length - 1 ? 30 : 20}px">${inn.runs}/${inn.wickets} <span class="cap">(${inn.overs})</span></span></div>
       ${inn.target && html`<div class="cap">Target ${inn.target}${inn.complete ? '' : ` · need ${Math.max(0, inn.target - inn.runs)}`}</div>`}
       <div class="bars" style="margin-top:6px">${inn.over_summary.map(o => html`<i class=${o.wickets ? 'w' : ''} style=${`height:${Math.min(100, o.runs * 4)}%`} title=${`Over ${o.over}: ${o.runs}`}></i>`)}</div>
-      <div class="mono small mut" style="margin-top:4px">${inn.recent.slice(-8).map(b => b.wicket ? 'W' : b.extra_type === 'wides' ? `${b.runs}wd` : b.extra_type === 'noballs' ? `${b.runs}nb` : b.runs).join(' ')}</div>
+      ${i === live.innings.length - 1 && html`<div class="balls" key=${inn.overs}>${inn.recent.slice(-6).map((b, k) => html`<span class=${`ball ${b.wicket ? 'w' : b.runs === 6 ? 's6' : b.runs === 4 ? 's4' : ''}`} style=${`animation-delay:${k * 0.15}s`}>${b.wicket ? 'W' : b.extra_type === 'wides' ? 'wd' : b.extra_type === 'noballs' ? 'nb' : b.runs}</span>`)}</div>`}
     </div>`)}
   </div>`;
 }
@@ -1098,7 +1155,7 @@ function Managed({ state, me }) {
   return html`<div class="card" style="margin-bottom:16px">
     <div class="row between"><h2 style="margin:0">Over ${m.over} · innings ${m.innings}</h2><span class="mono">${Math.ceil(left)}s</span></div>
     ${batting ? html`<p class="mut">Move batters who are not in yet. The first ${m.fixed} are fixed.</p>
-      <ul class="lineup">${order.map((n, i) => html`<li><span class="pos">${i + 1}</span><span class="nm">${n}</span>${i >= m.fixed && html`<button class="icon" onClick=${() => move(i, -1)}>↑</button><button class="icon" onClick=${() => move(i, 1)}>↓</button>`}</li>`)}</ul>
+      <ul class="lineup">${order.map((n, i) => html`<li><span class="pos">${i + 1}</span><span class="nm">${nm(n)}</span>${i >= m.fixed && html`<button class="icon" onClick=${() => move(i, -1)}>↑</button><button class="icon" onClick=${() => move(i, 1)}>↓</button>`}</li>`)}</ul>
       <button class="btn" onClick=${() => send('managed_order', { order })}>Set the order</button>`
       : html`<p class="mut">Pick who bowls over ${m.over}${m.planned ? `: ${m.planned} is set` : ', or leave it to the captain'}.</p>
       <div class="row">${options.map(b => html`<button class=${`btn small ${m.planned === b ? 'blue' : ''}`} onClick=${() => send('managed_bowler', { bowler: b, over: m.over })}>${b} <span class="cap">${m.used[b] || 0}/${m.quota}</span></button>`)}</div>`}
@@ -1139,9 +1196,9 @@ function Card({ inn, state }) {
   return html`<div style="margin-top:14px">
     <div class="row between"><h3 style="margin:0">${fname(state, inn.team)}</h3><span class="mono">${inn.runs}/${inn.wickets} (${inn.overs})</span></div>
     <div class="tablewrap"><table class="small"><tr><th>Batter</th><th></th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th><th class="n">SR</th></tr>
-      ${inn.batting.map(b => html`<tr><td>${b.Batter}</td><td class="cap">${b.Dismissal}</td><td class="n">${b.R}</td><td class="n">${b.B}</td><td class="n">${b['4s']}</td><td class="n">${b['6s']}</td><td class="n">${b.SR}</td></tr>`)}</table></div>
+      ${inn.batting.map(b => html`<tr><td>${nm(b.Batter)}</td><td class="cap">${b.Dismissal}</td><td class="n">${b.R}</td><td class="n">${b.B}</td><td class="n">${b['4s']}</td><td class="n">${b['6s']}</td><td class="n">${b.SR}</td></tr>`)}</table></div>
     <div class="tablewrap"><table class="small"><tr><th>Bowler</th><th class="n">O</th><th class="n">R</th><th class="n">W</th><th class="n">Econ</th></tr>
-      ${inn.bowling.map(b => html`<tr><td>${b.Bowler}</td><td class="n">${b.O}</td><td class="n">${b.R}</td><td class="n">${b.W}</td><td class="n">${b.Econ}</td></tr>`)}</table></div>
+      ${inn.bowling.map(b => html`<tr><td>${nm(b.Bowler)}</td><td class="n">${b.O}</td><td class="n">${b.R}</td><td class="n">${b.W}</td><td class="n">${b.Econ}</td></tr>`)}</table></div>
     <div class="bars" style="margin-top:8px">${inn.over_summary.map(o => html`<i class=${o.wickets ? 'w' : ''} style=${`height:${Math.min(100, o.runs * 4)}%`} title=${`Over ${o.over}: ${o.runs}`}></i>`)}</div>
   </div>`;
 }
@@ -1152,7 +1209,7 @@ function MatchModal({ code, id, state, onClose }) {
   return html`<div class="modal" onClick=${e => e.target.classList.contains('modal') && onClose()}><div class="card">
     <div class="row between"><h2 style="margin:0">Match ${id}</h2><button class="btn small" onClick=${onClose}>Close</button></div>
     ${!r ? html`<div class="empty">Loading…</div>` : html`
-      <p class="mut">${r.venue} · ${fname(state, r.toss.winner)} won the toss and chose to ${r.toss.decision === 'bat' ? 'bat' : 'bowl'} · ${r.winner === 'Tie' ? 'No result' : `${fname(state, r.winner)} won ${r.margin}`}${r.player_of_match ? ` · player of the match ${r.player_of_match}` : ''}</p>
+      <p class="mut">${r.venue} · ${fname(state, r.toss.winner)} won the toss and chose to ${r.toss.decision === 'bat' ? 'bat' : 'bowl'} · ${r.winner === 'Tie' ? 'No result' : `${fname(state, r.winner)} won ${r.margin}`}${r.player_of_match ? ` · player of the match ${nm(r.player_of_match)}` : ''}</p>
       <div class="grid g2"><div><h3>Worm</h3><${Worm} result=${r} state=${state} /></div><div><h3>Win chance</h3><${WinChart} result=${r} state=${state} /></div></div>
       ${r.innings.map(inn => html`<${Card} inn=${inn} state=${state} />`)}
       <p class="cap" style="margin-top:12px">One simulation with seed ${r.seed}: replaying it gives the same match ball for ball.</p>`}
@@ -1166,19 +1223,19 @@ function Records({ state, code }) {
   const leaders = s.leaders || {};
   const ledger = Object.entries(state.auction.sold).sort((a, b) => b[1].price - a[1].price);
   const board = (title, rows, key, fmt = v => v) => html`<div class="card"><h3>${title}</h3>
-    ${rows?.length ? html`<table class="small">${rows.map(r => html`<tr><td>${r.player}</td><td class="cap">${fby(state, r.team)?.short}</td><td class="n">${fmt(r[key])}</td></tr>`)}</table>` : html`<p class="mut">No matches yet.</p>`}</div>`;
+    ${rows?.length ? html`<table class="small">${rows.map(r => html`<tr><td>${nm(r.player)}</td><td class="cap">${fby(state, r.team)?.short}</td><td class="n">${fmt(r[key])}</td></tr>`)}</table>` : html`<p class="mut">No matches yet.</p>`}</div>`;
   return html`
     <div class="row between" style="margin-bottom:12px"><h1 style="margin:0">Records</h1>
       <div class="row">${['ledger', 'standings', 'matches', 'players'].map(k => html`<a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`${BASE}/api/rooms/${code}/export/${k}.csv`}>${k}.csv</a>`)}
         <a class="btn small" style="border:1px solid var(--line);border-radius:75px;padding:4px 12px" href=${`${BASE}/api/rooms/${code}/export.json`}>everything.json</a></div></div>
     ${s.awards?.length ? html`<div class="card" style="margin-bottom:16px"><h2>Awards</h2><table>
-      ${s.awards.map(a => html`<tr><td>${a.award}</td><td>${a.player}</td><td class="cap">${fname(state, a.team)}</td><td class="n mono">${a.value}</td><td class="cap">${a.rule}</td></tr>`)}</table></div>` : null}
+      ${s.awards.map(a => html`<tr><td>${a.award}</td><td>${nm(a.player)}</td><td class="cap">${fname(state, a.team)}</td><td class="n mono">${a.value}</td><td class="cap">${a.rule}</td></tr>`)}</table></div>` : null}
     <div class="grid g3">
       ${board('Most runs', leaders.runs, 'runs')}${board('Most wickets', leaders.wickets, 'wickets')}${board('Most impact', leaders.impact, 'impact', v => v.toFixed(0))}
     </div>
     <div class="card" style="margin-top:16px"><h2>Auction ledger</h2><div class="tablewrap list" style="max-height:480px"><table>
       <tr><th>Player</th><th>Franchise</th><th class="n">Price</th></tr>
-      ${ledger.map(([n, x]) => html`<tr><td>${n}</td><td>${fname(state, x.franchise)}</td><td class="n">${money(x.price)}</td></tr>`)}</table></div></div>
+      ${ledger.map(([n, x]) => html`<tr><td>${nm(n)}</td><td>${fname(state, x.franchise)}</td><td class="n">${money(x.price)}</td></tr>`)}</table></div></div>
     <p class="cap" style="margin-top:12px">Every bid, sale, lineup lock and result is kept in the room's event log, included in everything.json.</p>`;
 }
 

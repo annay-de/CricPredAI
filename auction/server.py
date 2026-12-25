@@ -253,7 +253,17 @@ class Hub:
                 await self.broadcast(room)
                 if not all_matches:
                     break
-                await asyncio.sleep(1.0)
+                async with room.lock:
+                    more = room.next_fixture() is not None and room.season["running"]
+                    if more:  # nobody's next window starts until the host says so
+                        room.season["await_next"] = True
+                await self.broadcast(room)
+                while more:
+                    await asyncio.sleep(0.25)
+                    if not room.season.get("await_next") or not room.season["running"]:
+                        break
+                async with room.lock:
+                    room.season["await_next"] = False
         except Exception as exc:
             print("season runner stopped", room.code, repr(exc))
             async with room.lock:
@@ -496,14 +506,25 @@ async def room_info(code: str):
             "franchises": len(room.franchises), "max": room.settings.max_franchises}
 
 
+@router.get("/api/rooms/{code}/sets")
+async def room_sets(code: str):
+    room = await hub.get(code)
+    return JSONResponse({"sets": room.sets_view()}, headers={"Cache-Control": "no-cache"})
+
+
 @router.get("/api/rooms/{code}/pool")
 async def room_pool(code: str):
     room = await hub.get(code)
     pool = load_pool(room.settings.pool)
     keep = {"name", "role", "hand", "bowling", "country", "overseas", "age", "base", "records",
             "official_name", "new", "set", "list_no", "retained_by", "retained_price"}
+    from player_names import full_name
+    from auction.lineup import captaincy
+    led = captaincy()
+    players = [{**{k: v for k, v in p.items() if k in keep}, "full_name": p.get("official_name") or full_name(p["name"]),
+                "captained": led.get(p["name"], 0)} for p in pool["players"]]
     return JSONResponse({"pool": room.settings.pool, "label": pool["label"], "latest_season": pool["latest_season"],
-                         "players": [{k: v for k, v in p.items() if k in keep} for p in pool["players"]]},
+                         "players": players},
                         headers={"Cache-Control": "public, max-age=300"})
 
 
@@ -698,6 +719,11 @@ async def socket(ws: WebSocket, code: str):
                         room.require_host(member_id)
                         room.season["running"] = False
                         room.log("stop", member_id)
+                elif kind == "next_match":
+                    async with room.lock:
+                        room.require_host(member_id)
+                        room.season["await_next"] = False
+                        room.log("next_match", member_id)
                 elif kind == "skip_live":
                     async with room.lock:
                         room.require_host(member_id)

@@ -488,7 +488,7 @@ class Room:
         bidding starts, only what does not change the money or the squads."""
         if self.phase == "lobby":
             return set(asdict(self.settings))
-        live = {"ai_level", "helpers", "spectators", "listed", "password", "lineup_window", "match_mode"}
+        live = {"ai_level", "helpers", "spectators", "listed", "password", "lineup_window", "lineup_window_first", "match_mode"}
         if self.phase == "auction":
             live |= {"timer", "timer_bid", "timer_fast", "nominations"}
         if not self.season.get("generated"):
@@ -573,11 +573,13 @@ class Room:
     def build_sets(self) -> None:
         if self.pool.get("official"):
             return self.build_official_sets()
-        players = sorted(self.pool["players"], key=lambda p: p["value"], reverse=True)
+        # Every player in the pool comes up in the main round, set by set; a
+        # host can cap the list with main_list. Marquee: the top base prices.
+        players = sorted(self.pool["players"], key=lambda p: (p["base"], p["value"]), reverse=True)
         n = len(self.franchises)
-        size = self.settings.main_list or min(len(players), int(round(n * self.settings.squad_max * 1.3)))
+        size = self.settings.main_list or len(players)
         main, reserve = players[:size], players[size:]
-        marquee = [p["name"] for p in main[: max(6, 2 * n)]]
+        marquee = [p["name"] for p in main[: max(8, 2 * n)]]
         sets = [{"name": "Marquee", "players": marquee}]
         rest = [p for p in main if p["name"] not in set(marquee)]
         for tier, low, high in SET_TIERS:
@@ -587,6 +589,7 @@ class Room:
                     sets.append({"name": f"{label} {tier}", "players": names})
         for s in sets:
             self.rng.shuffle(s["players"])
+        self.auction["set_players"] = {s["name"]: list(s["players"]) for s in sets}
         self.auction["sets"] = [{"name": s["name"], "count": len(s["players"])} for s in sets]
         self.auction["queue"] = [{"name": name, "set": s["name"]} for s in sets for name in s["players"]]
         self.auction["reserve"] = [p["name"] for p in reserve]
@@ -621,7 +624,18 @@ class Room:
             a["queue"].pop(0)
         if not a["queue"]:
             a["lot"] = None
-            if a["round"] == "main":
+            if a["round"] == "main" and a["unsold"] and not a["reserve"]:
+                # every set is done: unsold players come round once more, quicker
+                self.log("main_round_done")
+                a["queue"] = [{"name": n, "set": "Unsold, second round"} for n in a["unsold"]]
+                a.setdefault("set_players", {})["Unsold, second round"] = list(a["unsold"])
+                a["sets"] = a["sets"] + [{"name": "Unsold, second round", "count": len(a["unsold"])}]
+                a["unsold"] = []
+                a["round"] = "accelerated"
+                a["between_until"] = time.time() + 2.0
+                self.log("accelerated_start", None, players=len(a["queue"]))
+                return
+            if a["round"] == "main" and a["reserve"]:
                 a["status"] = "main_done"
                 self.log("main_round_done")
             else:
@@ -858,6 +872,31 @@ class Room:
         a["lot"] = None
         a["between_until"] = time.time() + 0.4 if a["status"] == "running" else None
         self.log("skip", member_id, player=name)
+
+    def sets_view(self) -> list:
+        """Every set and its players, with what happened to each, for the
+        "All sets" list."""
+        a = self.auction
+        by = self.pool["by_name"]
+        queued = {item["name"] for item in a["queue"]}
+        lot = a["lot"]["name"] if a.get("lot") else None
+        out = []
+        for s in a.get("sets", []):
+            rows = []
+            for name in a.get("set_players", {}).get(s["name"], []):
+                sale = a["sold"].get(name)
+                if sale:
+                    status = {"status": "sold", "franchise": sale["franchise"], "price": sale["price"]}
+                elif name == lot:
+                    status = {"status": "up"}
+                elif name in queued:
+                    status = {"status": "to come"}
+                else:
+                    status = {"status": "unsold"}
+                p = by.get(name, {})
+                rows.append({"name": name, "role": p.get("role"), "base": p.get("base"), "overseas": p.get("overseas"), **status})
+            out.append({"name": s["name"], "players": rows})
+        return out
 
     def current_set(self) -> Optional[str]:
         a = self.auction
@@ -1106,6 +1145,7 @@ class Room:
             window = self.season.get("window")
             if window and window["match"] == match_id and f["id"] not in window["submitted"]:
                 window["submitted"].append(f["id"])
+            f["lineup"] = clean  # carried into the next match unless changed
         else:
             f["lineup"] = clean
         self.log("lineup", member_id, franchise=f["id"], match=match_id)
@@ -1117,9 +1157,11 @@ class Room:
         auto = [fid for fid in (m["home"], m["away"]) if self.franchises[fid]["ai"] or self.franchises[fid]["autopilot"]]
         for fid in auto:
             self.franchises[fid]["lineups"][m["id"]] = self.lineup_for(self.franchises[fid], m["id"])
-        self.season["window"] = {"match": m["id"], "deadline": time.time() + self.settings.lineup_window,
+        first = not any(x["status"] == "done" for x in self.season["fixtures"])
+        seconds = self.settings.lineup_window_first if first else self.settings.lineup_window
+        self.season["window"] = {"match": m["id"], "deadline": time.time() + seconds,
                                  "submitted": auto, "sides": [m["home"], m["away"]]}
-        self.log("lineup_window", None, match=m["id"], seconds=self.settings.lineup_window)
+        self.log("lineup_window", None, match=m["id"], seconds=seconds)
 
     def window_done(self) -> bool:
         window = self.season.get("window")
@@ -1183,12 +1225,24 @@ class Room:
         home, away = self.franchises[m["home"]], self.franchises[m["away"]]
         rng = random.Random(seed_for(self.code, f"toss:{m['id']}"))
         toss_winner = home["id"] if rng.random() < 0.5 else away["id"]
-        lineups = {fid: self.lineup_for(self.franchises[fid], m["id"]) for fid in (home["id"], away["id"])}
+        lineups = {fid: self._trim_bowlers(self.lineup_for(self.franchises[fid], m["id"])) for fid in (home["id"], away["id"])}
         decision = lineups[toss_winner].get("toss") or toss_default()
         return {"match": m["id"], "home": home["id"], "away": away["id"], "venue": m["venue"],
                 "seed": seed_for(self.code, f"match:{m['id']}") % 2_000_000_000, "toss_winner": toss_winner,
                 "decision": decision, "lineups": lineups, "impact": self.settings.impact_player,
                 "pool": self.settings.pool}
+
+    def _trim_bowlers(self, lineup: dict) -> dict:
+        """Lineups saved before the bowler cap may list every all-rounder;
+        keep the best seven bowlers so overs go to real bowlers."""
+        from auction.lineup import MAX_BOWLERS
+        bowlers = list(lineup.get("bowlers") or [])
+        if len(bowlers) <= MAX_BOWLERS:
+            return lineup
+        by = self.pool["by_name"]
+        quality = lambda n: (by.get(n, {}).get("records") or {}).get("bowl") or {}
+        ranked = sorted(bowlers, key=lambda n: -(quality(n).get("balls", 0)))
+        return {**lineup, "bowlers": ranked[:MAX_BOWLERS]}
 
     @staticmethod
     def simulate(spec: dict, overrides: Optional[dict] = None) -> dict:
@@ -1267,6 +1321,7 @@ class Room:
                 "connected": bool(f["owner"] and self.members.get(f["owner"], {}).get("connected")),
             })
         season = {k: self.season[k] for k in ("table", "champion", "awards", "generated", "running")}
+        season["await_next"] = bool(self.season.get("await_next"))
         window = self.season.get("window")
         season["window"] = ({"match": window["match"], "ends_in": round(max(0.0, window["deadline"] - time.time()), 1),
                              "submitted": window["submitted"], "sides": window["sides"]} if window else None)

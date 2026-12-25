@@ -344,3 +344,6 @@ table.sheet tr:hover td { background: rgba(42,76,158,0.16); }
 
 /* framed documents keep their own (light) scheme, so their backgrounds stay transparent */
 iframe { color-scheme: normal; }
+
+/* full name under a scorecard name in the Lab's lineup */
+.lineup .slot .full { display: block; grid-column: 2; font-size: 11px; color: var(--dim); margin: -2px 0 2px 2px; }

@@ -43,6 +43,9 @@ ROLE_LABELS = {"batter": "Batter", "wicketkeeper": "Wicketkeeper", "all-rounder"
 # IPL base prices in lakh, and the share of the pool in each tier from the top.
 BASE_TIERS = [(200, 0.08), (150, 0.07), (125, 0.07), (100, 0.10), (75, 0.12), (50, 0.16), (40, 0.20), (30, 1.0)]
 NEXT_SEASONS = 3  # the "next" pool is everyone who played in the last three seasons
+# Legends: players who mattered in the IPL, about 300 of them. A long career
+# or real output, or a standout recent season for newer players.
+LEGEND_MATCHES, LEGEND_RUNS, LEGEND_WICKETS = 25, 600, 25
 SPIN = {"off_spin", "wrist_spin", "left_spin"}
 PACE = {"right_pace", "left_pace"}
 
@@ -307,6 +310,34 @@ def wins_per_run(pool: str, base: list[str], base_bowlers: list[str], sims: int 
     return float(np.mean(fit.coef_[0][0] * p * (1 - p)))
 
 
+def relevant_legend(rec: dict, latest_season: int) -> bool:
+    """Enough of an IPL career to belong in the Legends pool."""
+    bat, bowl, last = rec.get("bat") or {}, rec.get("bowl") or {}, rec.get("latest") or {}
+    if (rec.get("matches") or 0) >= LEGEND_MATCHES or bat.get("runs", 0) >= LEGEND_RUNS or bowl.get("wickets", 0) >= LEGEND_WICKETS:
+        return True
+    lb, lw = last.get("bat") or {}, last.get("bowl") or {}
+    if (last.get("season") or 0) < latest_season - 1:
+        return False
+    runs, balls = lb.get("runs", 0), lb.get("balls", 0)
+    return runs >= 300 or (runs >= 150 and balls and 100 * runs / balls >= 150) or lw.get("wickets", 0) >= 12
+
+
+def stature(rec: dict) -> float:
+    """Career standing for Legends base prices: runs, wickets and matches."""
+    bat, bowl = rec.get("bat") or {}, rec.get("bowl") or {}
+    return bat.get("runs", 0) + 22 * bowl.get("wickets", 0) + 5 * (rec.get("matches") or 0)
+
+
+def trim_legends(payload: dict) -> dict:
+    """Apply the Legends rule to a built pool and price it by stature."""
+    latest = payload["latest_season"]
+    players = [p for p in payload["players"] if relevant_legend(p.get("records") or {}, latest)]
+    players.sort(key=lambda p: stature(p.get("records") or {}), reverse=True)
+    price_tiers(players)
+    players.sort(key=lambda r: r["value"], reverse=True)
+    return {**payload, "players": players}
+
+
 def build(pool: str, sims: int, workers: int) -> dict:
     meta, _ = artifacts(pool)
     df = load_ipl()
@@ -317,6 +348,7 @@ def build(pool: str, sims: int, workers: int) -> dict:
         members = sorted(set(recent["batter"]) | set(recent["bowler"]))
     else:
         members = sorted(set(df["batter"]) | set(df["bowler"]))
+        members = [p for p in members if p in recs and relevant_legend(recs[p], latest)]
     members = [p for p in members if p in meta.get("roles", {}) and p in recs]
     roles = {p: role_of(p, meta, recs[p]["stumpings"]) for p in members}
     ref = reference_players(members, roles, meta)
@@ -377,8 +409,12 @@ def build(pool: str, sims: int, workers: int) -> dict:
             "runs_bowling": round(float(bowl_runs), 2),
             "records": recs[p],
         })
+    if pool == "legends":
+        players.sort(key=lambda r: stature(r["records"]), reverse=True)
+        price_tiers(players)
     players.sort(key=lambda r: r["value"], reverse=True)
-    price_tiers(players)
+    if pool != "legends":
+        price_tiers(players)
     return {
         "pool": pool,
         "label": POOL_LABELS[pool],
@@ -440,12 +476,19 @@ def main() -> None:
                         help="a player pool, or 'context' for the server's ground, toss and last-team facts")
     parser.add_argument("--sims", type=int, default=600, help="simulated innings per player and side")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--trim", action="store_true", help="re-apply the Legends rule to the built pool (no simulation)")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if args.pool == "context":
         path = OUT / "context.json"
         path.write_text(json.dumps(build_context(), indent=1, sort_keys=True), encoding="utf-8")
         print(path)
+        return
+    if args.trim and args.pool == "legends":
+        path = OUT / "pool_legends.json"
+        payload = trim_legends(json.loads(path.read_text(encoding="utf-8")))
+        path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+        print(path, len(payload["players"]), "players")
         return
     payload = build(args.pool, args.sims, args.workers)
     path = OUT / f"pool_{args.pool}.json"

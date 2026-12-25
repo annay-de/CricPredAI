@@ -325,3 +325,39 @@ svg text { font-family: var(--mono); font-size: 10px; fill: var(--mut); }
 @media (prefers-reduced-motion: reduce) {
   .moment-card, .champion .rays, .champion .trophy, .logo-panel, .preset { animation: none !important; transition: none !important; }
 }
+
+/* ---------- auction screen ---------- */
+button.btn.bid.lead, button.btn.bid.lead:disabled { opacity: 1; background: #4a0710; border-color: #6e0d1a; color: var(--ink); cursor: default; }
+.lotin { animation: lot-in 260ms var(--ease) both; }
+@keyframes lot-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.bigbid.pulse { animation: bid-pulse 360ms var(--ease) both; display: inline-block; }
+@keyframes bid-pulse { 0% { transform: scale(1.12); color: var(--ink); } 100% { transform: none; } }
+.upnext { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.upchip { padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--pill); font-size: 13px; white-space: nowrap; }
+.stats.tight { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 12px; }
+.stats.tight .stat .v { font-size: 17px; }
+.squadroles { display: grid; gap: 8px; }
+.squadrole { border-top: 1px solid var(--line-soft); padding-top: 6px; }
+.squadrow { font-size: 13px; padding: 2px 0; }
+.setlist { display: grid; gap: 6px; max-height: 70vh; overflow-y: auto; }
+.setblock { border: 1px solid var(--line); }
+.setblock.live { border-color: var(--red); }
+.sethead { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: none; border: 0; color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.sethead:hover { background: rgba(218,210,200,0.04); }
+.setblock table { margin: 0 0 6px; }
+@media (prefers-reduced-motion: reduce) { .lotin, .bigbid.pulse { animation: none; } }
+
+/* ---------- season: lineup editor and live view ---------- */
+.slots { display: grid; gap: 4px; }
+.slotrow { display: grid; grid-template-columns: 26px minmax(0, 1fr) 28px 28px; gap: 6px; align-items: center; }
+.slotrow b { color: var(--mut); font-size: 13px; text-align: center; }
+.lineupeditor label { display: flex; gap: 8px; align-items: baseline; }
+.balls { display: flex; gap: 6px; margin-top: 10px; }
+.ball { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 13px;
+  border: 1px solid var(--line); animation: ball-in 300ms var(--ease) both; }
+.ball.s4 { background: var(--blu); border-color: var(--blu); }
+.ball.s6 { background: var(--yel); border-color: var(--yel); color: var(--bg); }
+.ball.w { background: var(--red); border-color: var(--red); }
+@keyframes ball-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+.liveline { animation: lot-in 260ms var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .ball, .liveline { animation: none; } }

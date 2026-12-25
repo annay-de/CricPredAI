@@ -542,3 +542,55 @@ def test_skip_set_vote_and_live_settings():
     assert room.auction["skip_vote"] is None
     assert all(item["set"] != first_set for item in room.auction["queue"])
     assert room.auction["unsold"]  # skipped players come back in the accelerated round
+
+
+def test_every_player_comes_up_and_unsold_go_round_at_the_end():
+    """The main round covers the whole pool, set by set (batters included);
+    unsold players are re-auctioned only after every set is done."""
+    room = _room(4, pool="legends", squad_min=12, squad_max=15)
+    room.start_auction("m1")
+    queued = [i["name"] for i in room.auction["queue"]]
+    assert len(queued) == len(room.pool["players"])
+    assert any(s["name"].startswith("Batters") for s in room.auction["sets"])
+    asyncio.run(_auction_until_done(room, 300))
+    assert room.auction["round"] == "accelerated" and room.auction["status"] == "done"
+    assert any(e["kind"] == "accelerated_start" for e in room.events)
+
+
+def test_legends_pool_is_relevant_and_priced_by_career():
+    pool = load_pool("legends")
+    names = {p["name"] for p in pool["players"]}
+    assert 280 <= len(names) <= 400
+    assert {"V Kohli", "CH Gayle", "SL Malinga", "V Suryavanshi"} <= names
+    top = {p["name"] for p in pool["players"] if p["base"] == 200}
+    assert "V Kohli" in top
+
+
+def test_bowler_cap_carried_lineups_and_window_lengths():
+    from auction.lineup import MAX_BOWLERS, lineup_problem
+    room = _room(2)
+    grounds = home_grounds("next")
+    guest = room.join("g" * 16, "Guest")["id"]
+    room.set_franchise(guest, {"name": "Guest XI", "home": grounds[-1]})
+    room.start_auction("m1")
+    asyncio.run(_auction_until_done(room, 300))
+    room.fill_squads("m1")
+    room.end_auction("m1")
+    f = room.franchise_of(guest)
+    auto = room.auto(f)
+    assert len(auto["bowlers"]) <= 6
+    many = {**auto, "bowlers": auto["xi"][:MAX_BOWLERS + 1]}
+    assert "at most" in (lineup_problem(many, f["players"], room.pool["by_name"], room.settings) or "")
+    room.generate_fixtures("m1")
+    m = room.next_fixture()
+    room.open_window(m)
+    first = room.season["window"]["deadline"] - time.time()
+    assert abs(first - room.settings.lineup_window_first) < 2
+    if guest_side := (f["id"] in (m["home"], m["away"])):
+        room.set_lineup(guest, auto, m["id"])
+        assert f["lineup"]["xi"] == auto["xi"]  # carried into the next match
+    m["status"] = "done"
+    room.season["window"] = None
+    m2 = room.next_fixture()
+    room.open_window(m2)
+    assert abs(room.season["window"]["deadline"] - time.time() - room.settings.lineup_window) < 2

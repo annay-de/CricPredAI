@@ -17,6 +17,12 @@ from simulator import bowling_quota
 
 BOWLING_ROLES = {"pace", "spin", "all-rounder"}
 MIN_BOWLERS = -(-20 // bowling_quota(20))  # five bowlers to cover 20 overs
+# The over-by-over allocation was learned from real innings, where the
+# bowlers to choose between are the five to seven who bowled. Listing every
+# all-rounder in the XI spreads the overs thinly, so lineups name at most
+# seven and the automatic pick names six, as the Lab suggests.
+MAX_BOWLERS = 7
+AUTO_BOWLERS = 6
 
 
 @lru_cache(maxsize=1)
@@ -81,7 +87,7 @@ def auto_lineup(squad: list[str], players: dict, pool: str, settings) -> Optiona
     if len(xi) < 11:
         return None
     xi.sort(key=lambda n: (preferred(n, pool), -players[n]["value"]))
-    bowlers = [n for n in sorted(xi, key=lambda n: players[n].get("runs_bowling", 0), reverse=True) if bowls(players[n])]
+    bowlers = [n for n in sorted(xi, key=lambda n: players[n].get("runs_bowling", 0), reverse=True) if bowls(players[n])][:AUTO_BOWLERS]
     if len(bowlers) < MIN_BOWLERS:
         extra = [n for n in sorted(xi, key=lambda n: -((players[n].get("records") or {}).get("bowl") or {}).get("balls", 0))
                  if n not in bowlers]
@@ -113,6 +119,8 @@ def lineup_problem(lineup: dict, squad: list[str], players: dict, settings) -> O
     bowlers = list(lineup.get("bowlers") or [])
     if len(set(bowlers)) < MIN_BOWLERS or any(n not in xi for n in bowlers):
         return f"pick at least {MIN_BOWLERS} bowlers from the XI"
+    if len(set(bowlers)) > MAX_BOWLERS:
+        return f"pick at most {MAX_BOWLERS} bowlers: sides rarely use more, and extra names spread the overs thinly"
     if lineup.get("captain") not in xi:
         return "the captain must be in the XI"
     limit = settings.overseas_xi

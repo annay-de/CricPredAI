@@ -39,6 +39,7 @@ from lab_core import (
 from replay import build_payload, build_replay_html
 from simulator import available_profiles
 from theme import PALETTE
+from player_names import full_names
 from web.blocks import caption, columns, figure, h4, metrics, section, table
 
 router = APIRouter(prefix="/api/lab")
@@ -119,6 +120,7 @@ def meta_info(profile: str = "modern"):
         "venues": venues,
         "venue": default_venue(venues),
         "players": players,
+        "full_names": {p: n for p, n in full_names().items() if p in set(players)},
         "bowling_roles": sorted(p for p, r in roles.items() if r.get("role") in {"bowler", "all-rounder"}),
         "season": teams.get("season", ""),
         "franchises": franchises,

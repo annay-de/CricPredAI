@@ -342,14 +342,51 @@ def captains(info: pd.DataFrame, work: Path) -> None:
     print("match_captains.csv:", round((frame["captain"] != "").mean(), 3), "of team-matches with a captain")
 
 
+def full_names(work: Path) -> None:
+    """Each player's common full name (Sunil Narine for SP Narine): the English
+    Wikidata label of the item with that ESPNcricinfo ID (P2697). Players
+    without one keep their Cricsheet name. Writes Data/player_names.csv."""
+    people = pd.read_csv(DATA / "player_dob.csv", dtype=str)
+    ipl = pd.read_csv(DATA / "ipl_cricsheet.csv", usecols=["batter", "bowler"], dtype=str)
+    people = people[people["name"].isin(set(ipl["batter"]) | set(ipl["bowler"]))].copy()
+    keys = people["key_cricinfo"].dropna().unique().tolist()
+    found: dict[str, str] = {}
+    for start in range(0, len(keys), 150):
+        values = " ".join(f'"{k}"' for k in keys[start:start + 150])
+        query = (f"SELECT ?cid ?label WHERE {{ VALUES ?cid {{ {values} }} ?p wdt:P2697 ?cid . "
+                 "?p rdfs:label ?label FILTER(lang(?label)='en') }")
+        raw = fetch("https://query.wikidata.org/sparql", urllib.parse.urlencode({"query": query}).encode(), "text/csv", tries=4)
+        for r in pd.read_csv(io.BytesIO(raw), dtype=str).itertuples(index=False):
+            label = re.sub(r"\s*\(.*?\)", "", str(r.label)).strip()
+            if label:
+                found.setdefault(r.cid, label)
+        time.sleep(1)
+    # Second source: Cricsheet's register of name variants (Chris Gayle for
+    # CH Gayle), the longest variant that spells out the first name.
+    variants = pd.read_csv(io.BytesIO(fetch("https://cricsheet.org/register/names.csv")), dtype=str)
+    spelled: dict[str, str] = {}
+    for r in variants.itertuples(index=False):
+        words = str(r.name).split()
+        if len(words) >= 2 and len(words[0].strip(".")) > 2 and not words[0].isupper():
+            if len(r.name) > len(spelled.get(r.identifier, "")):
+                spelled[r.identifier] = r.name
+    def best(pid, key, name):
+        if isinstance(key, str) and key in found:
+            return found[key]
+        return spelled.get(pid, name)
+    people["full_name"] = [best(pid, k, n) for pid, k, n in zip(people["player_id"], people["key_cricinfo"], people["name"])]
+    people[["player_id", "name", "full_name"]].to_csv(DATA / "player_names.csv", index=False)
+    print("full names:", sum(people["full_name"] != people["name"]), "of", len(people))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--zip", type=Path, required=False, help="Cricsheet ipl_json.zip")
     parser.add_argument("--work", type=Path, default=ROOT / "work" / "context")
-    parser.add_argument("--only", choices=["dob", "weather", "captains", "nationality"], default=None)
+    parser.add_argument("--only", choices=["dob", "weather", "captains", "nationality", "names"], default=None)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
-    info = match_info(args.zip) if args.only != "nationality" else None
+    info = match_info(args.zip) if args.only not in ("nationality", "names") else None
     if args.only in (None, "dob"):
         birth_dates(args.work)
     if args.only in (None, "weather"):
@@ -358,6 +395,8 @@ def main() -> None:
         captains(info, args.work)
     if args.only in (None, "nationality"):
         nationality(args.work)
+    if args.only in (None, "names"):
+        full_names(args.work)
 
 
 if __name__ == "__main__":
